@@ -27,7 +27,7 @@ public class MyJMenuItem extends JMenuItem{
     public void Init() {
     	setFont(font);  
     	setBackground(new Color(230,230,230));
-    	setPreferredSize(new Dimension(160, 40));
+    	setPreferredSize(new Dimension(145, 30));
 		setUI(new MenuItemUI(new Color(143, 201, 247)));// 设置鼠标移入时菜单背景，定义了新类来实现
     }
     

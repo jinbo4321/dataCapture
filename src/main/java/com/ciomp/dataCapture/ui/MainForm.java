@@ -276,14 +276,12 @@ public class MainForm extends JFrame implements ActionListener {
 		headerMenuBar.add(fileMenu);
 
 		saveItem.setBorder(null);
-		saveItem.setPreferredSize(new Dimension(145, 25));
 		saveItem.setActionCommand("保存(S)");
 		saveItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		saveItem.setAccelerator(KeyStroke.getKeyStroke(83, InputEvent.CTRL_DOWN_MASK ));	// InputEvent的CTRL_DOWN_MASK 已deprecated，由CTRL_DOWN_MASK替代
 		fileMenu.add(saveItem);
 
 		fileUploadItem.setBorder(null);
-		fileUploadItem.setPreferredSize(new Dimension(120, 25));
 		fileUploadItem.setActionCommand("上传(L)");
 		fileMenu.add(fileUploadItem);
 		fileUploadItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
@@ -291,7 +289,6 @@ public class MainForm extends JFrame implements ActionListener {
 		
 		fileMenu.addSeparator();
 		
-		exitItem.setPreferredSize(new Dimension(120, 25));
 		exitItem.setBorder(null);
 		exitItem.setActionCommand("退出(Q)");
 		exitItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
@@ -308,7 +305,6 @@ public class MainForm extends JFrame implements ActionListener {
 		clearItem.setBorder(null);
 		clearItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
 		clearItem.setText("清空(R)");
-		clearItem.setPreferredSize(new Dimension(230, 30));
 		clearItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		clearItem.setActionCommand("清空(R)");
 		settingsMenu.add(clearItem);
@@ -319,7 +315,6 @@ public class MainForm extends JFrame implements ActionListener {
 		analysizeMenu.setMnemonic('H');
 		headerMenuBar.add(analysizeMenu);
 
-		ipsecAnalysize.setPreferredSize(new Dimension(230, 30));
 		ipsecAnalysize.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		ipsecAnalysize.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
 		ipsecAnalysize.setBorder(null);

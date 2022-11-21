@@ -35,7 +35,7 @@ public class MyJMenu extends JMenu{
 //        jp.setBorder(BorderFactory.createRaisedBevelBorder());
         jp.setBorder(BorderFactory.createCompoundBorder(
                 ShadowBorder.newInstance(),
-                BorderFactory.createLineBorder(new Color(0,0,0,0))));
+                BorderFactory.createLineBorder(new Color(240,240,240))));
         jp.setBackground(iniBackground);
         jp.setForeground(iniForeground);
         setComponentPopupMenu(jp);
