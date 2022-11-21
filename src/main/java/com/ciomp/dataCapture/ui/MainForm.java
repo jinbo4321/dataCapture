@@ -222,6 +222,7 @@ public class MainForm extends JFrame implements ActionListener {
 					return Integer.class;
 				else 
 					return String.class;
+				
 			}
 		};
 
@@ -242,6 +243,8 @@ public class MainForm extends JFrame implements ActionListener {
         initialFilterBar();
         initialDevicesTable();
         initialPacketCaptureTable();
+        
+        // 最后可视化Frame
 		this.setVisible(true);
         
 	}
