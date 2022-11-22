@@ -8,13 +8,14 @@ import java.awt.Image;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JWindow;
 import javax.swing.SwingConstants;
 
-import com.ciomp.dataCapture.ui.MainForm;
+import com.ciomp.dataCapture.ui.MainFrame;
 
 
 public class Main extends JWindow{
@@ -91,6 +92,8 @@ public class Main extends JWindow{
 		setLocationRelativeTo(null); 	
 		setVisible(true); // 显示窗口
 		
+		JFrame mainFrame = new MainFrame(); // 开启主程序框架
+		
 		int interval = 500;
 		try {
 			Thread.sleep(interval);
@@ -106,9 +109,8 @@ public class Main extends JWindow{
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 		} // 线程休眠
-		
-		new MainForm(); // 开启主程序框架
-		
+
+		mainFrame.setVisible(true);
 		dispose(); // 释放窗口
 	}
 	

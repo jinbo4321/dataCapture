@@ -11,6 +11,7 @@ import javax.swing.JMenu;
 import javax.swing.JPopupMenu;
 import javax.swing.plaf.basic.BasicMenuUI;
 
+
 public class MyJMenu extends JMenu{
     //判断类的serialVersionUID来验证版本一致性的
     private static final long serialVersionUID = 39082560987930759L; 
@@ -34,8 +35,8 @@ public class MyJMenu extends JMenu{
 //        jp.setBorderPainted(false);	// JPopupMenu设为无边框
 //        jp.setBorder(BorderFactory.createRaisedBevelBorder());
         jp.setBorder(BorderFactory.createCompoundBorder(
-                ShadowBorder.newInstance(),
-                BorderFactory.createLineBorder(new Color(240,240,240))));
+                ShadowBorder.newBuilder().shadowSize(2).topLeft().build(),
+                BorderFactory.createLineBorder(new Color(238,238,238))));
         jp.setBackground(iniBackground);
         jp.setForeground(iniForeground);
         setComponentPopupMenu(jp);

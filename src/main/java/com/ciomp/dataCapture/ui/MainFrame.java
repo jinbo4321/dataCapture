@@ -48,6 +48,7 @@ import javax.swing.JTextField;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke; 
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
@@ -64,7 +65,7 @@ import org.jfree.data.xy.XYSeries;
 import com.ciomp.dataCapture.service.CaptureService;
 import com.ciomp.dataCapture.service.DevicesService;
 
-public class MainForm extends JFrame implements ActionListener {
+public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
@@ -85,7 +86,7 @@ public class MainForm extends JFrame implements ActionListener {
     private final Icon stopCapturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/stop.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH));
     private final Icon bottomCaptureStartStatus = resizeIcon("/icons/bottomCaptureStartStatus.png", 15, 15);
     private final Icon bottomCaptureStopStatus = resizeIcon("/icons/bottomCaptureStopStatus.png", 15, 15);
-    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/capturing.gif"))).getImage().getScaledInstance(25, 25, Image.SCALE_REPLICATE));
+    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
     private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomCapturePauseStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
     private final Icon scroll2endIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2end.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
     private final Icon scroll2topIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2top.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
@@ -205,7 +206,7 @@ public class MainForm extends JFrame implements ActionListener {
 	/**
 	 * Create the application.
 	 */
-	public MainForm() {
+	public MainFrame() {
 		initialize(); // 初始化程序
 		packetDisplayStyle = displayFormaSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
@@ -244,8 +245,7 @@ public class MainForm extends JFrame implements ActionListener {
         initialDevicesTable();
         initialPacketCaptureTable();
         
-        // 最后可视化Frame
-		this.setVisible(true);
+        // 最后在Main类中可视化Frame
         
 	}
 
@@ -272,13 +272,12 @@ public class MainForm extends JFrame implements ActionListener {
 		fileMenu.setActionCommand("文件(F)");
 		fileMenu.setBackground(new Color(250,250,250));
 		fileMenu.setBorder(null);
-		fileMenu.setMnemonic('F');
 		headerMenuBar.add(fileMenu);
 
 		saveItem.setBorder(null);
 		saveItem.setActionCommand("保存(S)");
 		saveItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		saveItem.setAccelerator(KeyStroke.getKeyStroke(83, InputEvent.CTRL_DOWN_MASK ));	// InputEvent的CTRL_DOWN_MASK 已deprecated，由CTRL_DOWN_MASK替代
+		saveItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK ));	// InputEvent的CTRL_DOWN_MASK 已deprecated，由CTRL_DOWN_MASK替代
 		fileMenu.add(saveItem);
 
 		fileUploadItem.setBorder(null);
@@ -287,19 +286,19 @@ public class MainForm extends JFrame implements ActionListener {
 		fileUploadItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		fileUploadItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK));
 		
-		fileMenu.addSeparator();
+		JSeparator separator = new JSeparator();
+		separator.setForeground(Color.GRAY);
+		fileMenu.add(separator);
 		
 		exitItem.setBorder(null);
 		exitItem.setActionCommand("退出(Q)");
 		exitItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
-		fileMenu.setMnemonic('X');
 		fileMenu.add(exitItem);
-
+		
 		settingsMenu.setActionCommand("设置(S)");
 		settingsMenu.setBorder(null); 
 		settingsMenu.setBackground(new Color(250,250,250));
-		settingsMenu.setMnemonic('S');
 		headerMenuBar.add(settingsMenu);
 		
 		clearItem.setBorder(null);
@@ -312,7 +311,6 @@ public class MainForm extends JFrame implements ActionListener {
 		analysizeMenu.setActionCommand("分析(A)");
 		analysizeMenu.setBorder(null);
 		analysizeMenu.setBackground(new Color(250,250,250));
-		analysizeMenu.setMnemonic('H');
 		headerMenuBar.add(analysizeMenu);
 
 		ipsecAnalysize.setFont(new Font("微软雅黑", Font.PLAIN, 12));
@@ -323,7 +321,6 @@ public class MainForm extends JFrame implements ActionListener {
 
 		helpMenu.setBackground(new Color(250,250,250));
 		helpMenu.setBorder(null);
-		helpMenu.setMnemonic('H');
 		headerMenuBar.add(helpMenu);
 		
 		helpItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
@@ -661,6 +658,25 @@ public class MainForm extends JFrame implements ActionListener {
 				"!  ╚═╝╚═╝     ╚══════╝╚══════╝ ╚═════╝              ╚═════╝╚═╝  ╚═╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝\n";
 		textArea.setText(homePageLogoText);
 		panel_6.add(textArea);
+		
+		Component horizontalGlue_5_1 = Box.createHorizontalGlue();
+		horizontalGlue_5_1.setPreferredSize(new Dimension(30, 0));
+		panel_6.add(horizontalGlue_5_1);
+		
+		JPanel panel_21 = new JPanel();
+		panel_21.setBorder(null);
+		panel_21.setOpaque(false);
+		panel_21.setPreferredSize(new Dimension(150, 150));
+		panel_21.setLayout(null);
+		ClockPaint clockPaint = new ClockPaint();
+		clockPaint.setBounds(0, 0, 150, 150);
+		panel_21.add(clockPaint);
+		panel_6.add(panel_21);
+        new Timer(1000, new ActionListener(){
+            public  void actionPerformed(ActionEvent e){
+            	panel_21.repaint();
+            }
+        }).start();
 
 		JPanel panel_7 = new JPanel();
 		panel_7.setBorder(null);
@@ -772,7 +788,6 @@ public class MainForm extends JFrame implements ActionListener {
 		
 		bottomCaptureStatusLabel = new JLabel("");
 		bottomCaptureStatusLabel.setMinimumSize(new Dimension(160, 0));
-		bottomCaptureStatusLabel.setMaximumSize(new Dimension(32767, 0));
 		bottomCaptureStatusLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 		bottomCaptureStatusLabel.setHorizontalTextPosition(SwingConstants.CENTER);
 		panel_18.add(bottomCaptureStatusLabel, BorderLayout.WEST);
@@ -1141,9 +1156,8 @@ public class MainForm extends JFrame implements ActionListener {
     private void setChartPanel() {
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();
         devicesTableEffect.setData(packetsSeries);
-        devicesService.setSeriesLength(60);
+        devicesService.setSeriesLength(600);
         devicesService.setPlotService(devicesTable);
-        System.out.println("setChartPanel packetsSeries devicesService");
     }
 
 	// ActionListener类的侦听器
@@ -1157,7 +1171,11 @@ public class MainForm extends JFrame implements ActionListener {
                 model.setRowCount(0);
                 model.setDataVector(getDeviceData(), new Object[]{"devices", "packets"});
             }
+            // 暂停抓包
+            captureService.stopCapture();
+            // 刷新 devicesService
             devicesService.refreshDevices();
+            // 设置Chart面板
             setChartPanel();
             if (uiStatusCapturing){
                 captureService.stopCapture();
