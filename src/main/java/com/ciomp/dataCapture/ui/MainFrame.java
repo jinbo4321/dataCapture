@@ -1171,14 +1171,15 @@ public class MainFrame extends JFrame implements ActionListener {
                 model.setRowCount(0);
                 model.setDataVector(getDeviceData(), new Object[]{"devices", "packets"});
             }
-            // 暂停抓包
-            captureService.stopCapture();
             // 刷新 devicesService
             devicesService.refreshDevices();
             // 设置Chart面板
             setChartPanel();
             if (uiStatusCapturing){
+            	// 暂停抓包
                 captureService.stopCapture();
+                // 更新UI状态
+                uiStatusCapturing = false;
                 start_stop_button.setIcon(startCaptureIcon);
                 start_stop_button.setToolTipText("开始");
                 dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
