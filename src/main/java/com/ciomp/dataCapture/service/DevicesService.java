@@ -24,6 +24,8 @@ public class DevicesService {
     private List<XYSeries> packetsSeries;
 
     private int seriesLenCnt = 0;
+    private int listenFlagCount = 0;
+    private int listenSumCount = 0;
     private ScheduledExecutorService plotService;
 
     public DevicesService() {
@@ -111,13 +113,21 @@ public class DevicesService {
         plotService = Executors.newSingleThreadScheduledExecutor(); // 使用多线程（newSingleThreadScheduledExecutor）创建一个定时任务
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
-            int sum = 0;
+            listenFlagCount ++;
             for (int i = 0; i < devs.size(); i++) {
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 System.out.println(i+":"+packetCounter[i]);
-                sum = sum + packetCounter[i];
+                listenSumCount = listenSumCount + packetCounter[i];
                 packetCounter[i] = 0;
-                System.out.println("sum:"+sum);
+                System.out.println("listenSumCount:"+listenSumCount);
+                System.out.println("listenFlagCount:"+listenFlagCount);
+            }
+            
+            // 以十个循环为标准，若为检测到抓包数据则刷新devicesService
+            if(listenFlagCount%10 == 0) {
+            	if(listenSumCount == 0) {
+            		refreshDevices();
+            	}
             }
             table.repaint();
         }, 1, 1, TimeUnit.SECONDS);
