@@ -23,7 +23,7 @@ public class Main extends JWindow{
 	public Main() {
 
 		super();
-		setAlwaysOnTop(true);
+//		setAlwaysOnTop(true);
 		this.setBackground(new Color(0,0,0,0));
 		this.getContentPane().setLayout(new BorderLayout(0, 0));
 		

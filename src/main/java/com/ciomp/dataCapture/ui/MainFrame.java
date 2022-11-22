@@ -1154,9 +1154,9 @@ public class MainFrame extends JFrame implements ActionListener {
      * 设置devices的plot格式
      * */
     private void setChartPanel() {
-        List<XYSeries> packetsSeries = devicesService.getPacketsSeries();
+        List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesTableEffect.setData(packetsSeries);
-        devicesService.setSeriesLength(600);
+        devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
     }
 
@@ -1171,10 +1171,12 @@ public class MainFrame extends JFrame implements ActionListener {
                 model.setRowCount(0);
                 model.setDataVector(getDeviceData(), new Object[]{"devices", "packets"});
             }
+            
             // 刷新 devicesService
-            devicesService.refreshDevices();
             // 设置Chart面板
+            devicesService.refreshDevices();
             setChartPanel();
+            
             if (uiStatusCapturing){
             	// 暂停抓包
                 captureService.stopCapture();
