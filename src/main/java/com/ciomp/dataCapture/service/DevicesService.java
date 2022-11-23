@@ -43,7 +43,6 @@ public class DevicesService {
     }
 
     public void setSelectDevIndex(int selectDevIndex) {
-//        System.out.println("select: " + selectDevIndex);
         this.selectDevIndex = selectDevIndex;
     }
 
@@ -56,10 +55,13 @@ public class DevicesService {
     }
 
     public void clearPacketCnt(){
+    	// 判断Pcap是否活跃
         if (activePcap != null){
-            for (Pcap pcap : activePcap) if (pcap != null){
-                pcap.breakloop();
-                pcap.close();
+            for (Pcap pcap : activePcap) {
+            	if (pcap != null){
+	                pcap.breakloop();
+	                pcap.close();
+            	}
             }
         }
         activePcap = null;
@@ -70,17 +72,17 @@ public class DevicesService {
     }
 
     public void refreshDevices(){
-        // clear last cnt
+        // 清空上一次统计信息
         clearPacketCnt();
 
-        // get new devs
+        // 获取新的设备信息，并存放在devs中
         devs = new ArrayList<>();
-        StringBuilder errBuf = new StringBuilder();
-        if (Pcap.findAllDevs(devs, errBuf) != Pcap.OK){
+        StringBuilder errBuf = new StringBuilder();	// 可变的字符序列，用在字符串缓冲区被单个线程使用的时候
+        if (Pcap.findAllDevs(devs, errBuf) != Pcap.OK){ // Pcap.findAllDevs遍历网卡的函数
             throw new RuntimeException(errBuf.toString());
         }
 
-        // init packet cnt function
+        // 初始化数据包 packet 统计信息
         packetCounter = new int[devs.size()];
         activePcap = new ArrayList<>(devs.size());
         packetsSeries = new ArrayList<>(devs.size());
@@ -97,9 +99,10 @@ public class DevicesService {
             PcapPacketHandler<Integer> handler = (packet, user) -> packetCounter[user] ++;
 
             int pcapId = i;
-            packetCntService.submit(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, pcapId));
-            activePcap.add(pcap);
+            packetCntService.submit(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, pcapId));	// 线程 锁
+            activePcap.add(pcap);	// 将pcap信息添加到activePcap中，添加的是堆栈地址，而非新内容复制
         }
+        System.out.println(activePcap);
     }
     
     /**
@@ -113,23 +116,30 @@ public class DevicesService {
         plotService = Executors.newSingleThreadScheduledExecutor(); // 使用多线程（newSingleThreadScheduledExecutor）创建一个定时任务
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
-            listenFlagCount ++;
             for (int i = 0; i < devs.size(); i++) {
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 System.out.println(i+":"+packetCounter[i]);
                 listenSumCount = listenSumCount + packetCounter[i];
                 packetCounter[i] = 0;
-                System.out.println("listenSumCount:"+listenSumCount);
-                System.out.println("listenFlagCount:"+listenFlagCount);
             }
             
             // 以十个循环为标准，若为检测到抓包数据则刷新devicesService
-            if(listenFlagCount%10 == 0) {
-            	if(listenSumCount == 0) {
-            		refreshDevices();
-            	}
+//            if(listenFlagCount%10 == 0) {
+//            	while(listenSumCount == 0) {
+//            		refreshDevices();
+//                    table.repaint();
+//            	}
+//            }
+            
+            listenFlagCount ++;
+            if(listenFlagCount%10 == 0 && listenSumCount == 0) {
+                System.out.println("listenSumCount:"+listenSumCount);
+                System.out.println("listenFlagCount:"+listenFlagCount);
+            	refreshDevices();
+            	setPlotService(table);
+            } else {
+            	table.repaint();            	
             }
-            table.repaint();
         }, 1, 1, TimeUnit.SECONDS);
     }
 

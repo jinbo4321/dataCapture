@@ -9,7 +9,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 
-public class HoverTableEffect extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
+public class HoverTableRenderer extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
 
 
     private static final long serialVersionUID = 1L;

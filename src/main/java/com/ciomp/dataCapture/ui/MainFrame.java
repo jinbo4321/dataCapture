@@ -86,7 +86,8 @@ public class MainFrame extends JFrame implements ActionListener {
     private final Icon stopCapturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/stop.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH));
     private final Icon bottomCaptureStartStatus = resizeIcon("/icons/bottomCaptureStartStatus.png", 15, 15);
     private final Icon bottomCaptureStopStatus = resizeIcon("/icons/bottomCaptureStopStatus.png", 15, 15);
-    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
+//    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
+    private final Icon capturingIcon = resizeIcon("/icons/capturing.gif", 20, 20);
     private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomCapturePauseStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
     private final Icon scroll2endIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2end.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
     private final Icon scroll2topIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2top.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
@@ -176,8 +177,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	// services
 	private final DevicesService devicesService;
 	private final CaptureService captureService;
-	private final PacketTableEffect coloredPacketTableEffect;
-	private final DevicesTableEffect devicesTableEffect;
+	private final PacketTableRenderer coloredPacketTableRenderer;
+	private final DevicesTableRenderer devicesTableRenderer;
 
 	private boolean isColoredPacketTable = true;
     private boolean uiStatusCapturing = false;
@@ -226,15 +227,6 @@ public class MainFrame extends JFrame implements ActionListener {
 				
 			}
 		};
-
-		// 初始化services
-		devicesService = new DevicesService();
-		captureService = new CaptureService(packetTableModel);
-		coloredPacketTableEffect = new PacketTableEffect(captureService);
-		devicesTableEffect = new DevicesTableEffect();
-		
-        // 启动滚动panel
-        new SmartScroller(packetTableScrollPane);
         
         // 初始化UI
         initialStatusBar();
@@ -242,8 +234,19 @@ public class MainFrame extends JFrame implements ActionListener {
         // 设置UI
         initialButtons();
         initialFilterBar();
+
+		// 初始化devices列表
+		devicesService = new DevicesService();
+		devicesTableRenderer = new DevicesTableRenderer();
         initialDevicesTable();
+
+		// 初始化数据列表
+		captureService = new CaptureService(packetTableModel);
+		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
         initialPacketCaptureTable();
+		
+        // 启动滚动panel
+        new SmartScroller(packetTableScrollPane);
         
         // 最后在Main类中可视化Frame
         
@@ -784,13 +787,13 @@ public class MainFrame extends JFrame implements ActionListener {
 		
 		toolButtonStatusIcon = new JLabel("");
 		toolButtonStatusIcon.setPreferredSize(new Dimension(25, 25));
-		panel_18.add(toolButtonStatusIcon, BorderLayout.CENTER);
+		panel_18.add(toolButtonStatusIcon, BorderLayout.WEST);
 		
 		bottomCaptureStatusLabel = new JLabel("");
 		bottomCaptureStatusLabel.setMinimumSize(new Dimension(160, 0));
-		bottomCaptureStatusLabel.setHorizontalAlignment(SwingConstants.RIGHT);
-		bottomCaptureStatusLabel.setHorizontalTextPosition(SwingConstants.CENTER);
-		panel_18.add(bottomCaptureStatusLabel, BorderLayout.WEST);
+		bottomCaptureStatusLabel.setHorizontalAlignment(SwingConstants.LEFT);
+		bottomCaptureStatusLabel.setHorizontalTextPosition(SwingConstants.LEFT);
+		panel_18.add(bottomCaptureStatusLabel, BorderLayout.CENTER);
 
 		JPanel panel_15 = new JPanel();
 		panel_15.setPreferredSize(new Dimension(100, 10));
@@ -1003,6 +1006,7 @@ public class MainFrame extends JFrame implements ActionListener {
      * 初始化homePage的设备列表表格，并监听事件
      * */
     private void initialDevicesTable() {
+    	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"Devices", "flow"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
@@ -1011,15 +1015,18 @@ public class MainFrame extends JFrame implements ActionListener {
             }
         };
 
+        // 样式
         devicesTable.setModel(defaultTableModel);
+        devicesTableRenderer.setBackground(new Color(0,0,0));
+        devicesTableRenderer.setOpaque(false);
+
+        devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
+        devicesTable.addMouseMotionListener(devicesTableRenderer);
+        devicesTable.addMouseListener(devicesTableRenderer);
+        
         setChartPanel();
-        devicesTableEffect.setBackground(new Color(0,0,0));
-        devicesTableEffect.setOpaque(false);
 
-        devicesTable.setDefaultRenderer(Object.class, devicesTableEffect);
-        devicesTable.addMouseMotionListener(devicesTableEffect);
-        devicesTable.addMouseListener(devicesTableEffect);
-
+        // 事件监听
         devicesTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1054,12 +1061,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		// 设置数据模型
 		packetTable.setModel(packetTableModel);
 		// 设置颜色悬停效果
-		coloredPacketTableEffect.setColored(isColoredPacketTable);
-		coloredPacketTableEffect.setFont(new Font("Consolas", Font.PLAIN, 12));
+		coloredPacketTableRenderer.setColored(isColoredPacketTable);
+		coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 12));
 		
-		packetTable.setDefaultRenderer(Object.class, coloredPacketTableEffect);
-		packetTable.addMouseMotionListener(coloredPacketTableEffect);
-		packetTable.addMouseListener(coloredPacketTableEffect);
+		packetTable.setDefaultRenderer(Object.class, coloredPacketTableRenderer);
+		packetTable.addMouseMotionListener(coloredPacketTableRenderer);
+		packetTable.addMouseListener(coloredPacketTableRenderer);
 		
 		//设置表头对齐方式
 		((DefaultTableCellRenderer) packetTable.getTableHeader().getDefaultRenderer()).setHorizontalAlignment(JLabel.LEFT);
@@ -1068,13 +1075,13 @@ public class MainFrame extends JFrame implements ActionListener {
 		// 设置列样式
 		TableColumnModel columnModel = packetTable.getColumnModel();
         columnModel.getColumn(0).setPreferredWidth(50);
-        columnModel.getColumn(0).setCellRenderer(coloredPacketTableEffect);
+        columnModel.getColumn(0).setCellRenderer(coloredPacketTableRenderer);
         columnModel.getColumn(1).setPreferredWidth(200);
         columnModel.getColumn(2).setPreferredWidth(150);
         columnModel.getColumn(3).setPreferredWidth(150);
         columnModel.getColumn(4).setPreferredWidth(100);
         columnModel.getColumn(5).setPreferredWidth(100);
-        columnModel.getColumn(5).setCellRenderer(coloredPacketTableEffect);
+        columnModel.getColumn(5).setCellRenderer(coloredPacketTableRenderer);
         columnModel.getColumn(6).setPreferredWidth(800);
 		
 		// 设置表格单元的 MouserListener
@@ -1135,7 +1142,10 @@ public class MainFrame extends JFrame implements ActionListener {
         URL resource = this.getClass().getResource(path);
         assert resource != null;
         ImageIcon icon=new ImageIcon(resource);
-        return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
+        if(path.endsWith("gif"))
+        	return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_REPLICATE));
+        else
+        	return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
     }
     
     /**
@@ -1155,7 +1165,7 @@ public class MainFrame extends JFrame implements ActionListener {
      * */
     private void setChartPanel() {
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
-        devicesTableEffect.setData(packetsSeries);
+        devicesTableRenderer.setData(packetsSeries);
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
     }
@@ -1201,22 +1211,22 @@ public class MainFrame extends JFrame implements ActionListener {
 		} else if(obj == resetButton){
 			// 重置按钮
 			isColoredPacketTable = true;
-			coloredPacketTableEffect.setColored(true);
-			coloredPacketTableEffect.setFont(new Font("Consolas", Font.PLAIN, 12));
+			coloredPacketTableRenderer.setColored(true);
+			coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 12));
 			coloredTableButton.setIcon(coloredTableIcon);
 			packetTable.repaint();
 			
 		} else if(obj == zoom_in_button) {
 			// capture区域文字放大按钮
-			Font font = coloredPacketTableEffect.getFont();
+			Font font = coloredPacketTableRenderer.getFont();
 			font = font.deriveFont((float) (font.getSize2D() * 1.10));
-			coloredPacketTableEffect.setFont(font);
+			coloredPacketTableRenderer.setFont(font);
 			packetTable.repaint();
 		} else if(obj == zoom_out_button) {
 			// capture区域文字缩小按钮
-			Font font = coloredPacketTableEffect.getFont();
+			Font font = coloredPacketTableRenderer.getFont();
 			font = font.deriveFont((float) (font.getSize2D() * .90));
-			coloredPacketTableEffect.setFont(font);
+			coloredPacketTableRenderer.setFont(font);
 			packetTable.repaint();
 		} else if(obj == scrollEndButton) {
 			// 滚动至表格两端按钮
@@ -1243,7 +1253,7 @@ public class MainFrame extends JFrame implements ActionListener {
             	coloredTableButton.setIcon(monoColorTableIcon);
         		coloredTableButton.setToolTipText("单色表格");
             }
-            coloredPacketTableEffect.setColored(isColoredPacketTable);
+            coloredPacketTableRenderer.setColored(isColoredPacketTable);
             packetTable.repaint();
 		} else if(obj == uploadButton || obj == fileUploadItem) {
 			  // 文件加载按钮监听

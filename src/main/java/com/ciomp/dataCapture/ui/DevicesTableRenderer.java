@@ -14,7 +14,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DevicesTableEffect extends HoverTableEffect{
+public class DevicesTableRenderer extends HoverTableRenderer{
 
     private static final long serialVersionUID = 1L;
 	List<ChartPanel> cells;

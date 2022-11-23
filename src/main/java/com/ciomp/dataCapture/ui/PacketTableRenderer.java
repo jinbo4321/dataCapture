@@ -6,13 +6,13 @@ import javax.swing.JTable;
 
 import com.ciomp.dataCapture.service.CaptureService;
 
-public class PacketTableEffect extends HoverTableEffect {
+public class PacketTableRenderer extends HoverTableRenderer {
     private static final long serialVersionUID = 1L;
 
 	private final CaptureService service;
 
     private boolean colored;
-    public PacketTableEffect(CaptureService service){
+    public PacketTableRenderer(CaptureService service){
         this.service = service;
         this.colored = false;
     }
