@@ -174,10 +174,11 @@ public class MainFrame extends JFrame implements ActionListener {
 	
 	private final DefaultTableModel packetTableModel;
 
-	// services
-	private final DevicesService devicesService;
+	// services renderer
+	private DevicesService devicesService;
+	private PacketTableRenderer coloredPacketTableRenderer;
+	
 	private final CaptureService captureService;
-	private final PacketTableRenderer coloredPacketTableRenderer;
 	private final DevicesTableRenderer devicesTableRenderer;
 
 	private boolean isColoredPacketTable = true;
@@ -236,7 +237,7 @@ public class MainFrame extends JFrame implements ActionListener {
         initialFilterBar();
 
 		// 初始化devices列表
-		devicesService = new DevicesService();
+		devicesService = new DevicesService(this);
 		devicesTableRenderer = new DevicesTableRenderer();
         initialDevicesTable();
 
@@ -677,7 +678,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_6.add(panel_21);
         new Timer(1000, new ActionListener(){
             public  void actionPerformed(ActionEvent e){
-            	panel_21.repaint();
+            	panel_21.repaint();	// 时钟重绘
             }
         }).start();
 
@@ -1182,8 +1183,7 @@ public class MainFrame extends JFrame implements ActionListener {
                 model.setDataVector(getDeviceData(), new Object[]{"devices", "packets"});
             }
             
-            // 刷新 devicesService
-            // 设置Chart面板
+            // 刷新 devicesService，设置Chart面板
             devicesService.refreshDevices();
             setChartPanel();
             

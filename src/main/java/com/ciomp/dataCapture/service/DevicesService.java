@@ -1,17 +1,18 @@
 package com.ciomp.dataCapture.service;
 
-import org.jfree.data.xy.XYSeries;
-import org.jnetpcap.Pcap;
-import org.jnetpcap.PcapIf;
-import org.jnetpcap.packet.PcapPacketHandler;
-
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
+import javax.swing.JTable;
+
+import org.jfree.data.xy.XYSeries;
+import org.jnetpcap.Pcap;
+import org.jnetpcap.PcapIf;
+import org.jnetpcap.packet.PcapPacketHandler;
 
 public class DevicesService {
 
@@ -27,8 +28,11 @@ public class DevicesService {
     private int listenFlagCount = 0;
     private int listenSumCount = 0;
     private ScheduledExecutorService plotService;
+    
+    Object obj;
 
-    public DevicesService() {
+    public DevicesService(Object obj) {
+    	this.obj = obj;
         refreshDevices();
     }
 
@@ -100,7 +104,7 @@ public class DevicesService {
 
             int pcapId = i;
             packetCntService.submit(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, pcapId));	// 线程 锁
-            activePcap.add(pcap);	// 将pcap信息添加到activePcap中，添加的是堆栈地址，而非新内容复制
+            activePcap.add(pcap);	// 将pcap信息添加到activePcap中，添加的是堆栈地址，而非新内容赋值； activePcap 在 clearPacketCnt 中可遍历中断循环breakloop
         }
         System.out.println(activePcap);
     }
@@ -113,6 +117,7 @@ public class DevicesService {
      * */
 
     public void setPlotService(JTable table){
+        System.out.println(table);
         plotService = Executors.newSingleThreadScheduledExecutor(); // 使用多线程（newSingleThreadScheduledExecutor）创建一个定时任务
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
@@ -123,23 +128,26 @@ public class DevicesService {
                 packetCounter[i] = 0;
             }
             
-            // 以十个循环为标准，若为检测到抓包数据则刷新devicesService
-//            if(listenFlagCount%10 == 0) {
-//            	while(listenSumCount == 0) {
-//            		refreshDevices();
-//                    table.repaint();
-//            	}
-//            }
+//            listenFlagCount ++;
+//            if(listenFlagCount%10 == 0 && listenSumCount == 0) {
+//                System.out.println("listenSumCount:"+listenSumCount);
+//                System.out.println("listenFlagCount:"+listenFlagCount);
+//            	refreshDevices();
+//            	setPlotService(table);
+//                System.out.println(table);
+//            } 
             
             listenFlagCount ++;
-            if(listenFlagCount%10 == 0 && listenSumCount == 0) {
+            if(listenFlagCount%10 == 0) {
                 System.out.println("listenSumCount:"+listenSumCount);
                 System.out.println("listenFlagCount:"+listenFlagCount);
             	refreshDevices();
             	setPlotService(table);
-            } else {
-            	table.repaint();            	
-            }
+                System.out.println(table.getParent());
+            } 
+            
+        	table.repaint();
+        	
         }, 1, 1, TimeUnit.SECONDS);
     }
 
