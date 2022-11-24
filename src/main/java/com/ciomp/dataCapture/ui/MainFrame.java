@@ -175,11 +175,11 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final DefaultTableModel packetTableModel;
 
 	// services renderer
-	private DevicesService devicesService;
+	public static DevicesService devicesService;
 	private PacketTableRenderer coloredPacketTableRenderer;
 	
 	private final CaptureService captureService;
-	private final DevicesTableRenderer devicesTableRenderer;
+	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
 	private boolean isColoredPacketTable = true;
     private boolean uiStatusCapturing = false;
@@ -188,8 +188,8 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	private JScrollPane packetTableScrollPane;
 
+	private static JTable devicesTable;
 	private JTable packetTable;
-	private JTable devicesTable;
     
     // 数据存储和上传加载
     File currentDir = FileSystemView.getFileSystemView() .getHomeDirectory(); // current directory
@@ -205,7 +205,7 @@ public class MainFrame extends JFrame implements ActionListener {
         }
     };
 
-	/**
+	/** 
 	 * Create the application.
 	 */
 	public MainFrame() {
@@ -237,7 +237,7 @@ public class MainFrame extends JFrame implements ActionListener {
         initialFilterBar();
 
 		// 初始化devices列表
-		devicesService = new DevicesService(this);
+		devicesService = new DevicesService();
 		devicesTableRenderer = new DevicesTableRenderer();
         initialDevicesTable();
 
@@ -1164,7 +1164,7 @@ public class MainFrame extends JFrame implements ActionListener {
     /**
      * 设置devices的plot格式
      * */
-    private void setChartPanel() {
+    public static void setChartPanel() {
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesTableRenderer.setData(packetsSeries);
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
@@ -1291,7 +1291,7 @@ public class MainFrame extends JFrame implements ActionListener {
                 if(!uiStatusCapturing){
                     // 状态uiStatusCapturing为false时，开始抓包
                     contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
-                    devicesService.clearPacketCnt();
+                    devicesService.clearPacketCnt();	// 停止activePcap（包含设备pcap信息），中断plotService
 
                     // 启用 button
                     clearButton.setEnabled(true);

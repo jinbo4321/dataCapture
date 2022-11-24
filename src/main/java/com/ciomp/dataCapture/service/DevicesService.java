@@ -14,6 +14,8 @@ import org.jnetpcap.Pcap;
 import org.jnetpcap.PcapIf;
 import org.jnetpcap.packet.PcapPacketHandler;
 
+import com.ciomp.dataCapture.ui.MainFrame;
+
 public class DevicesService {
 
     private List<PcapIf> devs;
@@ -26,13 +28,12 @@ public class DevicesService {
 
     private int seriesLenCnt = 0;
     private int listenFlagCount = 0;
-    private int listenSumCount = 0;
+    private int listenSumCount;
     private ScheduledExecutorService plotService;
     
-    Object obj;
-
-    public DevicesService(Object obj) {
-    	this.obj = obj;
+    private boolean isValidDev = false; // 判断是否是有效的Pcap
+    
+    public DevicesService() {
         refreshDevices();
     }
 
@@ -106,7 +107,6 @@ public class DevicesService {
             packetCntService.submit(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, pcapId));	// 线程 锁
             activePcap.add(pcap);	// 将pcap信息添加到activePcap中，添加的是堆栈地址，而非新内容赋值； activePcap 在 clearPacketCnt 中可遍历中断循环breakloop
         }
-        System.out.println(activePcap);
     }
     
     /**
@@ -117,7 +117,6 @@ public class DevicesService {
      * */
 
     public void setPlotService(JTable table){
-        System.out.println(table);
         plotService = Executors.newSingleThreadScheduledExecutor(); // 使用多线程（newSingleThreadScheduledExecutor）创建一个定时任务
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
@@ -128,25 +127,28 @@ public class DevicesService {
                 packetCounter[i] = 0;
             }
             
-//            listenFlagCount ++;
-//            if(listenFlagCount%10 == 0 && listenSumCount == 0) {
-//                System.out.println("listenSumCount:"+listenSumCount);
-//                System.out.println("listenFlagCount:"+listenFlagCount);
-//            	refreshDevices();
-//            	setPlotService(table);
-//                System.out.println(table);
-//            } 
-            
             listenFlagCount ++;
-            if(listenFlagCount%10 == 0) {
-                System.out.println("listenSumCount:"+listenSumCount);
-                System.out.println("listenFlagCount:"+listenFlagCount);
-            	refreshDevices();
-            	setPlotService(table);
-                System.out.println(table.getParent());
-            } 
+//            System.out.println(listenFlagCount);
+//            System.out.println(isValidDev);
+//            System.out.println(listenFlagCount%20);
+//            System.out.println(listenSumCount);
             
-        	table.repaint();
+            if(!isValidDev) {
+	            if(listenFlagCount%10 == 0) {
+	            	if(listenSumCount == 0) {
+//		                System.out.println("listenSumCount:"+listenSumCount);
+//		                System.out.println("listenFlagCount:"+listenFlagCount);
+		                MainFrame.devicesService.refreshDevices();	// 清空统计信息 -> 停止activePcap（包含设备pcap信息），中断plotService；
+		//            	MainFrame.devicesService.setPlotService(table);
+		            	MainFrame.setChartPanel(); // 包含 setPlotService
+		            	throw new RuntimeException(); //抛出异常即可跳出 Timer
+	            	} else {
+	            		isValidDev = true;
+	            	}
+	            }
+            } else {
+            	table.repaint();
+            }
         	
         }, 1, 1, TimeUnit.SECONDS);
     }
