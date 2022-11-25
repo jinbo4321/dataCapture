@@ -42,7 +42,7 @@ public class CaptureService {
     }
 
     public void dumpToFile(String path){
-        if (!path.endsWith(".jsn")) path = path+".jsn";
+        if (!path.endsWith(".txt")) path = path+".txt";
         PcapDumper pcapDumper = pcap.dumpOpen(path);
         if (pcapDumper == null){
             throw new RuntimeException(pcap.getErr());
@@ -73,7 +73,6 @@ public class CaptureService {
             Thread thread = new Thread(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, model));
             thread.start();
         } catch(OutOfMemoryError om) {
-        	
         }
 
     }

@@ -46,7 +46,7 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JToolBar;
-import javax.swing.KeyStroke; 
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 import javax.swing.border.Border;
@@ -176,7 +176,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	// services renderer
 	public static DevicesService devicesService;
-	private PacketTableRenderer coloredPacketTableRenderer;
+	private final PacketTableRenderer coloredPacketTableRenderer;
 	
 	private final CaptureService captureService;
 	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
@@ -237,8 +237,6 @@ public class MainFrame extends JFrame implements ActionListener {
         initialFilterBar();
 
 		// 初始化devices列表
-		devicesService = new DevicesService();
-		devicesTableRenderer = new DevicesTableRenderer();
         initialDevicesTable();
 
 		// 初始化数据列表
@@ -676,11 +674,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		clockPaint.setBounds(0, 0, 150, 150);
 		panel_21.add(clockPaint);
 		panel_6.add(panel_21);
-        new Timer(1000, new ActionListener(){
-            public  void actionPerformed(ActionEvent e){
-            	panel_21.repaint();	// 时钟重绘
-            }
-        }).start();
+        new Timer(1000, e -> {
+			panel_21.repaint();	// 时钟重绘 lamda
+		}).start();
 
 		JPanel panel_7 = new JPanel();
 		panel_7.setBorder(null);
@@ -1006,7 +1002,10 @@ public class MainFrame extends JFrame implements ActionListener {
     /**
      * 初始化homePage的设备列表表格，并监听事件
      * */
-    private void initialDevicesTable() {
+    public void initialDevicesTable() {
+		devicesService = new DevicesService();	// 调用Pcap
+		devicesTableRenderer = new DevicesTableRenderer();
+		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"Devices", "flow"}) {
 			private static final long serialVersionUID = 1L;

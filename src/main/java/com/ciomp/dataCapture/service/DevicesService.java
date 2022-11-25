@@ -31,7 +31,7 @@ public class DevicesService {
     private int listenSumCount;
     private ScheduledExecutorService plotService;
     
-    private boolean isValidDev = false; // 判断是否是有效的Pcap
+    private boolean isValidDev ; // 判断是否是有效的Pcap
     
     public DevicesService() {
         refreshDevices();
@@ -118,30 +118,41 @@ public class DevicesService {
 
     public void setPlotService(JTable table){
         plotService = Executors.newSingleThreadScheduledExecutor(); // 使用多线程（newSingleThreadScheduledExecutor）创建一个定时任务
+        isValidDev = false;
+        // scheduleAtFixedRate 
+        // command 要执行的任务
+        // initialDelay 延迟第一次执行的时间
+        // period 连续执行之间的一段时间
+        // unit initialDelay和period参数的时间单位
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < devs.size(); i++) {
-                packetsSeries.get(i).add(x, packetCounter[i]);
+                packetsSeries.get(i).add(x, packetCounter[i]);  // add(x轴数据，y轴数据)
                 System.out.println(i+":"+packetCounter[i]);
                 listenSumCount = listenSumCount + packetCounter[i];
                 packetCounter[i] = 0;
             }
             
             listenFlagCount ++;
-//            System.out.println(listenFlagCount);
-//            System.out.println(isValidDev);
-//            System.out.println(listenFlagCount%20);
-//            System.out.println(listenSumCount);
+            System.out.println(listenFlagCount);
+            System.out.println(isValidDev);
             
             if(!isValidDev) {
 	            if(listenFlagCount%10 == 0) {
+	            	try {
+						Thread.sleep(5000);
+					} catch (InterruptedException e) {
+						e.printStackTrace();
+					}
 	            	if(listenSumCount == 0) {
-//		                System.out.println("listenSumCount:"+listenSumCount);
-//		                System.out.println("listenFlagCount:"+listenFlagCount);
+		                System.out.println("listenSumCount:"+listenSumCount);
+		                System.out.println("listenFlagCount:"+listenFlagCount);
 		                MainFrame.devicesService.refreshDevices();	// 清空统计信息 -> 停止activePcap（包含设备pcap信息），中断plotService；
-		//            	MainFrame.devicesService.setPlotService(table);
+//		            	MainFrame.devicesService.setPlotService(table);
+//		            	mainFrame.initialDevicesTable(); // 包含 setChartPanel setPlotService
 		            	MainFrame.setChartPanel(); // 包含 setPlotService
-		            	throw new RuntimeException(); //抛出异常即可跳出 Timer
+		            	table.repaint();
+//		            	throw new RuntimeException(); //抛出异常即可跳出 Timer
 	            	} else {
 	            		isValidDev = true;
 	            	}
@@ -150,7 +161,7 @@ public class DevicesService {
             	table.repaint();
             }
         	
-        }, 1, 1, TimeUnit.SECONDS);
+        }, 1000, 1000, TimeUnit.MILLISECONDS);
     }
 
 
