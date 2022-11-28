@@ -28,6 +28,7 @@ public class JsnniferDevicesServiceTest {
 
     public JsnniferDevicesServiceTest() {
         refreshDevices();
+    	setPlotService();
     }
 
     public List<XYSeries> getPacketsSeries() {
@@ -101,15 +102,15 @@ public class JsnniferDevicesServiceTest {
         }
     }
 
-    public void setPlotService(JTable table){
+    public void setPlotService(){
         plotService = Executors.newSingleThreadScheduledExecutor();
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < devs.size(); i++) {
                 packetsSeries.get(i).add(x, packetCounter[i]);
+                System.out.println("packetCounter" + i + "  " + packetCounter[i]);
                 packetCounter[i] = 0;
             }
-            table.repaint();
         }, 1, 1, TimeUnit.SECONDS);
     }
 
@@ -121,8 +122,6 @@ public class JsnniferDevicesServiceTest {
         }
         return desc;
     }
-    
-
     
     public static void main(String[] args) {
     	new JsnniferDevicesServiceTest();

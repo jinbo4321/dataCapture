@@ -187,6 +187,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private boolean isScrolled2Top = false;
 
 	private JScrollPane packetTableScrollPane;
+	private JScrollPane packetTableScrollPane_1;
 
 	private static JTable devicesTable;
 	private JTable packetTable;
@@ -246,6 +247,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
         // 启动滚动panel
         new SmartScroller(packetTableScrollPane);
+        new SmartScroller(packetTableScrollPane_1);
         
         // 最后在Main类中可视化Frame
         
@@ -616,12 +618,16 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_4.add(panel_5, BorderLayout.CENTER);
 		panel_5.setLayout(new BorderLayout(0, 0));
 
+		packetTableScrollPane_1 = new JScrollPane();
+//		Border border_1 = BorderFactory.createLineBorder(new Color(48, 56, 65));
+//		Border etchedTitledBorder_1 = BorderFactory.createTitledBorder(border_1, "网络设备", 1, 0, new Font("新宋体", Font.PLAIN, 12), new Color(48, 56, 65));
+//		packetTableScrollPane_1.setBorder(etchedTitledBorder_1);
+		panel_5.add(packetTableScrollPane_1, BorderLayout.CENTER);
+		
 		devicesTable = new JTable();
 		devicesTable.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		panel_5.add(devicesTable, BorderLayout.CENTER);
-		devicesTable.setPreferredSize(new Dimension(10, 160));
-		devicesTable.setMaximumSize(new Dimension(32767, 32767));
+		packetTableScrollPane_1.setViewportView(devicesTable);
 
 		Component horizontalGlue_2 = Box.createHorizontalGlue();
 		horizontalGlue_2.setPreferredSize(new Dimension(60, 0));
@@ -1003,11 +1009,11 @@ public class MainFrame extends JFrame implements ActionListener {
      * 初始化homePage的设备列表表格，并监听事件
      * */
     public void initialDevicesTable() {
-		devicesService = new DevicesService();	// 调用Pcap
-		devicesTableRenderer = new DevicesTableRenderer();
+		// 调用Pcap，初始化设备信息
+		devicesService = new DevicesService();
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
-        DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"Devices", "flow"}) {
+        DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "Flow"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
@@ -1015,8 +1021,11 @@ public class MainFrame extends JFrame implements ActionListener {
             }
         };
 
-        // 样式
+		// 设置样式
         devicesTable.setModel(defaultTableModel);
+        
+		devicesTableRenderer = new DevicesTableRenderer();
+    	devicesTableRenderer.setFont(new Font("新宋体", Font.PLAIN, 12));
         devicesTableRenderer.setBackground(new Color(0,0,0));
         devicesTableRenderer.setOpaque(false);
 
@@ -1062,7 +1071,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetTable.setModel(packetTableModel);
 		// 设置颜色悬停效果
 		coloredPacketTableRenderer.setColored(isColoredPacketTable);
-		coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 12));
+		coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 120));
 		
 		packetTable.setDefaultRenderer(Object.class, coloredPacketTableRenderer);
 		packetTable.addMouseMotionListener(coloredPacketTableRenderer);
