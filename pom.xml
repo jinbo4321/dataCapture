@@ -30,6 +30,11 @@
 			<version>1.4.r1425-1g</version>
 		</dependency>
 		<dependency>
+    	<groupId>jpcap</groupId>
+    		<artifactId>jpcap</artifactId>
+    		<version>0.1.18-001</version>
+			</dependency>
+		<dependency>
 			<groupId>com.formdev</groupId>
 			<artifactId>flatlaf</artifactId>
 			<version>2.2</version>
