@@ -30,10 +30,20 @@
 			<version>1.4.r1425-1g</version>
 		</dependency>
 		<dependency>
-    	<groupId>jpcap</groupId>
+    		<groupId>jpcap</groupId>
     		<artifactId>jpcap</artifactId>
     		<version>0.1.18-001</version>
-			</dependency>
+		</dependency>
+		<dependency>
+		    <groupId>org.pcap4j</groupId>
+		    <artifactId>pcap4j-core</artifactId>
+		    <version>1.7.3</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.pcap4j</groupId>
+		    <artifactId>pcap4j-packetfactory-static</artifactId>
+		    <version>1.7.3</version>
+		</dependency>
 		<dependency>
 			<groupId>com.formdev</groupId>
 			<artifactId>flatlaf</artifactId>
