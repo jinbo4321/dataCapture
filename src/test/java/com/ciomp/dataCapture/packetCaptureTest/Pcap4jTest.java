@@ -1,10 +1,12 @@
 package com.ciomp.dataCapture.packetCaptureTest;
 
 import java.net.InetAddress;
+import java.util.List;
 
 import org.pcap4j.core.BpfProgram.BpfCompileMode;
 import org.pcap4j.core.PacketListener;
 import org.pcap4j.core.PcapHandle;
+import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapNetworkInterface;
 import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.Pcaps;
@@ -13,6 +15,15 @@ import org.pcap4j.packet.Packet;
 public class Pcap4jTest {
 
 	public static void main(String[] args) {
+		// 获取网卡列表
+		try {
+			List<PcapNetworkInterface> alldev = Pcaps.findAllDevs();
+			System.out.println(alldev);
+		} catch (PcapNativeException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		
 		InetAddress addr;
 		try {
 			addr = InetAddress.getByName("10.0.19.195");// 本机ip

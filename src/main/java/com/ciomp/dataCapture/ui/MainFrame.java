@@ -1013,7 +1013,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesService = new DevicesService();
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
-        DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "Flow"}) {
+        DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "数据流"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
@@ -1071,7 +1071,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetTable.setModel(packetTableModel);
 		// 设置颜色悬停效果
 		coloredPacketTableRenderer.setColored(isColoredPacketTable);
-		coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 120));
+		coloredPacketTableRenderer.setFont(new Font("Consolas", Font.PLAIN, 12));
 		
 		packetTable.setDefaultRenderer(Object.class, coloredPacketTableRenderer);
 		packetTable.addMouseMotionListener(coloredPacketTableRenderer);
@@ -1188,7 +1188,7 @@ public class MainFrame extends JFrame implements ActionListener {
             DefaultTableModel model = (DefaultTableModel) devicesTable.getModel();
             if (model != null){
                 model.setRowCount(0);
-                model.setDataVector(getDeviceData(), new Object[]{"devices", "packets"});
+                model.setDataVector(getDeviceData(), new Object[]{"网络设备", "数据流"});
             }
             
             // 刷新 devicesService，设置Chart面板

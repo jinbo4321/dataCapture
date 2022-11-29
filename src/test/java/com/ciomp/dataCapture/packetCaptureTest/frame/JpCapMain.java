@@ -123,4 +123,3 @@ public class JpCapMain implements Runnable {
         return pause;
     }
 }
-
