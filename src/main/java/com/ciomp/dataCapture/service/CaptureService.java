@@ -55,7 +55,7 @@ public class CaptureService {
 
     public void loadFromFile(String path){
         StringBuilder errBuf = new StringBuilder();
-        Pcap staticPcap = Pcap.openOffline(path, errBuf);
+        Pcap staticPcap = Pcap.openOffline(path, errBuf);	// 打开离线文件
         if (staticPcap == null){
             throw new RuntimeException(errBuf.toString());
         }

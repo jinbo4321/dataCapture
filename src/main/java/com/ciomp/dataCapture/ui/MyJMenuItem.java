@@ -14,7 +14,7 @@ public class MyJMenuItem extends JMenuItem{
     private static final long serialVersionUID = 39082560987930759L; 
     
     //默认字体
-    private Font font = new Font("system", Font.PLAIN, 12);
+    private Font font = new Font("微软雅黑", Font.PLAIN, 12);
 	public MyJMenuItem(ImageIcon icon) {
     	setIcon(icon);
         Init();

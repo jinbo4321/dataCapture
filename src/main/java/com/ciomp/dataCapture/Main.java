@@ -34,7 +34,7 @@ public class Main extends JWindow{
 		
 		JLabel lblNewLabel_1 = new JLabel();
 		lblNewLabel_1.setBounds(25, 75, 225, 225);
-		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/icons/earth_net.gif")).getImage().getScaledInstance(lblNewLabel_1.getWidth(), lblNewLabel_1.getHeight(), Image.SCALE_DEFAULT));
+		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/earth_net.gif")).getImage().getScaledInstance(lblNewLabel_1.getWidth(), lblNewLabel_1.getHeight(), Image.SCALE_DEFAULT));
 		lblNewLabel_1.setIcon(icon);
 		panel.add(lblNewLabel_1);
 		
@@ -84,7 +84,7 @@ public class Main extends JWindow{
 		lblNewLabel_2.setBounds(20, 211, 215, 29);
 		panel_1.add(lblNewLabel_2);
 		
-		JLabel lblNewLabel = new JLabel(new ImageIcon(new ImageIcon(this.getClass().getResource("/icons/bkg.png")).getImage().getScaledInstance(600, 400, Image.SCALE_DEFAULT)));
+		JLabel lblNewLabel = new JLabel(new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/bkg.png")).getImage().getScaledInstance(600, 400, Image.SCALE_DEFAULT)));
 		lblNewLabel.setBounds(0, 0, 600, 400);
 		panel.add(lblNewLabel);
 		

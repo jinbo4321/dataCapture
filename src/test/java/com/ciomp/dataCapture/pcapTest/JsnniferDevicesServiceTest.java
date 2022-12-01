@@ -1,17 +1,16 @@
 package com.ciomp.dataCapture.pcapTest;
 
-import org.jfree.data.xy.XYSeries;
-import org.jnetpcap.Pcap;
-import org.jnetpcap.PcapIf;
-import org.jnetpcap.packet.PcapPacketHandler;
-
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
+import org.jfree.data.xy.XYSeries;
+import org.jnetpcap.Pcap;
+import org.jnetpcap.PcapIf;
+import org.jnetpcap.packet.PcapPacketHandler;
 
 public class JsnniferDevicesServiceTest {
 
@@ -89,6 +88,7 @@ public class JsnniferDevicesServiceTest {
         }
 
         // set counters service
+        // Pcap.openLive(alldevs.get(0).getName(), Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, Pcap.DEFAULT_TIMEOUT, errbuf);  获得数据包捕获描述字的函数
         ExecutorService packetCntService = Executors.newCachedThreadPool();
         for (int i = 0; i < devs.size(); i++) {
             PcapIf pcapIf = devs.get(i);

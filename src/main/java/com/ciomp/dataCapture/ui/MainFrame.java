@@ -81,28 +81,28 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyJMenuItem ipsecAnalysize = new MyJMenuItem("Ipsec VPN");
 
 	private final Image logoIcon = getImage();// 程序图标
-    private final Icon startCaptureIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/start.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
-    private final Icon resetIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/reset.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
-    private final Icon stopCapturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/stop.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH));
-    private final Icon bottomCaptureStartStatus = resizeIcon("/icons/bottomCaptureStartStatus.png", 15, 15);
-    private final Icon bottomCaptureStopStatus = resizeIcon("/icons/bottomCaptureStopStatus.png", 15, 15);
-//    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
-    private final Icon capturingIcon = resizeIcon("/icons/capturing.gif", 20, 20);
-    private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomCapturePauseStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
-    private final Icon scroll2endIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2end.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
-    private final Icon scroll2topIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/scroll2top.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
-    private final Icon coloredTableIcon = resizeIcon("/icons/coloredTable.png", 16, 16);
-    private final Icon monoColorTableIcon = resizeIcon("/icons/monoColorTable.png", 16, 16);
+    private final Icon startCaptureIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/start.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
+    private final Icon resetIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/reset.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
+    private final Icon stopCapturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/stop.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH));
+    private final Icon bottomCaptureStartStatus = resizeIcon("/resources/icons/bottomCaptureStartStatus.png", 15, 15);
+    private final Icon bottomCaptureStopStatus = resizeIcon("/resources/icons/bottomCaptureStopStatus.png", 15, 15);
+//    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
+    private final Icon capturingIcon = resizeIcon("/resources/icons/capturing.gif", 20, 20);
+    private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCapturePauseStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
+    private final Icon scroll2endIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2end.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
+    private final Icon scroll2topIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2top.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
+    private final Icon coloredTableIcon = resizeIcon("/resources/icons/coloredTable.png", 16, 16);
+    private final Icon monoColorTableIcon = resizeIcon("/resources/icons/monoColorTable.png", 16, 16);
 
 	private JPanel contentPanel;
 
-	private final JLabel filterLabel = new JLabel("Filter :", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/search.png"))).getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)), SwingConstants.CENTER);
-	private final JLabel ipsecCaptureLabel = new JLabel("数据捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/logo.png"))).getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
-	private final JLabel homePageBottomLabel = new JLabel("  已准备好加载或捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
-	private final JLabel dataCaptureBottomLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
-	private final JLabel dataCaptureStartStopLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomCaptureStopStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
-	private final JLabel bottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
-	private final JLabel homeBottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
+	private final JLabel filterLabel = new JLabel("Filter :", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/search.png"))).getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)), SwingConstants.CENTER);
+	private final JLabel ipsecCaptureLabel = new JLabel("数据捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/logo.png"))).getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
+	private final JLabel homePageBottomLabel = new JLabel("  已准备好加载或捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
+	private final JLabel dataCaptureBottomLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
+	private final JLabel dataCaptureStartStopLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCaptureStopStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
+	private final JLabel bottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
+	private final JLabel homeBottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
 	private JLabel displayFormaSetLabel;
 	private JLabel statusBarDevName;
 	private JLabel toolButtonStatusIcon;
@@ -110,23 +110,23 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	
 	private final MyRoundRectButton devicesButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/devs.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/devs.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton clearButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/clear.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/clear.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	
 	private final MyRoundRectButton saveButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/save.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	
 	private final MyRoundRectButton uploadButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/load.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/load.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton zoom_out_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/zoom_out.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_out.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton resetButton = new MyRoundRectButton("", (ImageIcon) resetIcon);
 	private final MyRoundRectButton zoom_in_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/zoom_in.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_in.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton start_stop_button = new MyRoundRectButton("",  (ImageIcon) startCaptureIcon);
 	private final MyRoundRectButton coloredTableButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/icons/coloredTable.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/coloredTable.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	private final JButton scrollEndButton = new JButton("", scroll2topIcon);
 
 	private JPanel homePagePanel;
@@ -187,7 +187,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private boolean isScrolled2Top = false;
 
 	private JScrollPane packetTableScrollPane;
-	private JScrollPane packetTableScrollPane_1;
+	private JScrollPane devicetTableScrollPane;
 
 	private static JTable devicesTable;
 	private JTable packetTable;
@@ -247,7 +247,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
         // 启动滚动panel
         new SmartScroller(packetTableScrollPane);
-        new SmartScroller(packetTableScrollPane_1);
+        new SmartScroller(devicetTableScrollPane);
         
         // 最后在Main类中可视化Frame
         
@@ -618,16 +618,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_4.add(panel_5, BorderLayout.CENTER);
 		panel_5.setLayout(new BorderLayout(0, 0));
 
-		packetTableScrollPane_1 = new JScrollPane();
-//		Border border_1 = BorderFactory.createLineBorder(new Color(48, 56, 65));
-//		Border etchedTitledBorder_1 = BorderFactory.createTitledBorder(border_1, "网络设备", 1, 0, new Font("新宋体", Font.PLAIN, 12), new Color(48, 56, 65));
-//		packetTableScrollPane_1.setBorder(etchedTitledBorder_1);
-		panel_5.add(packetTableScrollPane_1, BorderLayout.CENTER);
+		devicetTableScrollPane = new JScrollPane();
+		devicetTableScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
+		panel_5.add(devicetTableScrollPane, BorderLayout.CENTER);
 		
 		devicesTable = new JTable();
-		devicesTable.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
+		devicesTable.setBorder(null);
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		packetTableScrollPane_1.setViewportView(devicesTable);
+		devicetTableScrollPane.setViewportView(devicesTable);
 
 		Component horizontalGlue_2 = Box.createHorizontalGlue();
 		horizontalGlue_2.setPreferredSize(new Dimension(60, 0));
@@ -859,8 +857,7 @@ public class MainFrame extends JFrame implements ActionListener {
 							} else if(displayFormat==1) {
 								displayFormaSetLabel.setText("Xml");
 							}
-							// TODO: displayFormaSetLabel修改后触发packetDetailArea、packetHexArea的数据格式
-				            packetDisplayStyle =  displayFormaSetLabel.getText();
+				            packetDisplayStyle =  displayFormaSetLabel.getText(); // displayFormaSetLabel修改后触发packetDetailArea、packetHexArea的数据格式
 				            int selectedRow = packetTable.getSelectedRow();
 				            if (selectedRow != -1) {
 				                packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle));
@@ -891,6 +888,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_12.add(splitPane_1);
 		
 		packetTableScrollPane = new JScrollPane();
+		packetTableScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
 		Border border = BorderFactory.createLineBorder(new Color(48, 56, 65));
 		Border etchedTitledBorder = BorderFactory.createTitledBorder(border, "详细packet数据信息", 1, 0, new Font("新宋体", Font.PLAIN, 12), new Color(48, 56, 65));
 		packetTableScrollPane.setBorder(etchedTitledBorder);
@@ -942,7 +940,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		// 清空按钮clearButton监听
         clearButton.addMouseListener(new MouseAdapter() {
-            final URL resource = this.getClass().getResource("/icons/clearStatus.gif");
+            final URL resource = this.getClass().getResource("/resources/icons/clearStatus.gif");
             final ImageIcon icon=new ImageIcon(resource);
             private final Icon clearIcon = new ImageIcon(icon.getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
             private Icon preIcon;
@@ -1128,7 +1126,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * 通过给定的文件名获得图像
 	 */
 	Image getImage() {
-		URL url1 = getClass().getResource("/logo.png");
+		URL url1 = getClass().getResource("/resources/logo.png");
 		Image image = Toolkit.getDefaultToolkit().getImage(url1);
 		MediaTracker mediatracker = new MediaTracker(this);
 		try {
@@ -1174,9 +1172,9 @@ public class MainFrame extends JFrame implements ActionListener {
      * */
     public static void setChartPanel() {
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
-        devicesTableRenderer.setData(packetsSeries);
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
+        devicesTableRenderer.setData(packetsSeries);
     }
 
 	// ActionListener类的侦听器
@@ -1286,7 +1284,6 @@ public class MainFrame extends JFrame implements ActionListener {
             }
 		} else if(obj == saveButton || obj == saveItem) {
 			  // 保存按钮监听
-//        	FlatLightLaf.setup(); // 美化UI
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileFilter(fileType);
