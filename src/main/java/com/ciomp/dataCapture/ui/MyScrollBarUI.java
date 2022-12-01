@@ -33,7 +33,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
 
      // 手柄颜色
      private static final Color thumbColorFrom = new Color(22, 35, 73);
-     private static final Color thumbColorTo = new Color(20, 215, 70);
+     private static final Color thumbColorTo = new Color(22, 35, 73);
  
      // 滑道颜色
      private static final Color backColorFrom = new Color(255, 255, 255);
@@ -94,8 +94,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI;
         // 半透明
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opaque));
         // 设置填充颜色，这里设置了渐变，由下往上
-        g2.setPaint(new GradientPaint(c.getWidth() / 2, 1, thumbColorFrom, c.getWidth() / 2, c.getHeight(),
-                thumbColorTo));
+        g2.setPaint(new GradientPaint(c.getWidth() / 2, 1, thumbColorFrom, c.getWidth() / 2, c.getHeight(), thumbColorTo));
         // 填充圆角矩形
         g2.fillRoundRect(0, 0, thumbBounds.width - 1, thumbBounds.height - 1, arcWidth, arcHeight);
     }

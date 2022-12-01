@@ -32,7 +32,6 @@ import javax.swing.Box;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -166,6 +165,7 @@ public class MainFrame extends JFrame implements ActionListener {
             + "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 8888        8 8 888888888888 .8'      `8.`8888. \r\n"
             + "                                                                                                                                                                     \r\n";
 	private String packetDisplayStyle;
+	private String[] items = {"--请选择--", "wired", "wireless"};
 	private final String[] columnNames = {"No.", "Time", "Source", "Destination", "Protocol", "Length", "Info"};
 	private int displayFormat = 0;  // packet区域数据展示格式，0 代表Text，1代表Xml
 
@@ -580,13 +580,10 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_1.add(panel_3, BorderLayout.EAST);
 		panel_3.setLayout(new BorderLayout(0, 0));
 
-		JComboBox<String> deviceTypeComboBox = new JComboBox<>();
+		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
 		deviceTypeComboBox.setOpaque(false);
-		deviceTypeComboBox.addItem("--请选择--");    //向下拉列表中添加一项
-		deviceTypeComboBox.addItem("wired");
-		deviceTypeComboBox.addItem("wireless");
-		deviceTypeComboBox.setBorder(null);
+		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(0, 0, 0)));
 		deviceTypeComboBox.setPreferredSize(new Dimension(140, 20));
 		panel_3.add(deviceTypeComboBox, BorderLayout.WEST);
 
@@ -908,6 +905,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		splitPane_1.setRightComponent(splitPane);
 
 		JScrollPane packetDetailScrollPane = new JScrollPane();
+		packetDetailScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
 		packetDetailScrollPane.setBorder(null);
 		splitPane.setLeftComponent(packetDetailScrollPane);
 		
@@ -920,6 +918,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetDetailScrollPane.setViewportView(packetDetailArea);
 
 		JScrollPane packetHexScrollPane = new JScrollPane();
+		packetHexScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
 		packetHexScrollPane.setBorder(null);
 		splitPane.setRightComponent(packetHexScrollPane);
 		
@@ -1339,7 +1338,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			int j = JOptionPane.showConfirmDialog(this, "真的要退出吗?", "退出", JOptionPane.YES_NO_OPTION,
 					JOptionPane.QUESTION_MESSAGE);
 			if (j == JOptionPane.YES_OPTION) {
-//				devicesService;
+				devicesService.clearPacketCnt();
 				try {
 					captureService.stopCapture();	// 终止抓包线程
 				} catch(NullPointerException ignored) {
