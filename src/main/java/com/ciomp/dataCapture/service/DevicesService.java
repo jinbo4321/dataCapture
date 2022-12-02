@@ -92,7 +92,11 @@ public class DevicesService {
             PcapIf pcapIf = devs.get(i);
             Pcap pcap = Pcap.openLive(pcapIf.getName(), Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60 * 1000, new StringBuilder());
 
-            PcapPacketHandler<Integer> handler = (packet, user) -> packetCounter[user] ++;
+            PcapPacketHandler<Integer> handler = (packet, user) -> {
+            			packetCounter[user] ++;
+            			System.out.println(packet);
+            			System.out.println(user);
+            		};
 
             int pcapId = i;
             packetCntService.submit(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, pcapId));
@@ -116,6 +120,8 @@ public class DevicesService {
     public String[] getDevicesDescription(){
         String[] desc = new String[devs.size()];
         for (int i = 0; i < devs.size(); i++) {
+			System.out.println("-----------------plot------------------------");
+			System.out.println(packetCounter[i]);
             desc[i] = devs.get(i).getDescription();
         }
         return desc;

@@ -14,6 +14,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JWindow;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
 
 import com.ciomp.dataCapture.ui.MainFrame;
 
@@ -115,6 +117,32 @@ public class Main extends JWindow{
 	}
 	
 	public static void main(String[]  args) {
-		new Main();
+		try {
+//			UIManager.setLookAndFeel(
+//					"com.sun.java.swing.plaf.windows.WindowsLookAndFeel");	// Windows风格
+		
+//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
+//			UIManager.setLookAndFeel(lookAndFeel);
+
+//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
+//			UIManager.setLookAndFeel(lookAndFeel);
+			
+			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+			UIManager.setLookAndFeel(lookAndFeel);
+
+			new Main();
+		} catch (ClassNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (UnsupportedLookAndFeelException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 }

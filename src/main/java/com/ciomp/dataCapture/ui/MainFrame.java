@@ -48,6 +48,7 @@ import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
@@ -620,7 +621,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_5.add(devicetTableScrollPane, BorderLayout.CENTER);
 		
 		devicesTable = new JTable();
-		devicesTable.setBorder(null);
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		devicetTableScrollPane.setViewportView(devicesTable);
 
@@ -1023,9 +1023,9 @@ public class MainFrame extends JFrame implements ActionListener {
         
 		devicesTableRenderer = new DevicesTableRenderer();
     	devicesTableRenderer.setFont(new Font("新宋体", Font.PLAIN, 12));
-        devicesTableRenderer.setBackground(new Color(0,0,0));
         devicesTableRenderer.setOpaque(false);
 
+        devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
         devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
         devicesTable.addMouseMotionListener(devicesTableRenderer);
         devicesTable.addMouseListener(devicesTableRenderer);
@@ -1261,8 +1261,6 @@ public class MainFrame extends JFrame implements ActionListener {
             coloredPacketTableRenderer.setColored(isColoredPacketTable);
             packetTable.repaint();
 		} else if(obj == uploadButton || obj == fileUploadItem) {
-			  // 文件加载按钮监听
-//        	FlatLightLaf.setup(); // 美化UI
             // enable button
             clearButton.setEnabled(true);
             saveButton.setEnabled(true);
@@ -1275,6 +1273,7 @@ public class MainFrame extends JFrame implements ActionListener {
             contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
             // 选择文件
             JFileChooser fileChooser = new JFileChooser();
+
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileFilter(fileType);
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
@@ -1335,8 +1334,13 @@ public class MainFrame extends JFrame implements ActionListener {
                 }
             }
 		} else if (obj == exitItem) { // 退出程序
-			int j = JOptionPane.showConfirmDialog(this, "真的要退出吗?", "退出", JOptionPane.YES_NO_OPTION,
+			int j = JOptionPane.showConfirmDialog(
+					this, 
+					"真的要退出吗?", 
+					"退出", 
+					JOptionPane.YES_NO_OPTION,
 					JOptionPane.QUESTION_MESSAGE);
+			
 			if (j == JOptionPane.YES_OPTION) {
 				devicesService.clearPacketCnt();
 				try {
