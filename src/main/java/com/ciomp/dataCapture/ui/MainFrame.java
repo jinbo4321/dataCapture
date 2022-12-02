@@ -62,7 +62,7 @@ import javax.swing.table.TableColumnModel;
 import org.jfree.data.xy.XYSeries;
 
 import com.ciomp.dataCapture.service.CaptureService;
-import com.ciomp.dataCapture.service.DevicesService;
+import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
@@ -175,7 +175,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final DefaultTableModel packetTableModel;
 
 	// services renderer
-	public static DevicesService devicesService;
+	public static DevicesServicePcap4j devicesService;
 	private final PacketTableRenderer coloredPacketTableRenderer;
 	
 	private final CaptureService captureService;
@@ -1006,7 +1006,7 @@ public class MainFrame extends JFrame implements ActionListener {
      * */
     public void initialDevicesTable() {
 		// 调用Pcap，初始化设备信息
-		devicesService = new DevicesService();
+		devicesService = new DevicesServicePcap4j();
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "数据流"}) {

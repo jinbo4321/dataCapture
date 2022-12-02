@@ -13,7 +13,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class DevicesService {
+/**
+ * Pcap4J 同 jnetpcap 都是对winpcap函数调用的Java封装
+ * */
+public class DevicesServiceJnetpcap {
 
     private List<PcapIf> devs;
 
@@ -26,7 +29,7 @@ public class DevicesService {
     private int seriesLenCnt = 0;
     private ScheduledExecutorService plotService;
 
-    public DevicesService() {
+    public DevicesServiceJnetpcap() {
         refreshDevices();
     }
 

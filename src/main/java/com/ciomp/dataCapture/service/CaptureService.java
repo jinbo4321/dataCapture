@@ -38,7 +38,8 @@ public class CaptureService {
         this.model = model;
         bufList = new LinkedList<>();
         showList = new ArrayList<>();
-        filter = new PcapBpfProgram();
+//        filter = new PcapBpfProgram();
+        filter = null;
     }
 
     public void dumpToFile(String path){

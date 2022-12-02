@@ -118,7 +118,7 @@ public class MyJComboBox extends JComboBox<JLabel> {
 			g2.setFont(font);
 			jl = (JLabel) comboBox.getSelectedItem();
 			s = jl.getText();
-			System.out.println(s);
+//			System.out.println(s);
 			if (s.length() > 2) {
 				g2.drawString(s, 40, 17);
 			} else if (s.length() == 2) {

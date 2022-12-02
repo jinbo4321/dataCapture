@@ -7,8 +7,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import javax.swing.JTable;
-
 import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.BpfProgram.BpfCompileMode;
 import org.pcap4j.core.NotOpenException;
@@ -22,44 +20,16 @@ import org.pcap4j.packet.Packet;
 
 public class Pcap4jTest {
 	static List<PcapNetworkInterface> alldev;
+    private int selectDevIndex;
 	private int[] packetCounter;
-    private List<Pcaps> activePcap;
+    private List<PcapHandle> activePcapHandle;
     private List<XYSeries> packetsSeries;
     private int seriesLenCnt = 0;
     private ScheduledExecutorService plotService;
 
 	public static void main(String[] args) {
-		
-		
-		
-//		InetAddress addr;
-//		try {
-//			addr = InetAddress.getByName("10.0.19.195");// 本机ip
-//			PcapNetworkInterface nif = Pcaps.getDevByAddress(addr);
-//			System.out.println(nif.getName());
-//
-//			int snaplen = 64 * 1024;
-//			int timeout = 50;
-//			PcapHandle.Builder phb = new PcapHandle.Builder(nif.getName()).snaplen(snaplen)
-//					.promiscuousMode(PromiscuousMode.PROMISCUOUS).timeoutMillis(timeout).bufferSize(1 * 1024 * 1024);
-//			PcapHandle handle = phb.build();
-//			String filter = "udp";// 过滤条件
-//			handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
-//			PacketListener listener = new PacketListener() {
-//				public void gotPacket(Packet packet) {
-//					System.out.println(packet);
-//					System.out.println("-----------------------------------------");
-//				}
-//			};
-//			handle.loop(-1, listener);
-//		} catch (Exception e) {
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-		
 		Pcap4jTest test = new Pcap4jTest();
 		test.setPlotService();
-		
 	}
 	
 	public Pcap4jTest() {
@@ -67,6 +37,9 @@ public class Pcap4jTest {
 	}
 	
 	public void refreshDevices() {
+		// 刷新时先关闭和清空
+        clearPacketCnt();
+        
 		// 获取网卡列表
 		try {
 			alldev = Pcaps.findAllDevs();
@@ -77,7 +50,7 @@ public class Pcap4jTest {
 		
 		// 初始化数据包计数函数
         packetCounter = new int[alldev.size()];
-        activePcap = new ArrayList<>(alldev.size());
+        activePcapHandle = new ArrayList<>(alldev.size());
         packetsSeries = new ArrayList<>(alldev.size());
         for (int i = 0; i < alldev.size(); i++) {
             packetsSeries.add(new XYSeries("dev"+i));
@@ -112,6 +85,7 @@ public class Pcap4jTest {
 					handle = phb.build();
 					handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
 					handle.loop(-1, listener);
+		            activePcapHandle.add(handle);
 				} catch (PcapNativeException | InterruptedException | NotOpenException e) {
 					e.printStackTrace();
 				}
@@ -129,7 +103,61 @@ public class Pcap4jTest {
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 packetCounter[i] = 0;
             }
-        }, 1000, 1000, TimeUnit.MILLISECONDS);
+        }, 500, 500, TimeUnit.MILLISECONDS);
     }
 
+    public void clearPacketCnt(){
+        if (activePcapHandle != null){
+            for (PcapHandle pcapHandle : activePcapHandle) {
+            	if (pcapHandle != null){
+            		try {
+						pcapHandle.breakLoop();
+					} catch (NotOpenException e) {
+						e.printStackTrace();
+					}
+            		pcapHandle.close();
+            	}
+            }
+        }
+        activePcapHandle = null;
+        if (plotService != null){
+            plotService.shutdownNow();
+        }
+        plotService = null;
+    }
+
+
+    public String[] getDevicesDescription(){
+        String[] desc = new String[alldev.size()];
+        for (int i = 0; i < alldev.size(); i++) {
+			System.out.println("-----------------plot------------------------");
+			System.out.println(packetCounter[i]);
+            desc[i] = alldev.get(i).getDescription();
+        }
+        return desc;
+    }
+
+
+    public List<XYSeries> getPacketsSeries() {
+        return packetsSeries;
+    }
+
+    public void setSeriesLength(int length){
+        for (XYSeries series : packetsSeries) {
+            series.setMaximumItemCount(length);
+        }
+    }
+
+    public void setSelectDevIndex(int selectDevIndex) {
+        System.out.println("select: " + selectDevIndex);
+        this.selectDevIndex = selectDevIndex;
+    }
+
+    public String getSelectDev(){
+        return alldev.get(selectDevIndex).getName();
+    }
+
+    public String getSelectDevName(){
+        return alldev.get(selectDevIndex).getDescription();
+    }
 }
