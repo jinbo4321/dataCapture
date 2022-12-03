@@ -78,22 +78,27 @@ public class DevicesServicePcap4j {
             int pcapId = i;
 			packetCntService.submit(() -> {
 				try {
-					PcapHandle handle;
+					PcapHandle handle = phb.build();
 					String filter = "";// 过滤条件
 					PacketListener listener = new PacketListener() {
 						public void gotPacket(Packet packet) {
 	            			packetCounter[pcapId] ++;
-//							System.out.println(packetCounter[pcapId]);
-//							System.out.println(packet);
-//							System.out.println("-----------------loop------------------------");
+							System.out.println(packetCounter[pcapId]);
+							System.out.println(packet);
+							System.out.println("-----------------loop------------------------");
 						}
 					};
-					handle = phb.build();
+		            activePcapHandle.add(handle);
+		            System.out.println("handle:"+handle);
+		            System.out.println("activePcapHandle:"+activePcapHandle);
 					handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
 					handle.loop(-1, listener);
-		            activePcapHandle.add(handle);
-				} catch (PcapNativeException | InterruptedException | NotOpenException e) {
+				} catch (PcapNativeException e) {
 					e.printStackTrace();
+				} catch (InterruptedException e) {
+					// handle中断异常抛出
+				} catch (NotOpenException e) {
+					// handle中断异常抛出
 				}
 			});
         }
@@ -104,8 +109,8 @@ public class DevicesServicePcap4j {
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < alldev.size(); i++) {
-//				System.out.println("-----------------plot------------------------");
-//				System.out.println(packetCounter[i]);
+				System.out.println("-----------------plot------------------------");
+				System.out.println(packetCounter[i]);
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 packetCounter[i] = 0;
             }

@@ -23,6 +23,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
+import java.io.Serial;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
@@ -65,19 +66,20 @@ import com.ciomp.dataCapture.service.CaptureService;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 
 public class MainFrame extends JFrame implements ActionListener {
+	@Serial
 	private static final long serialVersionUID = 1L;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
 	private final MyJMenu fileMenu = new MyJMenu("文件(F)");
 	private final MyJMenu settingsMenu = new MyJMenu("设置(S)");
-	private final MyJMenu analysizeMenu = new MyJMenu("分析(A)");
+	private final MyJMenu analysisMenu = new MyJMenu("分析(A)");
 	private final MyJMenu helpMenu = new MyJMenu("帮助(H)");
 	private final MyJMenuItem saveItem = new MyJMenuItem("保存(S)");
 	private final MyJMenuItem exitItem = new MyJMenuItem("退出(X)");
 	private final MyJMenuItem fileUploadItem = new MyJMenuItem("上传(L)");
 	private final MyJMenuItem helpItem = new MyJMenuItem("帮助(H)");
 	private final MyJMenuItem clearItem = new MyJMenuItem("保存(S)");
-	private final MyJMenuItem ipsecAnalysize = new MyJMenuItem("Ipsec VPN");
+	private final MyJMenuItem ipsecAnalysis = new MyJMenuItem("Ipsec VPN");
 
 	private final Image logoIcon = getImage();// 程序图标
     private final Icon startCaptureIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/start.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
@@ -85,7 +87,6 @@ public class MainFrame extends JFrame implements ActionListener {
     private final Icon stopCapturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/stop.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH));
     private final Icon bottomCaptureStartStatus = resizeIcon("/resources/icons/bottomCaptureStartStatus.png", 15, 15);
     private final Icon bottomCaptureStopStatus = resizeIcon("/resources/icons/bottomCaptureStopStatus.png", 15, 15);
-//    private final Icon capturingIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/capturing.gif"))).getImage().getScaledInstance(20, 20, Image.SCALE_REPLICATE));
     private final Icon capturingIcon = resizeIcon("/resources/icons/capturing.gif", 20, 20);
     private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCapturePauseStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
     private final Icon scroll2endIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2end.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
@@ -102,7 +103,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final JLabel dataCaptureStartStopLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCaptureStopStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
 	private final JLabel bottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
 	private final JLabel homeBottomFramePullLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomFramePull.png"))).getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
-	private JLabel displayFormaSetLabel;
+	private JLabel displayFormatSetLabel;
 	private JLabel statusBarDevName;
 	private JLabel toolButtonStatusIcon;
 	private JLabel bottomCaptureStatusLabel;
@@ -165,7 +166,7 @@ public class MainFrame extends JFrame implements ActionListener {
             + "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 8888        8 8 888888888888 .8'      `8.`8888. \r\n"
             + "                                                                                                                                                                     \r\n";
 	private String packetDisplayStyle;
-	private String[] items = {"--请选择--", "wired", "wireless"};
+	private final String[] items = {"--请选择--", "wired", "wireless"};
 	private final String[] columnNames = {"No.", "Time", "Source", "Destination", "Protocol", "Length", "Info"};
 	private int displayFormat = 0;  // packet区域数据展示格式，0 代表Text，1代表Xml
 
@@ -187,7 +188,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private boolean isScrolled2Top = false;
 
 	private JScrollPane packetTableScrollPane;
-	private JScrollPane devicetTableScrollPane;
+	private JScrollPane devicesTableScrollPane;
 
 	private static JTable devicesTable;
 	private JTable packetTable;
@@ -211,8 +212,9 @@ public class MainFrame extends JFrame implements ActionListener {
 	 */
 	public MainFrame() {
 		initialize(); // 初始化程序
-		packetDisplayStyle = displayFormaSetLabel.getText();
+		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
+			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
@@ -247,7 +249,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
         // 启动滚动panel
         new SmartScroller(packetTableScrollPane);
-        new SmartScroller(devicetTableScrollPane);
+        new SmartScroller(devicesTableScrollPane);
         
         // 最后在Main类中可视化Frame
         
@@ -260,7 +262,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		this.setMinimumSize(new Dimension(600, 300));
 		this.getContentPane().setBackground(SystemColor.window);
 		this.getContentPane().setComponentOrientation(ComponentOrientation.LEFT_TO_RIGHT);
-		this.getContentPane().setLayout(new BorderLayout(0, 0));	// new BorderLayout(hgap, vgap)，hgap、vgap代表水平间距、垂直间距
+		this.getContentPane().setLayout(new BorderLayout(0, 0));	// new BorderLayout(h_gap, v_gap)，h_gap、v_gap代表水平间距、垂直间距
 		this.setIconImage(logoIcon);
 		this.setTitle("IpsecCapture");
 		this.setBackground(SystemColor.textHighlight);
@@ -312,16 +314,16 @@ public class MainFrame extends JFrame implements ActionListener {
 		clearItem.setActionCommand("清空(R)");
 		settingsMenu.add(clearItem);
 
-		analysizeMenu.setActionCommand("分析(A)");
-		analysizeMenu.setBorder(null);
-		analysizeMenu.setBackground(new Color(250,250,250));
-		headerMenuBar.add(analysizeMenu);
+		analysisMenu.setActionCommand("分析(A)");
+		analysisMenu.setBorder(null);
+		analysisMenu.setBackground(new Color(250,250,250));
+		headerMenuBar.add(analysisMenu);
 
-		ipsecAnalysize.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		ipsecAnalysize.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
-		ipsecAnalysize.setBorder(null);
-		ipsecAnalysize.setActionCommand("分析(A)");
-		analysizeMenu.add(ipsecAnalysize);
+		ipsecAnalysis.setFont(new Font("微软雅黑", Font.PLAIN, 12));
+		ipsecAnalysis.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, InputEvent.CTRL_DOWN_MASK));
+		ipsecAnalysis.setBorder(null);
+		ipsecAnalysis.setActionCommand("分析(A)");
+		analysisMenu.add(ipsecAnalysis);
 
 		helpMenu.setBackground(new Color(250,250,250));
 		helpMenu.setBorder(null);
@@ -488,18 +490,18 @@ public class MainFrame extends JFrame implements ActionListener {
 		contentPanel.add(homePagePanel, "homePagePanel");
 		homePagePanel.setLayout(new BorderLayout(0, 0));
 
-		JPanel homeNorthpanel = new JPanel();
-		homeNorthpanel.setBackground(SystemColor.window);
-		homeNorthpanel.setBorder(null);
-		homeNorthpanel.setPreferredSize(new Dimension(10, 100));
-		homePagePanel.add(homeNorthpanel, BorderLayout.NORTH);
-		homeNorthpanel.setLayout(new GridLayout(2, 1, 0, 0));
+		JPanel homeNorthPanel = new JPanel();
+		homeNorthPanel.setBackground(SystemColor.window);
+		homeNorthPanel.setBorder(null);
+		homeNorthPanel.setPreferredSize(new Dimension(10, 100));
+		homePagePanel.add(homeNorthPanel, BorderLayout.NORTH);
+		homeNorthPanel.setLayout(new GridLayout(2, 1, 0, 0));
 		welcomePanel.setBackground(SystemColor.window);
 		welcomePanel.setFont(new Font("华文中宋", Font.PLAIN, 14));
 		welcomePanel.setAlignmentY(Component.TOP_ALIGNMENT);
 		welcomePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 		welcomePanel.setInheritsPopupMenu(true);
-		homeNorthpanel.add(welcomePanel);
+		homeNorthPanel.add(welcomePanel);
 		FlowLayout fl_welcomePanel = new FlowLayout(FlowLayout.LEFT, 0, 10);
 		fl_welcomePanel.setAlignOnBaseline(true);
 		welcomePanel.setLayout(fl_welcomePanel);
@@ -523,7 +525,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		JPanel logoPane = new JPanel();
 		logoPane.setBackground(SystemColor.window);
-		homeNorthpanel.add(logoPane);
+		homeNorthPanel.add(logoPane);
 		logoPane.setLayout(new BorderLayout(0, 0));
 		ipsecCaptureLabel.setForeground(new Color(136, 138, 155));
 		ipsecCaptureLabel.setBackground(SystemColor.window);
@@ -583,7 +585,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
 		deviceTypeComboBox.setOpaque(false);
-		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(0, 0, 0)));
+		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
 		deviceTypeComboBox.setPreferredSize(new Dimension(140, 20));
 		panel_3.add(deviceTypeComboBox, BorderLayout.WEST);
 
@@ -615,17 +617,17 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_4.add(panel_5, BorderLayout.CENTER);
 		panel_5.setLayout(new BorderLayout(0, 0));
 
-		devicetTableScrollPane = new JScrollPane();
-		devicetTableScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
-		panel_5.add(devicetTableScrollPane, BorderLayout.CENTER);
+		devicesTableScrollPane = new JScrollPane();
+		devicesTableScrollPane.getVerticalScrollBar().setUI(new MyScrollBarUI());
+		panel_5.add(devicesTableScrollPane, BorderLayout.CENTER);
 		
 		devicesTable = new JTable();
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		devicetTableScrollPane.setViewportView(devicesTable);
+		devicesTableScrollPane.setViewportView(devicesTable);
 
-		Component horizontalGlue_2 = Box.createHorizontalGlue();
-		horizontalGlue_2.setPreferredSize(new Dimension(60, 0));
-		panel_5.add(horizontalGlue_2, BorderLayout.WEST);
+		Component horizontalGlue = Box.createHorizontalGlue();
+		horizontalGlue.setPreferredSize(new Dimension(60, 0));
+		panel_5.add(horizontalGlue, BorderLayout.WEST);
 
 		Component horizontalGlue_3 = Box.createHorizontalGlue();
 		horizontalGlue_3.setPreferredSize(new Dimension(60, 0));
@@ -675,7 +677,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_21.add(clockPaint);
 		panel_6.add(panel_21);
         new Timer(1000, e -> {
-			panel_21.repaint();	// 时钟重绘 lamda
+			panel_21.repaint();	// 时钟重绘 lambda
 		}).start();
 
 		JPanel panel_7 = new JPanel();
@@ -724,9 +726,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		verticalGlue_6.setPreferredSize(new Dimension(0, 20));
 		panel_10.add(verticalGlue_6, BorderLayout.SOUTH);
 
-		Component horizontalGlue = Box.createHorizontalGlue();
-		horizontalGlue.setPreferredSize(new Dimension(60, 0));
-		panel_9.add(horizontalGlue, BorderLayout.WEST);
+		Component horizontalGlue_2 = Box.createHorizontalGlue();
+		horizontalGlue_2.setPreferredSize(new Dimension(60, 0));
+		panel_9.add(horizontalGlue_2, BorderLayout.WEST);
 
 		Component horizontalGlue_1 = Box.createHorizontalGlue();
 		horizontalGlue_1.setPreferredSize(new Dimension(60, 0));
@@ -819,11 +821,11 @@ public class MainFrame extends JFrame implements ActionListener {
 		displayFormatLabel.setFont(new Font("新宋体", Font.PLAIN, 11));
 		panel_17.add(displayFormatLabel, BorderLayout.WEST);
 
-		displayFormaSetLabel = new JLabel("Text");  //displayFormaSetLabel 触发弹窗，以及关闭弹窗策略
-		displayFormaSetLabel.setMinimumSize(new Dimension(10, 10));
-		displayFormaSetLabel.setPreferredSize(new Dimension(20, 15));
-		displayFormaSetLabel.setFont(new Font("新宋体", Font.PLAIN, 12));
-		panel_17.add(displayFormaSetLabel, BorderLayout.CENTER);
+		displayFormatSetLabel = new JLabel("Text");  //displayFormatSetLabel 触发弹窗，以及关闭弹窗策略
+		displayFormatSetLabel.setMinimumSize(new Dimension(10, 10));
+		displayFormatSetLabel.setPreferredSize(new Dimension(20, 15));
+		displayFormatSetLabel.setFont(new Font("新宋体", Font.PLAIN, 12));
+		panel_17.add(displayFormatSetLabel, BorderLayout.CENTER);
 		panel_17.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -849,11 +851,11 @@ public class MainFrame extends JFrame implements ActionListener {
 						public void windowClosed(WindowEvent e) {
 							displayFormat = displayStyleSetPopup.formatStatus;
 							if(displayFormat==0) {
-								displayFormaSetLabel.setText("Text");
+								displayFormatSetLabel.setText("Text");
 							} else if(displayFormat==1) {
-								displayFormaSetLabel.setText("Xml");
+								displayFormatSetLabel.setText("Xml");
 							}
-				            packetDisplayStyle =  displayFormaSetLabel.getText(); // displayFormaSetLabel修改后触发packetDetailArea、packetHexArea的数据格式
+				            packetDisplayStyle =  displayFormatSetLabel.getText(); // displayFormaSetLabel修改后触发packetDetailArea、packetHexArea的数据格式
 				            int selectedRow = packetTable.getSelectedRow();
 				            if (selectedRow != -1) {
 				                packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle));
@@ -1010,6 +1012,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "数据流"}) {
+			@Serial
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
