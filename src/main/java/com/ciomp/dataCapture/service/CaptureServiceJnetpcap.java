@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-public class CaptureService {
+public class CaptureServiceJnetpcap {
     private final DefaultTableModel model;
     private final PcapBpfProgram filter;
     private Pcap pcap;
@@ -34,7 +34,7 @@ public class CaptureService {
     };
 
 
-    public CaptureService(DefaultTableModel model) {
+    public CaptureServiceJnetpcap(DefaultTableModel model) {
         this.model = model;
         bufList = new LinkedList<>();
         showList = new ArrayList<>();
@@ -42,6 +42,9 @@ public class CaptureService {
         filter = null;
     }
 
+    /**
+     * 将抓包信息转储到文件
+     * */
     public void dumpToFile(String path){
         if (!path.endsWith(".txt")) path = path+".txt";
         PcapDumper pcapDumper = pcap.dumpOpen(path);
@@ -74,6 +77,7 @@ public class CaptureService {
             Thread thread = new Thread(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, model));
             thread.start();
         } catch(OutOfMemoryError om) {
+        	// 抛出内存溢出异常
         }
 
     }

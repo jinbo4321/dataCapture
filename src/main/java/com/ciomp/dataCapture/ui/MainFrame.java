@@ -23,7 +23,6 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
-import java.io.Serial;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
@@ -62,11 +61,10 @@ import javax.swing.table.TableColumnModel;
 
 import org.jfree.data.xy.XYSeries;
 
-import com.ciomp.dataCapture.service.CaptureService;
+import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 
 public class MainFrame extends JFrame implements ActionListener {
-	@Serial
 	private static final long serialVersionUID = 1L;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
@@ -179,7 +177,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	public static DevicesServicePcap4j devicesService;
 	private final PacketTableRenderer coloredPacketTableRenderer;
 	
-	private final CaptureService captureService;
+	private final CaptureServiceJnetpcap captureService;
 	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
 	private boolean isColoredPacketTable = true;
@@ -214,7 +212,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		initialize(); // 初始化程序
 		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
-			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
@@ -243,7 +240,7 @@ public class MainFrame extends JFrame implements ActionListener {
         initialDevicesTable();
 
 		// 初始化数据列表
-		captureService = new CaptureService(packetTableModel);
+		captureService = new CaptureServiceJnetpcap(packetTableModel);
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
         initialPacketCaptureTable();
 		
@@ -1012,7 +1009,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "数据流"}) {
-			@Serial
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {

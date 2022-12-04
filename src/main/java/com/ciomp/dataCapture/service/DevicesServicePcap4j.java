@@ -64,24 +64,23 @@ public class DevicesServicePcap4j {
         // 设置计数service
         ExecutorService packetCntService = Executors.newCachedThreadPool();
         for (int i = 0; i < alldev.size(); i++) {
-        	int snaplen = 64 * 1024;
+        	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
         	int timeout = 50;
-            PcapNetworkInterface pcapIf = alldev.get(i);
-            
+            PcapNetworkInterface pcapIf = alldev.get(i); // Pcap网络接口
             PcapHandle.Builder phb = new PcapHandle.Builder(pcapIf.getName())
             									   .snaplen(snaplen)
             									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
             									   .timeoutMillis(timeout)
             									   .bufferSize(1 * 1024 * 1024);
-//            PcapPacketHandler<Integer> handler = (packet, user) -> packetCounter[user] ++;
-
-            int pcapId = i;
+            int pcapId = i; // pcap列表index
 			packetCntService.submit(() -> {
 				try {
 					PcapHandle handle = phb.build();
 					String filter = "";// 过滤条件
 					PacketListener listener = new PacketListener() {
+						@Override
 						public void gotPacket(Packet packet) {
+							// 用于监听抓取到的数据包，并计数
 	            			packetCounter[pcapId] ++;
 							System.out.println(packetCounter[pcapId]);
 							System.out.println(packet);
