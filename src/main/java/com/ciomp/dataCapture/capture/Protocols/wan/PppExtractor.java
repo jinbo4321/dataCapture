@@ -1,10 +1,10 @@
 package com.ciomp.dataCapture.capture.Protocols.wan;
 
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.protocol.wan.PPP;
 
-public class PppExtractor extends Extractor {
+public class PppExtractor extends ExtractorJnetpcap {
     private final PPP ppp;
     public PppExtractor(PcapPacket packet) {
         super(packet);

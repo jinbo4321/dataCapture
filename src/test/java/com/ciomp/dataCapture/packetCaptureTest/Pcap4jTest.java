@@ -77,8 +77,15 @@ public class Pcap4jTest {
 					PacketListener listener = new PacketListener() {
 						public void gotPacket(Packet packet) {
 	            			packetCounter[pcapId] ++;
+							System.out.println("-----------------looooooooooooooop------------------------");
+							System.out.println("-----------------packetCounter[pcapId]-----------------");
 							System.out.println(packetCounter[pcapId]);
+							System.out.println("-----------------packet-----------------");
 							System.out.println(packet);
+							System.out.println("-----------------packet.getPayload().getHeader()-----------------");
+							System.out.println(packet.getPayload().getHeader());
+							System.out.println("-----------------packet.getHeader()-----------------");
+							System.out.println(packet.getHeader());
 							System.out.println("-----------------loop------------------------");
 						}
 					};

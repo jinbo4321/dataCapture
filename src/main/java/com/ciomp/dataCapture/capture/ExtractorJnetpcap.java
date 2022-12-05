@@ -8,7 +8,7 @@ import java.awt.*;
 import java.io.IOException;
 import java.sql.Timestamp;
 
-public abstract class Extractor implements ModelAccessor {
+public abstract class ExtractorJnetpcap implements ModelAccessor {
     private static final ThreadLocal<TextFormatter> textFormatterPool =
             ThreadLocal.withInitial(() -> new TextFormatter(new StringBuilder()));
 
@@ -22,9 +22,9 @@ public abstract class Extractor implements ModelAccessor {
     	    new Color(246, 238, 61),
     	    new Color(110, 110, 250),
     	    new Color(253, 133, 133),
-    	    new Color(146, 190, 246)};
+    	    new Color(146, 190, 246) };
 
-    public Extractor(PcapPacket packet){
+    public ExtractorJnetpcap(PcapPacket packet){
         this.packet = packet;
     }
 

@@ -1,7 +1,7 @@
 package com.ciomp.dataCapture.capture.Protocols.tcpip;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.packet.format.FormatUtils;
 import org.jnetpcap.protocol.network.Ip4;
@@ -10,7 +10,7 @@ import org.jnetpcap.protocol.tcpip.Udp;
 
 import java.awt.*;
 
-public class UdpExtractor extends Extractor {
+public class UdpExtractor extends ExtractorJnetpcap {
     private final Udp udp;
     private final String source;
     private final String destination;

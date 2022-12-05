@@ -8,21 +8,21 @@ import javax.swing.table.DefaultTableModel;
 
 import org.jnetpcap.Pcap;
 import org.jnetpcap.PcapBpfProgram;
-//import org.jnetpcap.PcapDumper;
-import org.jnetpcap.packet.PcapPacketHandler;
 import org.jnetpcap.winpcap.WinPcap;
-import org.pcap4j.core.*;
 import org.pcap4j.core.BpfProgram.BpfCompileMode;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PacketListener;
+import org.pcap4j.core.PcapDumper;
 import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
+import org.pcap4j.core.Pcaps;
+import org.pcap4j.packet.IpV4Packet;
 import org.pcap4j.packet.Packet;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
 import com.ciomp.dataCapture.capture.Extractor;
-import com.ciomp.dataCapture.capture.Extractors;
+import com.ciomp.dataCapture.capture.ExtractorsPcap4j;
 
 public class CaptureServicePcap4j {
     private final DefaultTableModel model;
@@ -34,11 +34,13 @@ public class CaptureServicePcap4j {
 
     private String filterExpression = "";
     private boolean validFilterExpression;
+    
+    private IpV4Packet ipV4Packet = null;
 
     private final PacketListener listener = new PacketListener() {
 		@Override
 		public void gotPacket(Packet packet) {
-	        Extractor extractor = Extractors.createExtractor(packet);
+	        Extractor extractor = ExtractorsPcap4j.createExtractor(packet);
 	        bufListAdd(extractor);
 	        if (validFilterExpression){
 	            filterAdd(extractor);
@@ -67,19 +69,15 @@ public class CaptureServicePcap4j {
         pcapDumper.close();
     }
 
-    public void loadFromFile(String path){
-        StringBuilder errBuf = new StringBuilder();
-        Pcap staticPcap = Pcap.openOffline(path, errBuf);	// 打开离线文件
-        if (staticPcap == null){
-            throw new RuntimeException(errBuf.toString());
-        }
+    public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{
+        PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
         clearHistory();
         checkFilter();
-        staticPcap.loop(Pcap.LOOP_INFINITE, handler, model);
+        staticPcap.loop(-1, listener);
         staticPcap.close();
     }
 
-    public void startCapture(String devName){
+    public void startCapture(String devName) throws PcapNativeException, NotOpenException{
         StringBuilder errBuf = new StringBuilder();
         checkFilter();
         pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf);
@@ -90,31 +88,19 @@ public class CaptureServicePcap4j {
         									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
         									   .timeoutMillis(timeout)
         									   .bufferSize(1 * 1024 * 1024);
-
-		try {
-			handle = phb.build();
-			String filter = "";// 过滤条件
-			PacketListener listener = new PacketListener() {
-				@Override
-				public void gotPacket(Packet packet) {
-				}
-			};
-            System.out.println("handle:"+handle);
-			handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
-			handle.loop(-1, listener);
-			// 开启循环抓包线程
-            Thread thread = new Thread(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, model));
-            thread.start();
-		} catch (PcapNativeException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			// handle中断异常抛出
-		} catch (NotOpenException e) {
-			// handle中断异常抛出
-		} catch(OutOfMemoryError e) {
-	        	// 抛出内存溢出异常
-        }
-
+		handle = phb.build();
+		String filter = "";// 过滤条件
+		handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
+		// 开启循环抓包线程
+        Thread thread = new Thread(() -> {
+			try {
+				handle.loop(-1, listener);
+			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		});
+        thread.start();
     }
 
     private void checkFilter() {

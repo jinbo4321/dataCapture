@@ -1,7 +1,8 @@
 package com.ciomp.dataCapture.capture.Protocols.tcpip;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
+
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.packet.format.FormatUtils;
 import org.jnetpcap.protocol.network.Ip4;
@@ -9,7 +10,7 @@ import org.jnetpcap.protocol.tcpip.Tcp;
 
 import java.awt.*;
 
-public class TCPExtractor extends Extractor {
+public class TCPExtractor extends ExtractorJnetpcap {
     private final Tcp tcp;
     private final Ip4 ip4;
     private final String[] flags = {"CWR", "ECE", "URG", "ACK", "PSH", "RST", "SYN", "FIN"};

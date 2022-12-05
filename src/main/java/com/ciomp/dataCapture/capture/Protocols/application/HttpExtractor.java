@@ -1,7 +1,8 @@
 package com.ciomp.dataCapture.capture.Protocols.application;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
+
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.packet.format.FormatUtils;
 import org.jnetpcap.protocol.network.Ip4;
@@ -9,7 +10,7 @@ import org.jnetpcap.protocol.tcpip.Http;
 
 import java.awt.*;
 
-public class HttpExtractor extends Extractor {
+public class HttpExtractor extends ExtractorJnetpcap {
     private final Http http;
     private final Ip4 ip4;
     private static final DisplayColors colors = new DisplayColors(

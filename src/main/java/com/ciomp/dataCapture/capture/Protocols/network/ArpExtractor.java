@@ -1,14 +1,15 @@
 package com.ciomp.dataCapture.capture.Protocols.network;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
+
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.packet.format.FormatUtils;
 import org.jnetpcap.protocol.network.Arp;
 
 import java.awt.*;
 
-public class ArpExtractor extends Extractor {
+public class ArpExtractor extends ExtractorJnetpcap {
 
     private final Arp arp;
     private static final DisplayColors colors = new DisplayColors(

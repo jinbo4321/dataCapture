@@ -1,45 +1,46 @@
 package com.ciomp.dataCapture.service;
 
-import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
-import com.ciomp.dataCapture.capture.Extractors;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+import javax.swing.table.DefaultTableModel;
+
 import org.jnetpcap.Pcap;
 import org.jnetpcap.PcapBpfProgram;
 import org.jnetpcap.PcapDumper;
 import org.jnetpcap.packet.PcapPacketHandler;
 import org.jnetpcap.winpcap.WinPcap;
 
-import javax.swing.table.DefaultTableModel;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import com.ciomp.dataCapture.capture.DisplayColors;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
+import com.ciomp.dataCapture.capture.ExtractorsJnetpcap;
 
 public class CaptureServiceJnetpcap {
     private final DefaultTableModel model;
     private final PcapBpfProgram filter;
     private Pcap pcap;
-    private final LinkedList<Extractor> bufList;
-    private final List<Extractor> showList;  // 提取器
+    private final LinkedList<ExtractorJnetpcap> bufList;
+    private final List<ExtractorJnetpcap> showList;
 
 
     private String filterExpression = "";
     private boolean validFilterExpression;
-
+    
     private final PcapPacketHandler<Object> handler = (packet, user) -> {
-        Extractor extractor = Extractors.createExtractor(packet);
+    	ExtractorJnetpcap extractor = ExtractorsJnetpcap.createExtractor(packet);
         bufListAdd(extractor);
         if (validFilterExpression){
             filterAdd(extractor);
         }
     };
 
-
     public CaptureServiceJnetpcap(DefaultTableModel model) {
         this.model = model;
-        bufList = new LinkedList<>();
-        showList = new ArrayList<>();
-//        filter = new PcapBpfProgram();
-        filter = null;
+        bufList = new LinkedList<>(); // 涵盖全部信息的缓存数据
+        showList = new ArrayList<>(); // 从bufList中提取出来的model信息
+        filter = new PcapBpfProgram();
+//        filter = null;
     }
 
     /**
@@ -51,12 +52,15 @@ public class CaptureServiceJnetpcap {
         if (pcapDumper == null){
             throw new RuntimeException(pcap.getErr());
         }
-        for (Extractor extractor : bufList) {
+        for (ExtractorJnetpcap extractor : bufList) {
             pcapDumper.dump(extractor.getPacket());
         }
         pcapDumper.close();
     }
 
+    /**
+     * 从离线文件中加载数据
+     * */
     public void loadFromFile(String path){
         StringBuilder errBuf = new StringBuilder();
         Pcap staticPcap = Pcap.openOffline(path, errBuf);	// 打开离线文件
@@ -71,8 +75,8 @@ public class CaptureServiceJnetpcap {
 
     public void startCapture(String devName){
         StringBuilder errBuf = new StringBuilder();
-        pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf);
-        checkFilter();
+        pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf); // openLive openOffLine
+        checkFilter(); // 判断过滤条件，并初始化validFilterExpression
         try {
             Thread thread = new Thread(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, model));
             thread.start();
@@ -93,17 +97,17 @@ public class CaptureServiceJnetpcap {
         synchronized (this){
             showList.clear();
             model.setRowCount(0);
-            for (Extractor extractor : bufList) {
+            for (ExtractorJnetpcap extractor : bufList) {
                 filterAdd(extractor);
             }
         }
         return true;
     }
 
-    private void filterAdd(Extractor extractor) {
+    private void filterAdd(ExtractorJnetpcap extractor) {
         int s = WinPcap.offlineFilter(filter, extractor.getPacket().getCaptureHeader(), extractor.getPacket());
         if (s != 0){
-            showList.add(extractor);
+            showList.add(extractor);	// showList从bufList中提取内容
             model.addRow(new Object[]{
                     extractor.getNo(),
                     extractor.getTimeStamp().toString(),
@@ -116,7 +120,7 @@ public class CaptureServiceJnetpcap {
         }
     }
 
-    synchronized private void bufListAdd(Extractor extractor) {
+    synchronized private void bufListAdd(ExtractorJnetpcap extractor) {
         bufList.add(extractor);
     }
 
@@ -135,7 +139,7 @@ public class CaptureServiceJnetpcap {
     }
 
     public void clearHistory() {
-        bufList.clear();
+        bufList.clear();	// 清空临时缓存
         showList.clear();
         model.setRowCount(0);
     }

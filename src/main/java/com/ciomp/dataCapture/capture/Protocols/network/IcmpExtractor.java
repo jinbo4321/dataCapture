@@ -1,12 +1,13 @@
 package com.ciomp.dataCapture.capture.Protocols.network;
 
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
+
 import org.jnetpcap.packet.PcapPacket;
 import org.jnetpcap.packet.format.FormatUtils;
 import org.jnetpcap.protocol.network.Icmp;
 import org.jnetpcap.protocol.network.Ip4;
 
-public class IcmpExtractor extends Extractor {
+public class IcmpExtractor extends ExtractorJnetpcap {
     private final Icmp icmp;
     private final Ip4 ip4;
     public IcmpExtractor(PcapPacket packet) {
