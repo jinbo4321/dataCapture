@@ -107,7 +107,7 @@ public class CaptureServiceJnetpcap {
     private void filterAdd(ExtractorJnetpcap extractor) {
         int s = WinPcap.offlineFilter(filter, extractor.getPacket().getCaptureHeader(), extractor.getPacket());
         if (s != 0){
-            showList.add(extractor);	// showList从bufList中提取内容
+            showList.add(extractor);	// showList从buf中提取部分内容
             model.addRow(new Object[]{
                     extractor.getNo(),
                     extractor.getTimeStamp().toString(),
