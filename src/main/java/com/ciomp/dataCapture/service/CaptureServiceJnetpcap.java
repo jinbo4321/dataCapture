@@ -31,7 +31,7 @@ public class CaptureServiceJnetpcap {
     	ExtractorJnetpcap extractor = ExtractorsJnetpcap.createExtractor(packet);
         bufListAdd(extractor);
         if (validFilterExpression){
-            filterAdd(extractor);
+            filterAdd(extractor);	// showList.add(extractor);
         }
     };
 

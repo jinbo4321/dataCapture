@@ -17,11 +17,10 @@ import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.Pcaps;
-import org.pcap4j.packet.IpV4Packet;
 import org.pcap4j.packet.Packet;
 
 import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.Extractor;
+import com.ciomp.dataCapture.capture.ExtractorPcap4j;
 import com.ciomp.dataCapture.capture.ExtractorsPcap4j;
 
 public class CaptureServicePcap4j {
@@ -29,18 +28,16 @@ public class CaptureServicePcap4j {
     private final PcapBpfProgram filter;
     private Pcap pcap;
     private PcapHandle handle;
-    private final LinkedList<Extractor> bufList;
-    private final List<Extractor> showList;  // 提取器
+    private final LinkedList<ExtractorPcap4j> bufList;
+    private final List<ExtractorPcap4j> showList;  // 提取器
 
     private String filterExpression = "";
     private boolean validFilterExpression;
     
-    private IpV4Packet ipV4Packet = null;
-
     private final PacketListener listener = new PacketListener() {
 		@Override
 		public void gotPacket(Packet packet) {
-	        Extractor extractor = ExtractorsPcap4j.createExtractor(packet);
+			ExtractorPcap4j extractor = ExtractorsPcap4j.createExtractor(packet);
 	        bufListAdd(extractor);
 	        if (validFilterExpression){
 	            filterAdd(extractor);
@@ -59,14 +56,20 @@ public class CaptureServicePcap4j {
 
     public void dumpToFile(String path){
         if (!path.endsWith(".txt")) path = path+".txt";
-        PcapDumper pcapDumper = handle.dumpOpen(path);
-        if (pcapDumper == null){
-            throw new RuntimeException(pcap.getErr());
-        }
-        for (Extractor extractor : bufList) {
-            pcapDumper.dump(extractor.getPacket());
-        }
-        pcapDumper.close();
+        PcapDumper pcapDumper;
+		try {
+			pcapDumper = handle.dumpOpen(path);
+	        if (pcapDumper == null){
+	            throw new RuntimeException(pcap.getErr());
+	        } 
+	        else
+	            for (ExtractorPcap4j extractor : bufList) {
+	    			pcapDumper.dump(extractor.getPacket());
+	            }
+	        pcapDumper.close();
+		} catch (PcapNativeException | NotOpenException e1) {
+			e1.printStackTrace();
+		}
     }
 
     public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{
@@ -114,15 +117,15 @@ public class CaptureServicePcap4j {
         synchronized (this){
             showList.clear();
             model.setRowCount(0);
-            for (Extractor extractor : bufList) {
+            for (ExtractorPcap4j extractor : bufList) {
                 filterAdd(extractor);
             }
         }
         return true;
     }
 
-    private void filterAdd(Extractor extractor) {
-        int s = WinPcap.offlineFilter(filter, extractor.getPacket().getCaptureHeader(), extractor.getPacket());
+    private void filterAdd(ExtractorPcap4j extractor) {
+        int s = WinPcap.offlineFilter(filter, extractor.getPacket().getHeader(), extractor.getPacket());
         if (s != 0){
             showList.add(extractor);
             model.addRow(new Object[]{
@@ -137,7 +140,7 @@ public class CaptureServicePcap4j {
         }
     }
 
-    synchronized private void bufListAdd(Extractor extractor) {
+    synchronized private void bufListAdd(ExtractorPcap4j extractor) {
         bufList.add(extractor);
     }
 
