@@ -15,7 +15,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Ipv4PPacket implements PPacket{
+public class Ipv4PPacket implements PPacket{
     private final IpV4Packet.Builder builder = new IpV4Packet.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

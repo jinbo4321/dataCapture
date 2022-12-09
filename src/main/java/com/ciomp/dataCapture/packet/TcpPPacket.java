@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class TcpPPacket implements PPacket{
+public class TcpPPacket implements PPacket{
     private final TcpPacket.Builder builder = new TcpPacket.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

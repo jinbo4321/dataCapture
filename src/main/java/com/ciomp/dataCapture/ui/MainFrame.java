@@ -189,7 +189,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private JScrollPane devicesTableScrollPane;
 
 	private static JTable devicesTable;
-	private JTable packetTable;
+	public static JTable packetTable;
     
     // 数据存储和上传加载
     File currentDir = FileSystemView.getFileSystemView() .getHomeDirectory(); // current directory
@@ -213,12 +213,10 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
 			private static final long serialVersionUID = 1L;
-
 			@Override
 			public boolean isCellEditable(int row, int column) {
 				return false;
 			}
-
 			@Override
 			public Class<?> getColumnClass(int columnIndex) {
 				if (columnIndex == 0 || columnIndex == 5) 

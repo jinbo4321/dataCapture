@@ -10,7 +10,7 @@ import org.pcap4j.packet.namednumber.UdpPort;
 import java.io.File;
 import java.io.IOException;
 
-public abstract class UdpPPacket implements PPacket {
+public class UdpPPacket implements PPacket {
     private final UdpPacket.Builder builder = new UdpPacket.Builder();;
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

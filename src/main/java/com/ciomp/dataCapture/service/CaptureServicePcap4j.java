@@ -9,6 +9,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
 
+import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 import org.jnetpcap.Pcap;
@@ -29,15 +30,21 @@ import org.pcap4j.packet.Packet;
 import com.ciomp.dataCapture.capture.DisplayColors;
 import com.ciomp.dataCapture.capture.ExtractorPcap4j;
 import com.ciomp.dataCapture.capture.ExtractorsPcap4j;
+import com.ciomp.dataCapture.packet.PacketInfoProperty;
+import com.ciomp.dataCapture.packet.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
+import com.ciomp.dataCapture.utils.PacketHandle;
 
 public class CaptureServicePcap4j {
     private final DefaultTableModel model;
     private final PcapBpfProgram filter;
     private Pcap pcap;
     private PcapHandle handle;
-    private final LinkedList<ExtractorPcap4j> bufList;
-    private final List<ExtractorPcap4j> showList;  // 提取器
+    private final LinkedList<PacketInfoProperty> bufList;
+    private final List<PacketInfoProperty> showList;  // 提取器
+    public ArrayList<PacketProperty> packetPropertyArrayList = new ArrayList<>();
+    JTable packetTable;
+    public PcapDumper dumper;  // 用于存储到默认缓冲区
     
     private String filterExpression = "";
     private boolean validFilterExpression;
@@ -53,13 +60,13 @@ public class CaptureServicePcap4j {
 		}
 	};
 
-
     public CaptureServicePcap4j(DefaultTableModel model) {
         this.model = model;
         bufList = new LinkedList<>();
         showList = new ArrayList<>();
 //        filter = new PcapBpfProgram();
         filter = null;
+        packetTable = MainFrame.packetTable; // 然后调用updateValue  和  PacketProperty call()
     }
 
     public void dumpToFile(String path){
@@ -89,31 +96,6 @@ public class CaptureServicePcap4j {
     }
 
     public void startCapture(String devName) throws PcapNativeException, NotOpenException{
-//        StringBuilder errBuf = new StringBuilder();
-//        checkFilter();
-//        pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf);
-//        int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
-//    	int timeout = 50;
-//        PcapHandle.Builder phb = new PcapHandle.Builder(devName)
-//        									   .snaplen(snaplen)
-//        									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
-//        									   .timeoutMillis(timeout)
-//        									   .bufferSize(1 * 1024 * 1024);
-//		handle = phb.build();
-//		String filter = "";// 过滤条件
-//		handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
-//		// 开启循环抓包线程
-//        Thread thread = new Thread(() -> {
-//			try {
-//				handle.loop(-1, listener);
-//			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
-//				// TODO Auto-generated catch block
-//				e.printStackTrace();
-//			}
-//		});
-//        thread.start();
-    	
-
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
         boolean loop = true;
         loop = true;
@@ -124,11 +106,14 @@ public class CaptureServicePcap4j {
 						        		.promiscuousMode(PromiscuousMode.PROMISCUOUS)
 						        		.timeoutMillis(timeout)
 						        		.bufferSize(1 * 1024 * 1024);
+        handle = phb.build();
+        
+        int num = 0;
         while (loop) {
             try {
-                BpfProgram bpfProgram = cnif.handle.compileFilter(MainFrame.captureFilterField.getText(), BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
-                PcapPacket packet = cnif.handle.getNextPacketEx();
-                cnif.dumper.dump(packet);
+                BpfProgram bpfProgram = handle.compileFilter(MainFrame.captureFilterField.getText(), BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
+                PcapPacket packet = handle.getNextPacketEx();
+                dumper.dump(packet);
                 num++;
                 if (bpfProgram.applyFilter(packet)) {
                     // 对符合过滤器的包进行处理
@@ -142,6 +127,44 @@ public class CaptureServicePcap4j {
                 break;
             }
         }
+        
+        /**
+		StringBuilder errBuf = new StringBuilder();
+        checkFilter();
+        pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf);
+        int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
+    	int timeout = 50;
+        PcapHandle.Builder phb = new PcapHandle.Builder(devName)
+        									   .snaplen(snaplen)
+        									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
+        									   .timeoutMillis(timeout)
+        									   .bufferSize(1 * 1024 * 1024);
+		handle = phb.build();
+		String filter = "";// 过滤条件
+		handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
+		// 开启循环抓包线程
+        Thread thread = new Thread(() -> {
+			try {
+				handle.loop(-1, listener);
+			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		});
+        thread.start();
+          
+         
+         */
+    }
+    
+    protected void updateValue(PacketProperty packetProperty) { //packetTable更新数据
+        if (packetProperty!=null) {
+            packetPropertyArrayList.add(packetProperty);
+            PacketInfoProperty t = packetProperty.getInfo();  //返回PacketInfoProperty 对象
+            System.out.println(t);
+            filterAdd(packetProperty.getInfo());	// PacketTable赋值，PacketInfoProperty为列表字段
+        }
+
     }
 
     private void checkFilter() {
@@ -155,31 +178,28 @@ public class CaptureServicePcap4j {
         synchronized (this){
             showList.clear();
             model.setRowCount(0);
-            for (ExtractorPcap4j extractor : bufList) {
-                filterAdd(extractor);
+            for (PacketInfoProperty packetInfoProperty : bufList) {
+                filterAdd(packetInfoProperty);
             }
         }
         return true;
     }
 
-    private void filterAdd(ExtractorPcap4j extractor) {
-        int s = WinPcap.offlineFilter(filter, extractor.getPacket().getHeader(), extractor.getPacket());
-        if (s != 0){
-            showList.add(extractor);
-            model.addRow(new Object[]{
-                    extractor.getNo(),
-                    extractor.getTimeStamp().toString(),
-                    extractor.getSource(),
-                    extractor.getDestination(),
-                    extractor.getProtocol(),
-                    extractor.getLength(),
-                    extractor.getInfo()
-            });
-        }
+    private void filterAdd(PacketInfoProperty packetInfoProperty) {
+        showList.add(packetInfoProperty);
+        model.addRow(new Object[]{
+        		packetInfoProperty.getNo(),
+        		packetInfoProperty.getTime().toString(),
+        		packetInfoProperty.getSrc(),
+        		packetInfoProperty.getDst(),
+        		packetInfoProperty.getProtocol(),
+        		packetInfoProperty.getLength(),
+        		packetInfoProperty.getInfo()
+        });
     }
 
-    synchronized private void bufListAdd(ExtractorPcap4j extractor) {
-        bufList.add(extractor);
+    synchronized private void bufListAdd(PacketInfoProperty packetInfoProperty) {
+        bufList.add(packetInfoProperty);
     }
 
     public void stopCapture(){

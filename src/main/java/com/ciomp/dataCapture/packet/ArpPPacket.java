@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-public abstract class ArpPPacket implements PPacket{
+public class ArpPPacket implements PPacket{
     private final ArpPacket.Builder builder = new ArpPacket.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;
@@ -23,7 +23,8 @@ public abstract class ArpPPacket implements PPacket{
     private String packetPath;  // todo 设置默认路径
     private String configPath;
 
-    private String name;
+    @SuppressWarnings("unused")
+	private String name;
     private int length;
     private Short hardwareType;
     private Short protocolType;

@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.net.Inet6Address;
 import java.net.UnknownHostException;
 
-public abstract class Ipv6PPacket implements PPacket{
+public class Ipv6PPacket implements PPacket{
     private final IpV6Packet.Builder builder = new IpV6Packet.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

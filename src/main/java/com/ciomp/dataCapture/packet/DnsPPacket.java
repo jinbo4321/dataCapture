@@ -12,7 +12,7 @@ import java.io.File;
 import java.io.IOException;
 
 // todo 改正 DNS
-public abstract class DnsPPacket implements PPacket{
+public class DnsPPacket implements PPacket{
     private final DnsPacket.Builder builder = new DnsPacket.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

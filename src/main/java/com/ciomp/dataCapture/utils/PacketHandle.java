@@ -112,8 +112,8 @@ public class PacketHandle {
 
     public static PacketProperty Parse(Packet packet, PacketProperty packetProperty) {
 
-        PacketInfoProperty packetInfoProperty = (PacketInfoProperty) packetProperty.getInfo().clone();
-        PacketHeaderProperty packetHeaderProperty = (PacketHeaderProperty) packetProperty.getHeader().clone();
+        PacketInfoProperty packetInfoProperty = (PacketInfoProperty) packetProperty.getInfo();
+        PacketHeaderProperty packetHeaderProperty = (PacketHeaderProperty) packetProperty.getHeader();
         PacketDataProperty packetDataProperty = (PacketDataProperty) packetProperty.getData().clone();
 
         packetHeaderProperty.getHeader().clear();

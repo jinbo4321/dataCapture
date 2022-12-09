@@ -11,7 +11,7 @@ import org.pcap4j.util.MacAddress;
 import java.io.File;
 import java.io.IOException;
 
-public abstract class EthernetPPacket implements PPacket{
+public class EthernetPPacket implements PPacket{
     private final EthernetPacket.Builder builder = new EthernetPacket.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;

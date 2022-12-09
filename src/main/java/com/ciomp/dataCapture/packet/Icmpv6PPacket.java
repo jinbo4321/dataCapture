@@ -9,7 +9,7 @@ import org.pcap4j.packet.namednumber.DataLinkType;
 import java.io.File;
 import java.io.IOException;
 
-public abstract class Icmpv6PPacket implements PPacket {
+public class Icmpv6PPacket implements PPacket {
     private final IcmpV6EchoRequestPacket.Builder builder = new IcmpV6EchoRequestPacket.Builder();
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;
