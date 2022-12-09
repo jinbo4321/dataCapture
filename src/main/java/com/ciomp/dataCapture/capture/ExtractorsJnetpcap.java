@@ -16,7 +16,7 @@ import org.jnetpcap.protocol.tcpip.Tcp;
 import org.jnetpcap.protocol.tcpip.Udp;
 import org.jnetpcap.protocol.wan.PPP;
 
-import com.ciomp.dataCapture.capture.Protocols.UnknownExtractor;
+import com.ciomp.dataCapture.capture.Protocols.UnknownExtractorJnetpcap;
 import com.ciomp.dataCapture.capture.Protocols.application.HttpExtractor;
 import com.ciomp.dataCapture.capture.Protocols.lan.EthernetExtractor;
 import com.ciomp.dataCapture.capture.Protocols.network.ArpExtractor;
@@ -50,6 +50,7 @@ public class ExtractorsJnetpcap {
 	    }};
 
     public static ExtractorJnetpcap createExtractor(PcapPacket packet){
+    	System.out.println(packet);	// TODO: 删除
         for (int i = 0; i < protocolsHeaderId.length; i++) {
             if (packet.hasHeader(protocolsHeaderId[i])){
                 Class<? extends ExtractorJnetpcap> extractorClass = protocolsExtractor.get(i);
@@ -62,6 +63,6 @@ public class ExtractorsJnetpcap {
                 }
             }
         }
-        return new UnknownExtractor(packet);
+        return new UnknownExtractorJnetpcap(packet);
     }
 }

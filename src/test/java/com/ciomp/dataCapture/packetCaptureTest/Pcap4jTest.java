@@ -15,8 +15,8 @@ import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapNetworkInterface;
 import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
+import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
-import org.pcap4j.packet.Packet;
 
 public class Pcap4jTest {
 	static List<PcapNetworkInterface> alldev;
@@ -75,7 +75,7 @@ public class Pcap4jTest {
 					PcapHandle handle;
 					String filter = "";// 过滤条件
 					PacketListener listener = new PacketListener() {
-						public void gotPacket(Packet packet) {
+						public void gotPacket(PcapPacket packet) {
 	            			packetCounter[pcapId] ++;
 							System.out.println("-----------------looooooooooooooop------------------------");
 							System.out.println("-----------------packetCounter[pcapId]-----------------");

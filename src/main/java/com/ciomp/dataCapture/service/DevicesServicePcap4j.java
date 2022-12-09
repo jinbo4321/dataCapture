@@ -17,8 +17,8 @@ import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapNetworkInterface;
 import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
+import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
-import org.pcap4j.packet.Packet;
 
 /**
  * Pcap4J 同 jnetpcap 都是对winpcap函数调用的Java封装，测试中Pcap4j表现较好
@@ -79,7 +79,7 @@ public class DevicesServicePcap4j {
 					String filter = "";// 过滤条件
 					PacketListener listener = new PacketListener() {
 						@Override
-						public void gotPacket(Packet packet) {
+						public void gotPacket(PcapPacket packet) {
 							// 用于监听抓取到的数据包，并计数
 	            			packetCounter[pcapId] ++;
 							System.out.println(packetCounter[pcapId]);

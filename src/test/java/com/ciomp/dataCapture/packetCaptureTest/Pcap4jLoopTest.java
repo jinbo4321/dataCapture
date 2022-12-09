@@ -1,9 +1,16 @@
 package com.ciomp.dataCapture.packetCaptureTest;
 
-import org.pcap4j.core.*;
-import org.pcap4j.packet.Packet;
+import java.io.IOException;
+
+import org.pcap4j.core.BpfProgram;
+import org.pcap4j.core.NotOpenException;
+import org.pcap4j.core.PacketListener;
+import org.pcap4j.core.PcapDumper;
+import org.pcap4j.core.PcapHandle;
+import org.pcap4j.core.PcapNativeException;
+import org.pcap4j.core.PcapNetworkInterface;
+import org.pcap4j.core.PcapPacket;
 import org.pcap4j.util.NifSelector;
-import java.io.*;
 
 
 public class Pcap4jLoopTest {
@@ -50,9 +57,9 @@ public class Pcap4jLoopTest {
         PacketListener listener =
                 new PacketListener() {
                     @Override
-                    public void gotPacket(Packet packet) {
+                    public void gotPacket(PcapPacket packet) {
                         // 抓到报文走这里...
-                        System.out.println(handle.getTimestamp());
+                        System.out.println(handle.getTimestampPrecision());
                         System.out.println(packet);
 
                         try {

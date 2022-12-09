@@ -131,7 +131,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private JPanel dataCapturePanel;
 	private final JPanel welcomePanel = new JPanel();
 
-	private JTextField searchTextField;
+	public static JTextField captureFilterField;
 
 	private DisplayStyleSetPopup displayStyleSetPopup;
 
@@ -392,13 +392,13 @@ public class MainFrame extends JFrame implements ActionListener {
 		contentPanel.setBackground(SystemColor.window);
 		toolPanel_1_panel.add(filterLabel, BorderLayout.WEST);
 
-		searchTextField = new MyRoundJTextField(8, 8, 0, 0, 0);
-		searchTextField.addFocusListener(new JTextFieldHintListener(searchTextField, "    条件过滤器"));
-		searchTextField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
-		searchTextField.setPreferredSize(new Dimension(7, 18));
-		searchTextField.setBackground(SystemColor.window);
-		searchTextField.setColumns(10);
-		toolPanel_1_panel.add(searchTextField, BorderLayout.CENTER);
+		captureFilterField = new MyRoundJTextField(8, 8, 0, 0, 0);
+		captureFilterField.addFocusListener(new JTextFieldHintListener(captureFilterField, "    条件过滤器"));
+		captureFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
+		captureFilterField.setPreferredSize(new Dimension(7, 18));
+		captureFilterField.setBackground(SystemColor.window);
+		captureFilterField.setColumns(10);
+		toolPanel_1_panel.add(captureFilterField, BorderLayout.CENTER);
 
 		toolPanel_1.add(toolPanel_1_bar);
 
@@ -563,12 +563,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_2.add(devicesFilterLabel);
 		devicesFilterLabel.setFont(new Font("新宋体", Font.PLAIN, 12));
 
-		MyRoundJTextField filterField = new MyRoundJTextField(6, 6, 0, 0, 0);
-		filterField.setPreferredSize(new Dimension(7, 12));
-		filterField.setColumns(10);
-		filterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
-		filterField.setBackground(Color.WHITE);
-		panel_1.add(filterField, BorderLayout.CENTER);
+		MyRoundJTextField deviceFilterField = new MyRoundJTextField(6, 6, 0, 0, 0);
+		deviceFilterField.setPreferredSize(new Dimension(7, 12));
+		deviceFilterField.setColumns(10);
+		deviceFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
+		deviceFilterField.setBackground(Color.WHITE);
+		panel_1.add(deviceFilterField, BorderLayout.CENTER);
 
 		JPanel panel_3 = new JPanel();
 		panel_3.setForeground(SystemColor.window);
@@ -978,12 +978,12 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * 初始化filter栏
 	 * */
     private void initialFilterBar() {
-        searchTextField.getDocument().addDocumentListener(new DocumentListener() {
+        captureFilterField.getDocument().addDocumentListener(new DocumentListener() {
             private void setFilter() {
-                if (captureService.setNewFilterExpression(searchTextField.getText()))
-                	searchTextField.putClientProperty("JComponent.outline", "");
+                if (captureService.setNewFilterExpression(captureFilterField.getText()))
+                	captureFilterField.putClientProperty("JComponent.outline", "");
                 else
-                	searchTextField.putClientProperty("JComponent.outline", "error");
+                	captureFilterField.putClientProperty("JComponent.outline", "error");
             }
             @Override
             public void insertUpdate(DocumentEvent e) {

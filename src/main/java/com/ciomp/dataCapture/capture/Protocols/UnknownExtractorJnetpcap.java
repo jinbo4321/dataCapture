@@ -3,8 +3,8 @@ package com.ciomp.dataCapture.capture.Protocols;
 import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
 import org.jnetpcap.packet.PcapPacket;
 
-public class UnknownExtractor extends ExtractorJnetpcap {
-    public UnknownExtractor(PcapPacket packet) {
+public class UnknownExtractorJnetpcap extends ExtractorJnetpcap {
+    public UnknownExtractorJnetpcap(PcapPacket packet) {
         super(packet);
     }
 
