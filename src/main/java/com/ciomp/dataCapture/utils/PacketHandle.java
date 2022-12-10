@@ -22,6 +22,8 @@ import java.util.LinkedList;
 public class PacketHandle {
 
     public static PacketProperty Pipeline(PcapPacket packet) {
+		System.out.println("---------------line num---------------" + Thread.currentThread().getStackTrace()[1].getLineNumber());
+        System.out.println(packet);	
 
         PacketProperty packetProperty = new PacketProperty();
         PacketInfoProperty packetInfoProperty = new PacketInfoProperty();
@@ -106,6 +108,8 @@ public class PacketHandle {
         packetProperty.setInfo(packetInfoProperty);
         packetProperty.setHeader(packetHeaderProperty);
         packetProperty.setData(packetDataProperty);
+        
+        System.out.println(packetProperty);	
 
         return packetProperty;
     }
