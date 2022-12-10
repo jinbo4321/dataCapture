@@ -84,7 +84,7 @@ public class DevicesServicePcap4j {
 	            			packetCounter[pcapId] ++;
 							System.out.println(packetCounter[pcapId]);
 							System.out.println(packet);
-							System.out.println("-----------------loop------------------------");
+							System.out.println("---------------line num---------------"+Thread.currentThread().getStackTrace()[1].getLineNumber());
 						}
 					};
 		            activePcapHandle.add(handle);
@@ -108,7 +108,7 @@ public class DevicesServicePcap4j {
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < alldev.size(); i++) {
-				System.out.println("-----------------plot------------------------");
+				System.out.println("---------------line num---------------"+Thread.currentThread().getStackTrace()[1].getLineNumber());
 				System.out.println(packetCounter[i]);
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 packetCounter[i] = 0;
@@ -141,7 +141,6 @@ public class DevicesServicePcap4j {
     public String[] getDevicesDescription(){
         String[] desc = new String[alldev.size()];
         for (int i = 0; i < alldev.size(); i++) {
-//			System.out.println("-----------------plot------------------------");
 //			System.out.println(packetCounter[i]);
             desc[i] = alldev.get(i).getDescription();
         }

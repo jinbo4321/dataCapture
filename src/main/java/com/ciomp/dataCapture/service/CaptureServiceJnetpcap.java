@@ -39,8 +39,8 @@ public class CaptureServiceJnetpcap {
         this.model = model;
         bufList = new LinkedList<>(); // 涵盖全部信息的缓存数据
         showList = new ArrayList<>(); // 从bufList中提取出来的model信息
-//        filter = new PcapBpfProgram();
-        filter = null;
+        filter = new PcapBpfProgram();
+//        filter = null;
     }
 
     /**
@@ -74,9 +74,8 @@ public class CaptureServiceJnetpcap {
     }
 
     public void startCapture(String devName){
-    	System.out.println(devName);
         StringBuilder errBuf = new StringBuilder();
-        pcap = Pcap.openLive("", Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf); // openLive openOffLine
+        pcap = Pcap.openLive(devName, Pcap.DEFAULT_SNAPLEN, Pcap.DEFAULT_PROMISC, 60*1000, errBuf); // openLive openOffLine
         checkFilter(); // 判断过滤条件，并初始化validFilterExpression
         try {
             Thread thread = new Thread(() -> pcap.loop(Pcap.LOOP_INFINITE, handler, model));
@@ -126,12 +125,8 @@ public class CaptureServiceJnetpcap {
     }
 
     public void stopCapture(){
-    	try {
-	        pcap.breakloop();
-	        pcap.close(); // no close
-    	} catch(NullPointerException e) {
-    		e.printStackTrace();
-    	}
+        pcap.breakloop();
+        pcap.close(); // no close
     }
 
     public String getPacketDetail(int index, String style){

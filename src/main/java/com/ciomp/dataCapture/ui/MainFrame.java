@@ -60,8 +60,10 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 
 import org.jfree.data.xy.XYSeries;
+import org.pcap4j.core.NotOpenException;
+import org.pcap4j.core.PcapNativeException;
 
-import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
+import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 
 public class MainFrame extends JFrame implements ActionListener {
@@ -177,7 +179,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	public static DevicesServicePcap4j devicesService;
 	private final PacketTableRenderer coloredPacketTableRenderer;
 	
-	private final CaptureServiceJnetpcap captureService;
+	private final CaptureServicePcap4j captureService;
 	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
 	private boolean isColoredPacketTable = true;
@@ -238,7 +240,7 @@ public class MainFrame extends JFrame implements ActionListener {
         initialDevicesTable();
 
 		// 初始化数据列表
-		captureService = new CaptureServiceJnetpcap(packetTableModel);
+		captureService = new CaptureServicePcap4j(packetTableModel);
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
         initialPacketCaptureTable();
 		
@@ -396,6 +398,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		captureFilterField.setPreferredSize(new Dimension(7, 18));
 		captureFilterField.setBackground(SystemColor.window);
 		captureFilterField.setColumns(10);
+		captureFilterField.setText(""); // 初始化赋值
 		toolPanel_1_panel.add(captureFilterField, BorderLayout.CENTER);
 
 		toolPanel_1.add(toolPanel_1_bar);
@@ -1273,7 +1276,11 @@ public class MainFrame extends JFrame implements ActionListener {
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileFilter(fileType);
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
-                captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
+                try {
+					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
+				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
+					e1.printStackTrace();
+				}
                 bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
             }
 		} else if(obj == saveButton || obj == saveItem) {
@@ -1313,7 +1320,11 @@ public class MainFrame extends JFrame implements ActionListener {
                     dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
 
                     // start capture
-                    captureService.startCapture(devicesService.getSelectDev());
+                    try {
+						captureService.startCapture(devicesService.getSelectDev());
+					} catch (PcapNativeException | NotOpenException e1) {
+						e1.printStackTrace();
+					}
                 } else{
                     // 如果uiStatusCapturing为true，暂停抓包
                     captureService.stopCapture();

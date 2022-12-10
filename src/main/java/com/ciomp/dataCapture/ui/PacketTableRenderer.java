@@ -4,15 +4,15 @@ import java.awt.Component;
 
 import javax.swing.JTable;
 
-import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
+import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 
 public class PacketTableRenderer extends HoverTableRenderer {
     private static final long serialVersionUID = 1L;
 
-	private final CaptureServiceJnetpcap service;
+	private final CaptureServicePcap4j service;
 
     private boolean colored;
-    public PacketTableRenderer(CaptureServiceJnetpcap service){
+    public PacketTableRenderer(CaptureServicePcap4j service){
         this.service = service;
         this.colored = false;
     }
