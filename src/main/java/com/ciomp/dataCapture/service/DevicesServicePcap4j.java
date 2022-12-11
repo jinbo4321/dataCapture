@@ -49,7 +49,6 @@ public class DevicesServicePcap4j {
 		// 获取网卡列表
 		try {
 			alldev = Pcaps.findAllDevs();
-//			System.out.println(alldev);
 		} catch (PcapNativeException e1) {
 			e1.printStackTrace();
 		}
@@ -82,14 +81,9 @@ public class DevicesServicePcap4j {
 						public void gotPacket(PcapPacket packet) {
 							// 用于监听抓取到的数据包，并计数
 	            			packetCounter[pcapId] ++;
-							System.out.println(packetCounter[pcapId]);
-							System.out.println(packet);
-							System.out.println("---------------line num---------------"+Thread.currentThread().getStackTrace()[1].getLineNumber());
 						}
 					};
 		            activePcapHandle.add(handle);
-		            System.out.println("handle:"+handle);
-		            System.out.println("activePcapHandle:"+activePcapHandle);
 					handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
 					handle.loop(-1, listener);
 				} catch (PcapNativeException e) {
@@ -108,8 +102,6 @@ public class DevicesServicePcap4j {
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < alldev.size(); i++) {
-				System.out.println("---------------line num---------------"+Thread.currentThread().getStackTrace()[1].getLineNumber());
-				System.out.println(packetCounter[i]);
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 packetCounter[i] = 0;
             }
@@ -141,7 +133,6 @@ public class DevicesServicePcap4j {
     public String[] getDevicesDescription(){
         String[] desc = new String[alldev.size()];
         for (int i = 0; i < alldev.size(); i++) {
-//			System.out.println(packetCounter[i]);
             desc[i] = alldev.get(i).getDescription();
         }
         return desc;
@@ -159,7 +150,6 @@ public class DevicesServicePcap4j {
     }
 
     public void setSelectDevIndex(int selectDevIndex) {
-//        System.out.println("select: " + selectDevIndex);
         this.selectDevIndex = selectDevIndex;
     }
 

@@ -43,23 +43,9 @@ public class CaptureServicePcap4j {
     private boolean validFilterExpression;
     private String filterExpression;
     
-    int num = 0;
+    int num = 0; // packet table序号
     boolean loop = true;
     
-    private final PacketListener listener1 = new PacketListener() {
-		@Override
-		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet
-			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-            packetInfoProperty.setNo(num);
-			updateValue(packetProperty);
-	        bufListAdd(packetProperty);
-	        if (validFilterExpression){
-	            filterAdd(packetProperty);
-	        }
-		}
-	};
-	
 	PacketListener listener = new PacketListener() {
 		@Override
 		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
@@ -104,7 +90,7 @@ public class CaptureServicePcap4j {
         PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
         clearHistory();
         checkFilter();
-        staticPcap.loop(-1, listener1);
+        staticPcap.loop(-1, listener);
         staticPcap.close();
     }
 
@@ -144,6 +130,7 @@ public class CaptureServicePcap4j {
         
     	
     	/**
+    	利用new Thread() 和 linstener实时监听抓包
         checkFilter();
         int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 50;
@@ -167,7 +154,8 @@ public class CaptureServicePcap4j {
         */
     	
 
-    	/** 利用linstener实时监听抓包
+    	/** 利用ExecutorService 和 linstener实时监听抓包
+		
     	ExecutorService executorService = Executors.newCachedThreadPool();
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 500;
@@ -236,6 +224,7 @@ public class CaptureServicePcap4j {
 
     public void stopCapture(){
 		try {
+			num = 0;
 			handle.breakLoop();
 			handle.close();
 			if(dumper!=null) {
