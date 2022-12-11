@@ -1,0 +1,108 @@
+package com.ciomp.dataCapture.jnetpcapPacket;
+
+import org.jnetpcap.packet.PcapPacket;
+import org.jnetpcap.packet.format.TextFormatter;
+import org.jnetpcap.packet.format.XmlFormatter;
+
+import com.ciomp.dataCapture.config.DisplayColors;
+
+import java.awt.*;
+import java.io.IOException;
+import java.sql.Timestamp;
+
+public abstract class ExtractorJnetpcap implements ModelAccessor {
+    private static final ThreadLocal<TextFormatter> textFormatterPool =
+            ThreadLocal.withInitial(() -> new TextFormatter(new StringBuilder()));
+
+    private static final ThreadLocal<XmlFormatter> XmlFormatterPool =
+            ThreadLocal.withInitial(() -> new XmlFormatter(new StringBuilder()));
+    private final PcapPacket packet;
+    
+    private final Color[] colorSet = {
+    	    new Color(78, 243, 57),
+    	    new Color(24, 195, 243),
+    	    new Color(246, 238, 61),
+    	    new Color(110, 110, 250),
+    	    new Color(253, 133, 133),
+    	    new Color(146, 190, 246) };
+
+    public ExtractorJnetpcap(PcapPacket packet){
+        this.packet = packet;
+    }
+
+    public PcapPacket getPacket() {
+        return packet;
+    }
+    @Override
+    public long getNo() {
+        return packet.getState().getFrameNumber();
+    }
+
+    @Override
+    public Timestamp getTimeStamp() {
+        return new Timestamp(packet.getCaptureHeader().timestampInMillis());
+    }
+
+    public abstract String getSource();
+
+    public abstract String getDestination();
+
+    public abstract String getProtocol();
+
+    @Override
+    public int getLength() {
+        return packet.getCaptureHeader().wirelen();
+    }
+
+    public abstract String getInfo();
+
+    @Override
+    public String toHexDump() {
+        return packet.toHexdump();
+    }
+
+    @Override
+    public String toTextFormatterDump() {
+        TextFormatter out = textFormatterPool.get();
+        out.reset();
+        try {
+            out.format(packet);
+            return out.toString();
+        } catch (IOException e) {
+            throw new RuntimeException(out.toString(), e);
+        }
+    }
+
+    @Override
+    public String toXmlFormatterDump() {
+        XmlFormatter out = XmlFormatterPool.get();
+        out.reset();
+        try {
+            out.format(packet);
+            return out.toString();
+        } catch (IOException e) {
+            throw new RuntimeException(out.toString(), e);
+        }
+    }
+
+    @Override
+    public DisplayColors getColors() {
+//        return new DisplayColors(
+//                new Color(0xcce8ff),
+//                Color.white,
+//                new Color(0xe5f3ff)
+//        );
+        return new DisplayColors(colorSet);
+    }
+
+    @Override
+    public String toString() {
+        return getNo() + " " +
+                getTimeStamp() + " " +
+                getSource() +  " " +
+                getDestination() + " " +
+                getProtocol() + " " +
+                getLength() + " " +
+                getInfo();
+    }
+}

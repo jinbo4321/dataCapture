@@ -3,17 +3,17 @@ package com.ciomp.dataCapture.utils;
 import org.pcap4j.core.PcapPacket;
 import org.pcap4j.packet.*;
 
-import com.ciomp.dataCapture.packet.ArpPPacket;
-import com.ciomp.dataCapture.packet.EthernetPPacket;
-import com.ciomp.dataCapture.packet.Ipv4PPacket;
-import com.ciomp.dataCapture.packet.Ipv6PPacket;
-import com.ciomp.dataCapture.packet.PPacket;
-import com.ciomp.dataCapture.packet.PacketDataProperty;
-import com.ciomp.dataCapture.packet.PacketHeaderProperty;
-import com.ciomp.dataCapture.packet.PacketInfoProperty;
-import com.ciomp.dataCapture.packet.PacketProperty;
-import com.ciomp.dataCapture.packet.TcpPPacket;
-import com.ciomp.dataCapture.packet.UdpPPacket;
+import com.ciomp.dataCapture.pcap4jPacket.ArpPPacket;
+import com.ciomp.dataCapture.pcap4jPacket.EthernetPPacket;
+import com.ciomp.dataCapture.pcap4jPacket.Ipv4PPacket;
+import com.ciomp.dataCapture.pcap4jPacket.Ipv6PPacket;
+import com.ciomp.dataCapture.pcap4jPacket.PPacket;
+import com.ciomp.dataCapture.pcap4jPacket.PacketDataProperty;
+import com.ciomp.dataCapture.pcap4jPacket.PacketHeaderProperty;
+import com.ciomp.dataCapture.pcap4jPacket.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4jPacket.PacketProperty;
+import com.ciomp.dataCapture.pcap4jPacket.TcpPPacket;
+import com.ciomp.dataCapture.pcap4jPacket.UdpPPacket;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -22,9 +22,6 @@ import java.util.LinkedList;
 public class PacketHandle {
 
     public static PacketProperty Pipeline(PcapPacket packet) {
-		System.out.println("---------------line num---------------" + Thread.currentThread().getStackTrace()[1].getLineNumber());
-        System.out.println(packet);	
-
         PacketProperty packetProperty = new PacketProperty();
         PacketInfoProperty packetInfoProperty = new PacketInfoProperty();
         PacketHeaderProperty packetHeaderProperty = new PacketHeaderProperty();
@@ -36,7 +33,6 @@ public class PacketHandle {
 
         packetDataProperty.setTxt(TypeHandle.BytesToTxt(packet.getRawData()));
         packetDataProperty.setHex(TypeHandle.BytesToHex(packet.getRawData()));
-
         if (packet.contains(EthernetPacket.class)) {
             EthernetPPacket ethernetPPacket = new EthernetPPacket();
             ethernetPPacket.Parse(packet);
@@ -44,7 +40,9 @@ public class PacketHandle {
             packetInfoProperty.setDst(ethernetPPacket.getDstAddr());
             packetInfoProperty.setProtocol("Ethernet");
             packetInfoProperty.setInfo(ethernetPPacket.description());
-             
+
+    		System.out.println("---------------line num---------------" + Thread.currentThread().getStackTrace()[1].getLineNumber());
+            System.out.println(packetHeaderProperty.getHeader());	
             packetHeaderProperty.getHeader().add(ethernetPPacket);
 
             if (packet.contains(ArpPacket.class)) {
@@ -108,7 +106,8 @@ public class PacketHandle {
         packetProperty.setInfo(packetInfoProperty);
         packetProperty.setHeader(packetHeaderProperty);
         packetProperty.setData(packetDataProperty);
-        
+
+		System.out.println("---------------line num---------------" + Thread.currentThread().getStackTrace()[1].getLineNumber());
         System.out.println(packetProperty);	
 
         return packetProperty;

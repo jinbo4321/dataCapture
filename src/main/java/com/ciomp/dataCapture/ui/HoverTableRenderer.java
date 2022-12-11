@@ -1,13 +1,15 @@
 package com.ciomp.dataCapture.ui;
 
-import com.ciomp.dataCapture.capture.DisplayColors;
-
-import javax.swing.*;
-import javax.swing.table.DefaultTableCellRenderer;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+
+import com.ciomp.dataCapture.config.DisplayColors;
 
 public class HoverTableRenderer extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
 

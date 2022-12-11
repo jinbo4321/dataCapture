@@ -12,9 +12,9 @@ import org.jnetpcap.PcapDumper;
 import org.jnetpcap.packet.PcapPacketHandler;
 import org.jnetpcap.winpcap.WinPcap;
 
-import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.capture.ExtractorJnetpcap;
-import com.ciomp.dataCapture.capture.ExtractorsJnetpcap;
+import com.ciomp.dataCapture.config.DisplayColors;
+import com.ciomp.dataCapture.jnetpcapPacket.ExtractorJnetpcap;
+import com.ciomp.dataCapture.jnetpcapPacket.ExtractorsJnetpcap;
 
 public class CaptureServiceJnetpcap {
     private final DefaultTableModel model;

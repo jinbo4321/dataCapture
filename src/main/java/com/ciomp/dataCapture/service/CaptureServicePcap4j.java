@@ -15,7 +15,6 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 import org.pcap4j.core.BpfProgram;
-import org.pcap4j.core.BpfProgram.BpfCompileMode;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PacketListener;
 import org.pcap4j.core.PcapDumper;
@@ -25,11 +24,12 @@ import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
 
-import com.ciomp.dataCapture.capture.DisplayColors;
-import com.ciomp.dataCapture.packet.PacketInfoProperty;
-import com.ciomp.dataCapture.packet.PacketProperty;
+import com.ciomp.dataCapture.config.DisplayColors;
+import com.ciomp.dataCapture.pcap4jPacket.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4jPacket.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.utils.PacketHandle;
+
 
 public class CaptureServicePcap4j {
     private final DefaultTableModel model;
@@ -38,14 +38,15 @@ public class CaptureServicePcap4j {
     public ArrayList<PacketProperty> packetPropertyArrayList = new ArrayList<>();
     JTable packetTable;
     private PcapHandle handle;
-    private PcapDumper dumper;  // 用于存储到默认缓冲区
+    private PcapDumper dumper;
     
     private boolean validFilterExpression;
     private String filterExpression;
     
     int num = 0;
+    boolean loop = true;
     
-    private final PacketListener listener = new PacketListener() {
+    private final PacketListener listener1 = new PacketListener() {
 		@Override
 		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet
 			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
@@ -53,6 +54,21 @@ public class CaptureServicePcap4j {
             packetInfoProperty.setNo(num);
 			updateValue(packetProperty);
 	        bufListAdd(packetProperty);
+	        if (validFilterExpression){
+	            filterAdd(packetProperty);
+	        }
+		}
+	};
+	
+	PacketListener listener = new PacketListener() {
+		@Override
+		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
+			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+            packetInfoProperty.setNo(num);
+			updateValue(packetProperty);
+	        bufListAdd(packetProperty);
+	        System.out.println(packetProperty);
 	        if (validFilterExpression){
 	            filterAdd(packetProperty);
 	        }
@@ -88,15 +104,13 @@ public class CaptureServicePcap4j {
         PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
         clearHistory();
         checkFilter();
-        staticPcap.loop(-1, listener);
+        staticPcap.loop(-1, listener1);
         staticPcap.close();
     }
 
     public void startCapture(String devName) throws PcapNativeException, NotOpenException{
-    	/**
+
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
-        boolean loop = true;
-        loop = true;
         int timeout = 50;
         PcapHandle.Builder phb = new PcapHandle
 						        		.Builder(devName)
@@ -105,40 +119,28 @@ public class CaptureServicePcap4j {
 						        		.timeoutMillis(timeout)
 						        		.bufferSize(1 * 1024 * 1024);
         handle = phb.build();
-        int num = 0;
-        while (loop) {
-            try {
-                BpfProgram bpfProgram = null;
-				try {
-					bpfProgram = handle.compileFilter(MainFrame.captureFilterField.getText(), BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
-				} catch (UnknownHostException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				} catch (PcapNativeException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
-                PcapPacket packet = null;
-				try {
-					packet = handle.getNextPacketEx();
-				} catch (EOFException | PcapNativeException | TimeoutException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-                dumper.dump(packet);
-                num++;
-                if (bpfProgram.applyFilter(packet)) {
-                    // 对符合过滤器的包进行处理
-                    PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-                    PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-                    packetInfoProperty.setNo(num);
-                    this.updateValue(packetProperty);
-                }
-            } catch (NotOpenException e) {
-                break;
-            }
-        }
-        */
+        dumper  = handle.dumpOpen("res/temp/tmp.pcapng");  // 用于存储到默认缓冲区
+        ExecutorService executorService = Executors.newCachedThreadPool();
+        executorService.submit(() -> {
+	        while (true) {
+	            try {
+	                BpfProgram bpfProgram = handle.compileFilter(MainFrame.captureFilterField.getText(), BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
+	                PcapPacket packet = handle.getNextPacketEx();
+	                dumper.dump(packet);
+	                num++;
+	                if (bpfProgram.applyFilter(packet) || packet!=null) {
+	                    // 对符合过滤器的包进行处理
+	                    PacketProperty packetProperty = PacketHandle.Pipeline(packet); // packet cnif.dumper.dump(packet);
+	                    PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+	                    packetInfoProperty.setNo(num);
+	                    this.updateValue(packetProperty);
+	                }
+	            } catch (EOFException | PcapNativeException | TimeoutException | UnknownHostException ignored) {
+	            } catch (NotOpenException e) {
+	                break;
+	            }
+	        }
+		});
         
     	
     	/**
@@ -165,40 +167,27 @@ public class CaptureServicePcap4j {
         */
     	
 
+    	/** 利用linstener实时监听抓包
     	ExecutorService executorService = Executors.newCachedThreadPool();
-    	int snaplen = 512;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
+    	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 500;
-        PcapHandle.Builder phb = new PcapHandle.Builder(devName)
+        PcapHandle.Builder phbuilder = new PcapHandle.Builder(devName)
         									   .snaplen(snaplen)
         									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
         									   .timeoutMillis(timeout)
         									   .bufferSize(1 * 1024 * 1024);
-		handle = phb.build();
+		handle = phbuilder.build();
 //		handle.compileFilter(devName, null, null); // 检测过滤器
         executorService.submit(() -> {
 			try {
 				String filter = "";// 过滤条件
-				PacketListener listener = new PacketListener() {
-					@Override
-					public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
-						PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-						PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-			            packetInfoProperty.setNo(num);
-						updateValue(packetProperty);
-				        bufListAdd(packetProperty);
-				        System.out.println(packetProperty);
-				        if (validFilterExpression){
-				            filterAdd(packetProperty);
-				        }
-					}
-				};
 				handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
-				System.out.println("---------------line num---------------"+Thread.currentThread().getStackTrace()[1].getLineNumber());
 				handle.loop(-1, listener);
 			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
-				e.printStackTrace();
+				// 抛出中断异常，不做处理
 			}
 		});
+		*/
     }
 
     private void checkFilter() {
@@ -209,8 +198,6 @@ public class CaptureServicePcap4j {
     protected void updateValue(PacketProperty packetProperty) { //packetTable更新数据
         if (packetProperty!=null) {
             packetPropertyArrayList.add(packetProperty);
-            PacketInfoProperty t = packetProperty.getInfo();  //返回PacketInfoProperty 对象
-            System.out.println(t);
             filterAdd(packetProperty);	// PacketTable赋值，PacketInfoProperty为列表字段
         }
 
