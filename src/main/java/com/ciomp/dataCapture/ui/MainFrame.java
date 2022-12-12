@@ -63,6 +63,7 @@ import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PcapNativeException;
 
+import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 
@@ -72,7 +73,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
 	private final MyJMenu fileMenu = new MyJMenu("文件(F)");
 	private final MyJMenu settingsMenu = new MyJMenu("设置(S)");
-	private final MyJMenu analysisMenu = new MyJMenu("分析(A)");
+	private final MyJMenu analysisMenu = new MyJMenu("分析(A)"); 
 	private final MyJMenu helpMenu = new MyJMenu("帮助(H)");
 	private final MyJMenuItem saveItem = new MyJMenuItem("保存(S)");
 	private final MyJMenuItem exitItem = new MyJMenuItem("退出(X)");
@@ -178,7 +179,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	// services renderer
 	public static DevicesServicePcap4j devicesService;
 	private final PacketTableRenderer coloredPacketTableRenderer;
-	
+
+//	private final CaptureServiceJnetpcap captureService;
 	private final CaptureServicePcap4j captureService;
 	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
@@ -242,6 +244,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		// 初始化数据列表
 		captureService = new CaptureServicePcap4j(packetTableModel);
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
+//		captureService = new CaptureServiceJnetpcap(packetTableModel);
+//		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
+		
         initialPacketCaptureTable();
 		
         // 启动滚动panel
@@ -1258,6 +1263,7 @@ public class MainFrame extends JFrame implements ActionListener {
         		coloredTableButton.setToolTipText("单色表格");
             }
             coloredPacketTableRenderer.setColored(isColoredPacketTable);
+            System.out.println(isColoredPacketTable);
             packetTable.repaint();
 		} else if(obj == uploadButton || obj == fileUploadItem) {
             // enable button
@@ -1276,11 +1282,16 @@ public class MainFrame extends JFrame implements ActionListener {
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileFilter(fileType);
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
+            	// Pcap4j 打开
                 try {
 					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
 				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
 					e1.printStackTrace();
 				}
+            	
+            	// JNetPcap 打开
+//				captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
+				
                 bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
             }
 		} else if(obj == saveButton || obj == saveItem) {
@@ -1319,12 +1330,15 @@ public class MainFrame extends JFrame implements ActionListener {
                     toolButtonStatusIcon.setIcon(capturingIcon);
                     dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
 
-                    // start capture
+                    // start capture Pcap4j
                     try {
 						captureService.startCapture(devicesService.getSelectDev());
 					} catch (PcapNativeException | NotOpenException e1) {
 						e1.printStackTrace();
 					}
+
+                    // start capture JNetPcap
+//					captureService.startCapture(devicesService.getSelectDev());
                 } else{
                     // 如果uiStatusCapturing为true，暂停抓包
                     captureService.stopCapture();

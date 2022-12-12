@@ -87,11 +87,6 @@ public abstract class ExtractorJnetpcap implements ModelAccessor {
 
     @Override
     public DisplayColors getColors() {
-//        return new DisplayColors(
-//                new Color(0xcce8ff),
-//                Color.white,
-//                new Color(0xe5f3ff)
-//        );
         return new DisplayColors(colorSet);
     }
 

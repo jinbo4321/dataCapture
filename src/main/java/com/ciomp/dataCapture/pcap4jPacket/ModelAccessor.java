@@ -1,14 +1,12 @@
 package com.ciomp.dataCapture.pcap4jPacket;
 
-import java.sql.Timestamp;
-
 import com.ciomp.dataCapture.config.DisplayColors;
 
 public interface ModelAccessor {
     long getNo();
-    Timestamp getTimeStamp();
-    String getSource();
-    String getDestination();
+    String getTime();
+    String getSrc();
+    String getDst();
     String getProtocol();
     int getLength();
     String getInfo();
