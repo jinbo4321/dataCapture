@@ -4,7 +4,6 @@ import java.awt.Component;
 
 import javax.swing.JTable;
 
-import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 
 public class PacketTableRenderer extends HoverTableRenderer {

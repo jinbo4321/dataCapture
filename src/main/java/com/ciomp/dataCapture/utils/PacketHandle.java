@@ -1,23 +1,29 @@
 package com.ciomp.dataCapture.utils;
 
-import org.pcap4j.core.PcapPacket;
-import org.pcap4j.packet.*;
-
-import com.ciomp.dataCapture.pcap4jPacket.ArpPPacket;
-import com.ciomp.dataCapture.pcap4jPacket.EthernetPPacket;
-import com.ciomp.dataCapture.pcap4jPacket.Ipv4PPacket;
-import com.ciomp.dataCapture.pcap4jPacket.Ipv6PPacket;
-import com.ciomp.dataCapture.pcap4jPacket.PPacket;
-import com.ciomp.dataCapture.pcap4jPacket.PacketDataProperty;
-import com.ciomp.dataCapture.pcap4jPacket.PacketHeaderProperty;
-import com.ciomp.dataCapture.pcap4jPacket.PacketInfoProperty;
-import com.ciomp.dataCapture.pcap4jPacket.PacketProperty;
-import com.ciomp.dataCapture.pcap4jPacket.TcpPPacket;
-import com.ciomp.dataCapture.pcap4jPacket.UdpPPacket;
-
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.LinkedList;
+
+import org.pcap4j.core.PcapPacket;
+import org.pcap4j.packet.ArpPacket;
+import org.pcap4j.packet.EthernetPacket;
+import org.pcap4j.packet.IpV4Packet;
+import org.pcap4j.packet.IpV6Packet;
+import org.pcap4j.packet.Packet;
+import org.pcap4j.packet.TcpPacket;
+import org.pcap4j.packet.UdpPacket;
+
+import com.ciomp.dataCapture.pcap4Extractor.PPacket;
+import com.ciomp.dataCapture.pcap4Extractor.PacketDataProperty;
+import com.ciomp.dataCapture.pcap4Extractor.PacketHeaderProperty;
+import com.ciomp.dataCapture.pcap4Extractor.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4Extractor.PacketProperty;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.ArpPPacket;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.EthernetPPacket;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.Ipv4PPacket;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.Ipv6PPacket;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.TcpPPacket;
+import com.ciomp.dataCapture.pcap4Extractor.protocols.UdpPPacket;
 
 public class PacketHandle {
 

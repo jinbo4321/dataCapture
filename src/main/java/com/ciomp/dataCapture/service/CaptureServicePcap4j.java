@@ -25,8 +25,8 @@ import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
 
 import com.ciomp.dataCapture.config.DisplayColors;
-import com.ciomp.dataCapture.pcap4jPacket.PacketInfoProperty;
-import com.ciomp.dataCapture.pcap4jPacket.PacketProperty;
+import com.ciomp.dataCapture.pcap4Extractor.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4Extractor.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.utils.PacketHandle;
 
@@ -254,6 +254,6 @@ public class CaptureServicePcap4j {
     }
 
     public DisplayColors getColors(int row) {
-        return showList.get(row).getInfo().getColors();
+        return showList.get(row).getColors();
     }
 }

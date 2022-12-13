@@ -13,6 +13,7 @@ import com.ciomp.dataCapture.config.DisplayColors;
 
 public class HoverTableRenderer extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
     private static final long serialVersionUID = 1L;
+    
 	protected int row=-1;
     protected static final DisplayColors defaultColors = new DisplayColors(
             new Color(0xcce8ff),
