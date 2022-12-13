@@ -63,7 +63,6 @@ import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PcapNativeException;
 
-import com.ciomp.dataCapture.service.CaptureServiceJnetpcap;
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 

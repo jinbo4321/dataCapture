@@ -254,6 +254,6 @@ public class CaptureServicePcap4j {
     }
 
     public DisplayColors getColors(int row) {
-        return showList.get(row).getColors();
+        return showList.get(row).displayColors;
     }
 }

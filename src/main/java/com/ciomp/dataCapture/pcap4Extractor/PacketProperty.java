@@ -9,6 +9,11 @@ public class PacketProperty implements Property {
 	PacketInfoProperty info;
 	PacketHeaderProperty header;
     PacketDataProperty data;
+	public DisplayColors displayColors = new DisplayColors(
+								            new Color(0xB2BFE7),
+								            Color.white,
+								            new Color(0xDBE0EF)
+										);
 
     @Override
     public String getName() {
@@ -41,14 +46,5 @@ public class PacketProperty implements Property {
 
     public PacketDataProperty getData() {
         return data;
-    }
-    
-
-    public DisplayColors getColors() {
-        return new DisplayColors(
-                new Color(0xB2BFE7),
-                Color.white,
-                new Color(0xDBE0EF)
-        );
     }
 }

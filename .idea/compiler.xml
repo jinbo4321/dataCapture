@@ -11,7 +11,7 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="dataCapture" target="1.8" />
+      <module name="dataCapture" target="8" />
     </bytecodeTargetLevel>
   </component>
 </project>

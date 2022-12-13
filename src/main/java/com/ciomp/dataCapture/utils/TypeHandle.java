@@ -1,5 +1,7 @@
 package com.ciomp.dataCapture.utils;
 
+import java.util.Collections;
+
 public class TypeHandle {
 
     public static byte HexToByte(String hex) {
@@ -21,7 +23,9 @@ public class TypeHandle {
         if (hv.length()%2==1) hv = "0" + hv.toLowerCase();
         else hv = hv.toLowerCase();
 
-        return "0".repeat(Math.max(0, 4 - hv.length())) +hv;
+//      return "0".repeat(Math.max(0, 4 - hv.length())) +hv;  String.repeat需jdk11以上版本
+        return String.join("", Collections.nCopies(Math.max(0, 4 - hv.length()), "0")) + hv;
+
     }
 
     public static byte[] HexToBytes(String[] hex) {
@@ -33,8 +37,6 @@ public class TypeHandle {
             bytes[index] = TypeHandle.HexToByte(h);
             index += 1;
         }
-
-
         return bytes;
     }
 
