@@ -59,9 +59,9 @@ public class PacketHandle {
 				packetInfoProperty.setInfo(arpPPacket.description());
 
 				packetProperty.displayColors = new DisplayColors(
-			            new Color(0xc9dcdf),
-			            new Color(0xfaf0d7),
-			            new Color(0xe1e6db)
+			            new Color(0xD5CCB7),
+			            new Color(0xFAF0D7),
+			            new Color(0xEAF6FF)
 					);
 				
 				packetHeaderProperty.getHeader().add(arpPPacket);
@@ -85,9 +85,9 @@ public class PacketHandle {
 					packetInfoProperty.setInfo(udpPPacket.description());
 
 					packetProperty.displayColors = new DisplayColors(
-			                new Color(0xafdaff),
-			                new Color(0xdaeeff),
-			                new Color(0xc4e4ff)
+			                new Color(0xBACBD9),
+			                new Color(0xDAEEFF),
+			                new Color(0xB7DCFF)
 						);
 
 					packetHeaderProperty.getHeader().add(udpPPacket);

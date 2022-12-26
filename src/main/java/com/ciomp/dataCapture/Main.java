@@ -85,7 +85,6 @@ public class Main extends JWindow{
 		lblNewLabel_2.setForeground(Color.CYAN);
 		lblNewLabel_2.setBounds(20, 211, 215, 29);
 		panel_1.add(lblNewLabel_2);
-		
 		JLabel lblNewLabel = new JLabel(new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/bkg.png")).getImage().getScaledInstance(600, 400, Image.SCALE_DEFAULT)));
 		lblNewLabel.setBounds(0, 0, 600, 400);
 		panel.add(lblNewLabel);

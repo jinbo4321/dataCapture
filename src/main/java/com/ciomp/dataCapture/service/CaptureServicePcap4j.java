@@ -237,14 +237,14 @@ public class CaptureServicePcap4j {
     }
 
     public String getPacketDetail(int index, String style){
-//        if (style.equals("Xml"))
-//            return showList.get(index).toXmlFormatterDump();
-//        return showList.get(index).toTextFormatterDump();
-    	return null;
+        if (style.equals("Xml"))
+            return showList.get(index).toXmlFormatterDump();
+        return showList.get(index).toTextFormatterDump();
+//    	return null;
     }
     public String getPacketHex(int index){
-//        return showList.get(index).toHexDump();
-    	return null;
+        return showList.get(index).toHexDump();
+//    	return null;
     }
 
     public void clearHistory() {
