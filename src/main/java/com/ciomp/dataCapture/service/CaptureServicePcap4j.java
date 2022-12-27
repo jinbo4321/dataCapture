@@ -5,6 +5,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -24,7 +25,9 @@ import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
 
+import com.alibaba.fastjson.JSON;
 import com.ciomp.dataCapture.config.DisplayColors;
+import com.ciomp.dataCapture.pcap4Extractor.PPacket;
 import com.ciomp.dataCapture.pcap4Extractor.PacketInfoProperty;
 import com.ciomp.dataCapture.pcap4Extractor.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
@@ -34,7 +37,7 @@ import com.ciomp.dataCapture.utils.PacketHandle;
 public class CaptureServicePcap4j {
     private final DefaultTableModel model;
     private final LinkedList<PacketProperty> bufList;
-    private final List<PacketProperty> showList;  // 提取器
+    private final List<PacketProperty> showList;
     public ArrayList<PacketProperty> packetPropertyArrayList = new ArrayList<>();
     JTable packetTable;
     private PcapHandle handle;
@@ -129,8 +132,7 @@ public class CaptureServicePcap4j {
 		});
         
     	
-    	/**
-    	利用new Thread() 和 linstener实时监听抓包
+    	/**  利用new Thread() 和 linstener实时监听抓包
         checkFilter();
         int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 50;
@@ -153,9 +155,10 @@ public class CaptureServicePcap4j {
         thread.start();
         */
     	
-
-    	/** 利用ExecutorService 和 linstener实时监听抓包
-		
+        
+        
+        
+    	/**  利用ExecutorService 和 listener实时监听抓包
     	ExecutorService executorService = Executors.newCachedThreadPool();
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 500;
@@ -176,6 +179,8 @@ public class CaptureServicePcap4j {
 			}
 		});
 		*/
+        
+        
     }
 
     private void checkFilter() {
@@ -237,14 +242,25 @@ public class CaptureServicePcap4j {
     }
 
     public String getPacketDetail(int index, String style){
-        if (style.equals("Xml"))
-            return showList.get(index).toXmlFormatterDump();
-        return showList.get(index).toTextFormatterDump();
-//    	return null;
+//        if (style.equals("Xml"))
+//            return showList.get(index).toXmlFormatterDump();
+//        return showList.get(index).toTextFormatterDump();
+//    	JSONObject obj = (JSONObject)JSON.toJSON(showList.get(index).getHeader());
+//    	//遍历key和value
+//    	for (Map.Entry<String, Object> entry : obj.entrySet()) {
+//    	    System.out.println(entry.getKey() + "=" + entry.getValue());
+//    	}
+    	System.out.println(showList.get(index).getHeader().getHeader());
+    	Iterator<PPacket> it = showList.get(index).getHeader().getHeader().iterator();
+    	while(it.hasNext()) {
+    		System.out.println(it.next());
+    	}
+    	String str = JSON.toJSONString(showList.get(index).getHeader());
+    	return str;
     }
     public String getPacketHex(int index){
-        return showList.get(index).toHexDump();
-//    	return null;
+//        return showList.get(index).toHexDump();
+    	return null;
     }
 
     public void clearHistory() {

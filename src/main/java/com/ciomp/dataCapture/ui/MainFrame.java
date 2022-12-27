@@ -1262,7 +1262,6 @@ public class MainFrame extends JFrame implements ActionListener {
         		coloredTableButton.setToolTipText("单色表格");
             }
             coloredPacketTableRenderer.setColored(isColoredPacketTable);
-            System.out.println(isColoredPacketTable);
             packetTable.repaint();
 		} else if(obj == uploadButton || obj == fileUploadItem) {
             // enable button
