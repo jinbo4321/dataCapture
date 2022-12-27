@@ -1,4 +1,4 @@
-package com.ciomp.dataCapture.pcap4Extractor;
+package com.ciomp.dataCapture.pcap4jExtractor;
 
 import java.awt.Color;
 

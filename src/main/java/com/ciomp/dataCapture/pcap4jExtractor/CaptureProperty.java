@@ -1,4 +1,4 @@
-package com.ciomp.dataCapture.pcap4Extractor;
+package com.ciomp.dataCapture.pcap4jExtractor;
 
 public class CaptureProperty implements Property, Cloneable {
     private String name ;

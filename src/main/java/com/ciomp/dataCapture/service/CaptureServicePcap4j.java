@@ -27,12 +27,15 @@ import org.pcap4j.core.Pcaps;
 
 import com.alibaba.fastjson.JSON;
 import com.ciomp.dataCapture.config.DisplayColors;
-import com.ciomp.dataCapture.pcap4Extractor.PPacket;
-import com.ciomp.dataCapture.pcap4Extractor.PacketInfoProperty;
-import com.ciomp.dataCapture.pcap4Extractor.PacketProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.utils.PacketHandle;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 
 public class CaptureServicePcap4j {
     private final DefaultTableModel model;
@@ -45,6 +48,8 @@ public class CaptureServicePcap4j {
     
     private boolean validFilterExpression;
     private String filterExpression;
+    
+    PacketProperty currentPacketProperty;
     
     int num = 0; // packet table序号
     boolean loop = true;
@@ -242,6 +247,9 @@ public class CaptureServicePcap4j {
     }
 
     public String getPacketDetail(int index, String style){
+    	this.currentPacketProperty = showList.get(index);
+    	InitializeHeader();
+    	
 //        if (style.equals("Xml"))
 //            return showList.get(index).toXmlFormatterDump();
 //        return showList.get(index).toTextFormatterDump();
@@ -271,5 +279,29 @@ public class CaptureServicePcap4j {
 
     public DisplayColors getColors(int row) {
         return showList.get(row).displayColors;
+    }
+    
+    private void InitializeHeader() {
+        PacketHeaderProperty property = this.currentPacketProperty.getHeader();
+
+        JsonMapper mapper = new JsonMapper();
+        try {
+            String js = mapper.writeValueAsString(property);
+            JsonNode root = mapper.readTree(js).path("header");
+            root.iterator().forEachRemaining(pPacket->{
+            	System.out.println("----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------");
+
+                pPacket.fieldNames().forEachRemaining(field->{
+                    if (!field.equals("name")) {
+                    	System.out.print(field + ":" + "\t");
+                    	System.out.println(pPacket.path(field).toString().replaceAll("\"", ""));
+                    }
+                });
+            });
+
+
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
     }
 }
