@@ -15,12 +15,12 @@ import org.pcap4j.packet.TcpPacket;
 import org.pcap4j.packet.UdpPacket;
 
 import com.ciomp.dataCapture.config.DisplayColors;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.ArpPPacket;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.EthernetPPacket;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.Ipv4PPacket;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.Ipv6PPacket;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.TcpPPacket;
-import com.ciomp.dataCapture.pcap4Extractor.protocols.UdpPPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.ArpPPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.EthernetPPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.Ipv4PPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.Ipv6PPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.TcpPPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.protocols.UdpPPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;

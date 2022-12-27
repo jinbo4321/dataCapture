@@ -1,17 +1,17 @@
-package com.ciomp.dataCapture.pcap4Extractor.protocols;
+package com.ciomp.dataCapture.pcap4jExtractor.protocols;
 
 import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.pcap4j.core.*;
-import org.pcap4j.packet.IcmpV6EchoRequestPacket;
+import org.pcap4j.packet.IcmpV4EchoPacket;
 import org.pcap4j.packet.Packet;
 import org.pcap4j.packet.namednumber.DataLinkType;
 
 import java.io.File;
 import java.io.IOException;
 
-public class Icmpv6PPacket implements PPacket {
-    private final IcmpV6EchoRequestPacket.Builder builder = new IcmpV6EchoRequestPacket.Builder();
+public class Icmpv4PPacket implements PPacket{
+    private final IcmpV4EchoPacket.Builder builder = new IcmpV4EchoPacket.Builder();  // test
     private PcapHandle pcapHandle;
     private JsonMapper jsonMapper;
     private PcapDumper dumper;
@@ -21,6 +21,7 @@ public class Icmpv6PPacket implements PPacket {
     private String name;
     private int length;
 
+
     @Override
     public Packet.Builder builder() {
         return this.builder;
@@ -29,7 +30,7 @@ public class Icmpv6PPacket implements PPacket {
 
     @Override
     public String name() {
-        return "ICMPv6";
+        return "ICMPv4";
     }
 
     @Override
@@ -85,16 +86,6 @@ public class Icmpv6PPacket implements PPacket {
     }
 
 
-	public String getName() {
-		return name;
-	}
-
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-
 	public int getLength() {
 		return length;
 	}
@@ -102,6 +93,16 @@ public class Icmpv6PPacket implements PPacket {
 
 	public void setLength(int length) {
 		this.length = length;
+	}
+
+
+	public String getName() {
+		return name;
+	}
+
+
+	public void setName(String name) {
+		this.name = name;
 	}
 
 }

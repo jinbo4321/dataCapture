@@ -1,4 +1,4 @@
-package com.ciomp.dataCapture.pcap4Extractor.protocols;
+package com.ciomp.dataCapture.pcap4jExtractor.protocols;
 
 import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
 import com.fasterxml.jackson.databind.json.JsonMapper;
