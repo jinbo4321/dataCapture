@@ -181,7 +181,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 //	private final CaptureServiceJnetpcap captureService;
 	private final CaptureServicePcap4j captureService;
-	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
+	private static DevicesTableEffect devicesTableEffect = new DevicesTableEffect();
 
 	private boolean isColoredPacketTable = true;
     private boolean uiStatusCapturing = false;
@@ -1013,25 +1013,28 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesService = new DevicesServicePcap4j();
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
-        DefaultTableModel defaultTableModel = new DefaultTableModel(getDeviceData(), new Object[]{"网络设备", "数据流"}) {
+
+		String[] columnNames = { "A", "B" };// 定义表格列名数组
+		String[][] tableValues = { { "A1", "B1" }, { "A2", "B2" }, { "A3", "B3" } };// 定义表格数据数组
+//		tableModel = new DefaultTableModel(tableValues, columnNames);
+        DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流","test1","test2"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return false;	// 表格默认不可编辑
             }
         };
-
-		// 设置样式
-        devicesTable.setModel(defaultTableModel);
+		// 设置数据模型
+        devicesTable.setModel(devicesTableModel);
         
-		devicesTableRenderer = new DevicesTableRenderer();
-    	devicesTableRenderer.setFont(new Font("新宋体", Font.PLAIN, 12));
-        devicesTableRenderer.setOpaque(false);
+        devicesTableEffect = new DevicesTableEffect();
+        devicesTableEffect.setFont(new Font("新宋体", Font.PLAIN, 12));
+        devicesTableEffect.setOpaque(false);
 
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
-        devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
-        devicesTable.addMouseMotionListener(devicesTableRenderer);
-        devicesTable.addMouseListener(devicesTableRenderer);
+        devicesTable.setDefaultRenderer(Object.class, devicesTableEffect);
+        devicesTable.addMouseMotionListener(devicesTableEffect);
+        devicesTable.addMouseListener(devicesTableEffect);
         
         setChartPanel();
 
@@ -1077,10 +1080,10 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetTable.addMouseMotionListener(coloredPacketTableRenderer);
 		packetTable.addMouseListener(coloredPacketTableRenderer);
 		
-		//设置表头对齐方式
+		// 设置表头对齐方式
 		((DefaultTableCellRenderer) packetTable.getTableHeader().getDefaultRenderer()).setHorizontalAlignment(JLabel.LEFT);
 		packetTable.getTableHeader().setReorderingAllowed(false); // 禁用拖拽
-		packetTable.getTableHeader().setFont(new Font("Times New Roman", Font.PLAIN, 12)); // 禁用拖拽
+		packetTable.getTableHeader().setFont(new Font("Times New Roman", Font.PLAIN, 12));
 		// 设置列样式
 		TableColumnModel columnModel = packetTable.getColumnModel();
         columnModel.getColumn(0).setPreferredWidth(50);
@@ -1160,11 +1163,11 @@ public class MainFrame extends JFrame implements ActionListener {
     /**
      * 获取网络设备数据
      * */
-    private Object[][] getDeviceData(){
-        String[] devicesName = devicesService.getDevicesDescription();
-        Object[][] data = new Object[devicesName.length][];
+    private Object[][] getDevicesData(){
+        String[][] devicesName = devicesService.getDevicesDescription();
+        Object[][] data = new Object[devicesName.length][2];
         for (int i = 0; i < devicesName.length; i++) {
-            data[i] = new Object[]{devicesName[i], 0};
+            data[i] = new Object[]{devicesName[i][0], devicesName[i][1]};
         }
         return data;
     }
@@ -1176,7 +1179,7 @@ public class MainFrame extends JFrame implements ActionListener {
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
-        devicesTableRenderer.setData(packetsSeries);
+        devicesTableEffect.setData(packetsSeries);
     }
 
 	// ActionListener类的侦听器
@@ -1188,7 +1191,7 @@ public class MainFrame extends JFrame implements ActionListener {
             DefaultTableModel model = (DefaultTableModel) devicesTable.getModel();
             if (model != null){
                 model.setRowCount(0);
-                model.setDataVector(getDeviceData(), new Object[]{"网络设备", "数据流"});
+                model.setDataVector(getDevicesData(), new Object[]{"网络设备", "设备名称", "数据流"});
             }
             
             // 刷新 devicesService，设置Chart面板

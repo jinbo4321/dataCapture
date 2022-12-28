@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 
 import com.ciomp.dataCapture.config.DisplayColors;
 
-public class HoverTableRenderer extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
+public class HoverTableEffect extends DefaultTableCellRenderer implements MouseListener, MouseMotionListener {
     private static final long serialVersionUID = 1L;
     
 	protected int row=-1;

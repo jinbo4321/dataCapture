@@ -5,7 +5,6 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -25,14 +24,14 @@ import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
 
-import com.alibaba.fastjson.JSON;
 import com.ciomp.dataCapture.config.DisplayColors;
-import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.utils.PacketHandle;
+import com.ciomp.dataCapture.utils.TypeHandle;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -51,6 +50,9 @@ public class CaptureServicePcap4j {
     
     PacketProperty currentPacketProperty;
     
+    String packetDetailStr;
+    String packetHexStr;
+    
     int num = 0; // packet table序号
     boolean loop = true;
     
@@ -62,7 +64,6 @@ public class CaptureServicePcap4j {
             packetInfoProperty.setNo(num);
 			updateValue(packetProperty);
 	        bufListAdd(packetProperty);
-	        System.out.println(packetProperty);
 	        if (validFilterExpression){
 	            filterAdd(packetProperty);
 	        }
@@ -190,10 +191,10 @@ public class CaptureServicePcap4j {
 
     private void checkFilter() {
 //        validFilterExpression = Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0) != -1;
-    	System.out.println(filterExpression);
+//    	System.out.println(filterExpression);
     }
 
-    protected void updateValue(PacketProperty packetProperty) { //packetTable更新数据
+    protected void updateValue(PacketProperty packetProperty) { // packetTable更新数据
         if (packetProperty!=null) {
             packetPropertyArrayList.add(packetProperty);
             filterAdd(packetProperty);	// PacketTable赋值，PacketInfoProperty为列表字段
@@ -248,23 +249,20 @@ public class CaptureServicePcap4j {
 
     public String getPacketDetail(int index, String style){
     	this.currentPacketProperty = showList.get(index);
-    	InitializeHeader();
+    	initializeHeader(style);
+    	initializeData();
     	
-//        if (style.equals("Xml"))
-//            return showList.get(index).toXmlFormatterDump();
-//        return showList.get(index).toTextFormatterDump();
 //    	JSONObject obj = (JSONObject)JSON.toJSON(showList.get(index).getHeader());
 //    	//遍历key和value
 //    	for (Map.Entry<String, Object> entry : obj.entrySet()) {
 //    	    System.out.println(entry.getKey() + "=" + entry.getValue());
 //    	}
-    	System.out.println(showList.get(index).getHeader().getHeader());
-    	Iterator<PPacket> it = showList.get(index).getHeader().getHeader().iterator();
-    	while(it.hasNext()) {
-    		System.out.println(it.next());
-    	}
-    	String str = JSON.toJSONString(showList.get(index).getHeader());
-    	return str;
+//    	Iterator<PPacket> it = showList.get(index).getHeader().getHeader().iterator();
+//    	while(it.hasNext()) {
+//    	}
+//    	String str = JSON.toJSONString(showList.get(index).getHeader());
+    	
+    	return packetDetailStr;
     }
     public String getPacketHex(int index){
 //        return showList.get(index).toHexDump();
@@ -281,27 +279,55 @@ public class CaptureServicePcap4j {
         return showList.get(row).displayColors;
     }
     
-    private void InitializeHeader() {
+    /**
+     * 初始化头文件信息
+     * @param style 显示样式，默认Text
+     * 给 packetDetailStr 赋值，用于packetDetail区域显示
+     * */
+    private void initializeHeader(String style) {
         PacketHeaderProperty property = this.currentPacketProperty.getHeader();
+    	packetDetailStr = "";
 
         JsonMapper mapper = new JsonMapper();
         try {
             String js = mapper.writeValueAsString(property);
             JsonNode root = mapper.readTree(js).path("header");
             root.iterator().forEachRemaining(pPacket->{
-            	System.out.println("----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------");
-
-                pPacket.fieldNames().forEachRemaining(field->{
-                    if (!field.equals("name")) {
-                    	System.out.print(field + ":" + "\t");
-                    	System.out.println(pPacket.path(field).toString().replaceAll("\"", ""));
-                    }
-                });
+            	
+                if (style.equals("Text")) {
+                	packetDetailStr = packetDetailStr + "----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------\n";
+	                pPacket.fieldNames().forEachRemaining(field->{
+	                    if (!field.equals("name")) {
+	                    	packetDetailStr = packetDetailStr + field + " = " + "\t";
+	                    	packetDetailStr = packetDetailStr + pPacket.path(field).toString().replaceAll("\"", "") + "\n";
+	                    }
+	                });
+                }
             });
 
 
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
+    }
+    
+    private void initializeData() {
+        PacketDataProperty property = this.currentPacketProperty.getData();
+        
+        char[] txt = property.getTxt();
+        String[] hex = property.getHex();
+
+        byte lineLimit = 16;
+        byte batchLimit = 8;
+        for (int i = 0; i < hex.length; i++) {
+            if (i!=0 && i%batchLimit==0) {
+            	
+            }
+            if (i!=0 && i%lineLimit==0) {
+            	
+            }
+            System.out.println(String.valueOf(txt[i]));
+        }
+        System.out.println(TypeHandle.IntToHex((hex.length/16)*16));
     }
 }

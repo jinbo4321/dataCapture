@@ -85,27 +85,29 @@
 			<artifactId>filters</artifactId>
 			<version>2.0.235-1</version>
 		</dependency>
-		<dependency>
-	  		<groupId>jpcap</groupId>
-	  		<artifactId>jpcap</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${project.basedir}/lib/jpcap.jar</systemPath>
-		</dependency>
-		<dependency>
-	  		<groupId>substance</groupId>
-	  		<artifactId>substance</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${project.basedir}/lib/substance.jar</systemPath>
-		</dependency>
-		<dependency>
-	  		<groupId>trident</groupId>
-	  		<artifactId>trident</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${project.basedir}/lib/trident.jar</systemPath>
-		</dependency>
+		<!--
+			<dependency>
+		  		<groupId>jpcap</groupId>
+		  		<artifactId>jpcap</artifactId>
+		  		<version>1.0.0</version>
+		  		<scope>system</scope>
+		  		<systemPath>${project.basedir}/lib/jpcap.jar</systemPath>
+			</dependency>
+			<dependency>
+		  		<groupId>substance</groupId>
+		  		<artifactId>substance</artifactId>
+		  		<version>1.0.0</version>
+		  		<scope>system</scope>
+		  		<systemPath>${project.basedir}/lib/substance.jar</systemPath>
+			</dependency>
+			<dependency>
+		  		<groupId>trident</groupId>
+		  		<artifactId>trident</artifactId>
+		  		<version>1.0.0</version>
+		  		<scope>system</scope>
+		  		<systemPath>${project.basedir}/lib/trident.jar</systemPath>
+			</dependency>
+		-->
 		<dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-nop</artifactId>

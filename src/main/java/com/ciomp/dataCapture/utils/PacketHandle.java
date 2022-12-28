@@ -48,8 +48,6 @@ public class PacketHandle {
 			packetInfoProperty.setProtocol("Ethernet");
 			packetInfoProperty.setInfo(ethernetPPacket.description());
 
-//    		System.out.println("---------------line num---------------" + Thread.currentThread().getStackTrace()[1].getLineNumber());
-//            System.out.println(packetHeaderProperty.getHeader());	
 			packetHeaderProperty.getHeader().add(ethernetPPacket);
 
 			if (packet.contains(ArpPacket.class)) {

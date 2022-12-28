@@ -57,6 +57,7 @@ public class DevicesServicePcap4j {
         packetCounter = new int[alldev.size()];
         activePcapHandle = new ArrayList<>(alldev.size());
         packetsSeries = new ArrayList<>(alldev.size());
+        // 将 XYSeries 添加到 ArrayList 中
         for (int i = 0; i < alldev.size(); i++) {
             packetsSeries.add(new XYSeries("dev"+i));
         }
@@ -130,10 +131,11 @@ public class DevicesServicePcap4j {
     }
 
 
-    public String[] getDevicesDescription(){
-        String[] desc = new String[alldev.size()];
+    public String[][] getDevicesDescription(){
+        String[][] desc = new String[alldev.size()][2];
         for (int i = 0; i < alldev.size(); i++) {
-            desc[i] = alldev.get(i).getDescription();
+            desc[i][0] = alldev.get(i).getDescription();
+            desc[i][1] = alldev.get(i).getName();
         }
         return desc;
     }

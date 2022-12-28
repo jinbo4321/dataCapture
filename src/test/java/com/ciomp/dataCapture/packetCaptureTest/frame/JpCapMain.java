@@ -6,7 +6,7 @@ import jpcap.NetworkInterface;
 import java.io.IOException;
 
 public class JpCapMain implements Runnable {
-    JpCapFrame frame;
+    JpCapFrame frame; 
     JpcapCaptor jpcap = null;
     private static Thread thread = null;
     private static boolean pause = true;
