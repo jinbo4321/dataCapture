@@ -51,6 +51,8 @@ public class DevicesTableEffect extends HoverTableEffect{
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
         if (column == 0){
             return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+        } else if(column == 1) {
+        	return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
         }
         try {
             JFreeChart chart = cells.get(row).getChart();

@@ -298,7 +298,7 @@ public class CaptureServicePcap4j {
                 	packetDetailStr = packetDetailStr + "----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------\n";
 	                pPacket.fieldNames().forEachRemaining(field->{
 	                    if (!field.equals("name")) {
-	                    	packetDetailStr = packetDetailStr + field + " = " + "\t";
+	                    	packetDetailStr = packetDetailStr + field + " = ";
 	                    	packetDetailStr = packetDetailStr + pPacket.path(field).toString().replaceAll("\"", "") + "\n";
 	                    }
 	                });

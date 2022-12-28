@@ -361,6 +361,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesButton.setActionCommand("设备列表按钮");
 		devicesButton.setBorder(null);
 		devicesButton.setOpaque(false);
+		devicesButton.setEnabled(false);
 		toolPanel_1_bar.add(devicesButton);
 
 		JSeparator separator_2 = new JSeparator();
@@ -1014,28 +1015,29 @@ public class MainFrame extends JFrame implements ActionListener {
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
 
-		String[] columnNames = { "A", "B" };// 定义表格列名数组
-		String[][] tableValues = { { "A1", "B1" }, { "A2", "B2" }, { "A3", "B3" } };// 定义表格数据数组
-//		tableModel = new DefaultTableModel(tableValues, columnNames);
-        DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流","test1","test2"}) {
+//		String[] columnNames = { "A", "B", "C" };// 定义表格列名数组
+//		String[][] tableValues = { { "A1", "B1" }, { "A2", "B2" }, { "A3", "B3" } };// 定义表格数据数组
+//		devicesTableModel = new DefaultTableModel(tableValues, columnNames);
+        DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
-                return false;	// 表格默认不可编辑
+                return true;	// 表格默认不可编辑
             }
         };
 		// 设置数据模型
         devicesTable.setModel(devicesTableModel);
         
-        devicesTableEffect = new DevicesTableEffect();
+        devicesTableEffect = new DevicesTableEffect(); 	// getTableCellRendererComponent方法配置table的每个column数据，column 0设备、1名称、2曲线图
         devicesTableEffect.setFont(new Font("新宋体", Font.PLAIN, 12));
         devicesTableEffect.setOpaque(false);
 
-        devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
         devicesTable.setDefaultRenderer(Object.class, devicesTableEffect);
+        devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
         devicesTable.addMouseMotionListener(devicesTableEffect);
         devicesTable.addMouseListener(devicesTableEffect);
         
+        // 绘制曲线面板
         setChartPanel();
 
         // 事件监听
@@ -1059,7 +1061,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	                    resetButton.setEnabled(true);
 	                    zoom_in_button.setEnabled(true);
 	                    zoom_out_button.setEnabled(true);
-	
+	                    devicesButton.setEnabled(true);
 	                }
                 }
             }
@@ -1176,9 +1178,9 @@ public class MainFrame extends JFrame implements ActionListener {
      * 设置devices的plot格式
      * */
     public static void setChartPanel() {
-        List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
+        List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesTableEffect.setData(packetsSeries);
     }
 
@@ -1188,10 +1190,10 @@ public class MainFrame extends JFrame implements ActionListener {
 		if(obj == devicesButton){
 			// 返回设备列表事件和按钮
             contentPanelLayout.show(contentPanel, homePagePanel.getName()); // 切换卡片至home
-            DefaultTableModel model = (DefaultTableModel) devicesTable.getModel();
-            if (model != null){
-                model.setRowCount(0);
-                model.setDataVector(getDevicesData(), new Object[]{"网络设备", "设备名称", "数据流"});
+            DefaultTableModel devicesTableModel = (DefaultTableModel) devicesTable.getModel();
+            if (devicesTableModel != null){
+            	devicesTableModel.setRowCount(0);
+            	devicesTableModel.setDataVector(getDevicesData(), new Object[]{"网络设备", "设备名称", "数据流"});
             }
             
             // 刷新 devicesService，设置Chart面板
@@ -1219,6 +1221,7 @@ public class MainFrame extends JFrame implements ActionListener {
             resetButton.setEnabled(false);
             zoom_in_button.setEnabled(false);
             zoom_out_button.setEnabled(false);
+            devicesButton.setEnabled(false);
 		} else if(obj == resetButton){
 			// 重置按钮
 			isColoredPacketTable = true;
@@ -1312,6 +1315,7 @@ public class MainFrame extends JFrame implements ActionListener {
                     devicesService.clearPacketCnt();	// 停止activePcap（包含设备pcap信息），中断plotService
 
                     // 启用 button
+                    devicesButton.setEnabled(true);
                     clearButton.setEnabled(true);
                     saveButton.setEnabled(true);
                     scrollEndButton.setEnabled(true);

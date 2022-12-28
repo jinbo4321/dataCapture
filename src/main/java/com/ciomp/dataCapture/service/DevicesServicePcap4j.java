@@ -107,7 +107,7 @@ public class DevicesServicePcap4j {
                 packetCounter[i] = 0;
             }
             table.repaint();
-        }, 0, 1000, TimeUnit.MILLISECONDS);	// command参数是任务实例，initialDelay参数是初始化延迟时间，period参数是间隔时间，unit参数是时间单元
+        }, 0, 500, TimeUnit.MILLISECONDS);	// command参数是任务实例，initialDelay参数是初始化延迟时间，period参数是间隔时间，unit参数是时间单元
     }
 
     public void clearPacketCnt(){
