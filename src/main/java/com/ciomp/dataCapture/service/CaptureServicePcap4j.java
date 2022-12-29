@@ -316,18 +316,42 @@ public class CaptureServicePcap4j {
         
         char[] txt = property.getTxt();
         String[] hex = property.getHex();
-
-        byte lineLimit = 16;
-        byte batchLimit = 8;
+        packetHexStr = "";
+        String hexStr = "";
+        String txtStr = "";
+        
+        byte lineLimit = 16; // 每行字符数
+        byte batchLimit = 8; // 每行没批字符数
+        
         for (int i = 0; i < hex.length; i++) {
-            if (i!=0 && i%batchLimit==0) {
-            	
-            }
-            if (i!=0 && i%lineLimit==0) {
-            	
-            }
-            System.out.println(String.valueOf(txt[i]));
+    		if((i+1) % batchLimit == 0) {
+    			if((i+1) % lineLimit == 0) {
+            		hexStr = hexStr + hex[i] + " ";
+            		txtStr = txtStr + txt[i] + " ";
+            		
+        			packetHexStr = packetHexStr + hexStr + "  "  + txtStr + "  " + "\n";
+        			
+        	        hexStr = "";
+        	        txtStr = "";
+    			} else {
+					System.out.print("**************"+i+"**************");
+					System.out.print("\n");
+	        		hexStr = hexStr + hex[i] + "  ";
+	        		txtStr = txtStr + txt[i] + "  ";
+    			}
+    		} else if((i+1) % lineLimit == 0) {
+        		hexStr = hexStr + hex[i] + " ";
+        		txtStr = txtStr + txt[i] + " ";
+        		
+    			packetHexStr = packetHexStr + hexStr + "  "  + txtStr + "  " + "\n";
+    			
+    	        hexStr = "";
+    	        txtStr = "";
+    		} else {
+        		hexStr = hexStr + hex[i] + " ";
+        		txtStr = txtStr + txt[i] + " ";
+    		}
         }
-        System.out.println(TypeHandle.IntToHex((hex.length/16)*16));
+        System.out.println(packetHexStr);
     }
 }

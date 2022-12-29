@@ -1,4 +1,4 @@
-package com.ciomp.dataCapture.ui;
+package com.ciomp.dataCapture.ui.renderer;
 
 import java.awt.Component;
 
@@ -6,7 +6,7 @@ import javax.swing.JTable;
 
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 
-public class PacketTableRenderer extends HoverTableEffect {
+public class PacketTableRenderer extends HoverTableRenderer {
     private static final long serialVersionUID = 1L;
 
     private boolean colored;

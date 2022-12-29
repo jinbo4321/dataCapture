@@ -65,6 +65,8 @@ import org.pcap4j.core.PcapNativeException;
 
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
+import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
+import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
@@ -181,7 +183,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 //	private final CaptureServiceJnetpcap captureService;
 	private final CaptureServicePcap4j captureService;
-	private static DevicesTableEffect devicesTableEffect = new DevicesTableEffect();
+	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
 	private boolean isColoredPacketTable = true;
     private boolean uiStatusCapturing = false;
@@ -1014,28 +1016,24 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesService = new DevicesServicePcap4j();
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
-
-//		String[] columnNames = { "A", "B", "C" };// 定义表格列名数组
-//		String[][] tableValues = { { "A1", "B1" }, { "A2", "B2" }, { "A3", "B3" } };// 定义表格数据数组
-//		devicesTableModel = new DefaultTableModel(tableValues, columnNames);
         DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {
-                return true;	// 表格默认不可编辑
+                return false;	// 表格默认不可编辑
             }
         };
 		// 设置数据模型
         devicesTable.setModel(devicesTableModel);
         
-        devicesTableEffect = new DevicesTableEffect(); 	// getTableCellRendererComponent方法配置table的每个column数据，column 0设备、1名称、2曲线图
-        devicesTableEffect.setFont(new Font("新宋体", Font.PLAIN, 12));
-        devicesTableEffect.setOpaque(false);
+        devicesTableRenderer = new DevicesTableRenderer(); 	// getTableCellRendererComponent方法配置table的每个column数据，column 0设备、1名称、2曲线图
+        devicesTableRenderer.setFont(new Font("新宋体", Font.PLAIN, 12));
+        devicesTableRenderer.setOpaque(false);
 
-        devicesTable.setDefaultRenderer(Object.class, devicesTableEffect);
+        devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
-        devicesTable.addMouseMotionListener(devicesTableEffect);
-        devicesTable.addMouseListener(devicesTableEffect);
+        devicesTable.addMouseMotionListener(devicesTableRenderer);
+        devicesTable.addMouseListener(devicesTableRenderer);
         
         // 绘制曲线面板
         setChartPanel();
@@ -1181,7 +1179,7 @@ public class MainFrame extends JFrame implements ActionListener {
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
-        devicesTableEffect.setData(packetsSeries);
+        devicesTableRenderer.setData(packetsSeries);
     }
 
 	// ActionListener类的侦听器

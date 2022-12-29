@@ -1,4 +1,4 @@
-package com.ciomp.dataCapture.ui;
+package com.ciomp.dataCapture.ui.renderer;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -14,7 +14,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DevicesTableEffect extends HoverTableEffect{
+public class DevicesTableRenderer extends HoverTableRenderer{
 
     private static final long serialVersionUID = 1L;
 	List<ChartPanel> cells;
