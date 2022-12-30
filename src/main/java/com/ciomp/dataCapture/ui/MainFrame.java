@@ -1108,7 +1108,13 @@ public class MainFrame extends JFrame implements ActionListener {
 
 					packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));
 					packetHexArea.setText(captureService.getPacketHex(selectedRow));
-					packetHexArea.repaint();
+//					try {
+//						// gbk 转 UTF-8
+//						packetHexArea.setText(new String(captureService.getPacketHex(selectedRow).getBytes("gbk"),"utf-8"));
+//					} catch (UnsupportedEncodingException e1) {
+//						e1.printStackTrace();
+//					}
+//					packetHexArea.repaint();
 				}
 			}
 		});
@@ -1335,7 +1341,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
                     // start capture Pcap4j
                     try {
-						captureService.startCapture(devicesService.getSelectDev());
+						captureService.startCapture(devicesService);
 					} catch (PcapNativeException | NotOpenException e1) {
 						e1.printStackTrace();
 					}

@@ -44,18 +44,18 @@ public class CaptureServicePcap4j {
     JTable packetTable;
     private PcapHandle handle;
     private PcapDumper dumper;
-    
+
+    private String devName;
+    private String dev;
     private boolean validFilterExpression;
-    private String filterExpression;
-    
-    PacketProperty currentPacketProperty;
+
+	PacketProperty currentPacketProperty;
     
     String packetDetailStr;
     String packetHexStr;
     
     int num = 0; // packet table序号
-    boolean loop = true;
-    
+
 	PacketListener listener = new PacketListener() {
 		@Override
 		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
@@ -84,7 +84,7 @@ public class CaptureServicePcap4j {
 //			pcapDumper = handle.dumpOpen(path);
 //	        if (pcapDumper == null){
 //	            throw new RuntimeException(pcap.getErr());
-//	        } 
+//	        }
 //	        else
 //	            for (ExtractorPcap4j extractor : bufList) {
 //	    			pcapDumper.dump(extractor.getPacket());
@@ -103,16 +103,17 @@ public class CaptureServicePcap4j {
         staticPcap.close();
     }
 
-    public void startCapture(String devName) throws PcapNativeException, NotOpenException{
-
+    public void startCapture(DevicesServicePcap4j devicesService) throws PcapNativeException, NotOpenException{
+    	this.devName = devicesService.getSelectDevName();
+    	this.dev = devicesService.getSelectDev();
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
         int timeout = 50;
         PcapHandle.Builder phb = new PcapHandle
-						        		.Builder(devName)
+						        		.Builder(devicesService.getSelectDev())
 						        		.snaplen(snaplen)
 						        		.promiscuousMode(PromiscuousMode.PROMISCUOUS)
 						        		.timeoutMillis(timeout)
-						        		.bufferSize(1 * 1024 * 1024);
+						        		.bufferSize(1024 * 1024);
         handle = phb.build();
         dumper  = handle.dumpOpen("res/temp/tmp.pcapng");  // 用于存储到默认缓冲区
         ExecutorService executorService = Executors.newCachedThreadPool();
@@ -136,9 +137,9 @@ public class CaptureServicePcap4j {
 	            }
 	        }
 		});
-        
-    	
-    	/**  利用new Thread() 和 linstener实时监听抓包
+
+
+    	/*  利用new Thread() 和 linstener实时监听抓包
         checkFilter();
         int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 50;
@@ -160,11 +161,11 @@ public class CaptureServicePcap4j {
 		});
         thread.start();
         */
-    	
-        
-        
-        
-    	/**  利用ExecutorService 和 listener实时监听抓包
+
+
+
+
+    	/*  利用ExecutorService 和 listener实时监听抓包
     	ExecutorService executorService = Executors.newCachedThreadPool();
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
     	int timeout = 500;
@@ -203,8 +204,7 @@ public class CaptureServicePcap4j {
     }
 
     public boolean setNewFilterExpression(String exp){
-        filterExpression = exp;
-        checkFilter();
+		checkFilter();
         if (!validFilterExpression) return false;
         synchronized (this){
             showList.clear();
@@ -220,7 +220,7 @@ public class CaptureServicePcap4j {
         showList.add(packetProperty);
         model.addRow(new Object[]{
         		packetProperty.getInfo().getNo(),
-        		packetProperty.getInfo().getTime().toString(),
+        		packetProperty.getInfo().getTime(),
         		packetProperty.getInfo().getSrc(),
         		packetProperty.getInfo().getDst(),
         		packetProperty.getInfo().getProtocol(),
@@ -249,8 +249,7 @@ public class CaptureServicePcap4j {
 
     public String getPacketDetail(int index, String style){
     	this.currentPacketProperty = showList.get(index);
-    	initializeHeader(style);
-    	initializeData();
+    	initializeHeader(index, style);
     	
 //    	JSONObject obj = (JSONObject)JSON.toJSON(showList.get(index).getHeader());
 //    	//遍历key和value
@@ -265,8 +264,8 @@ public class CaptureServicePcap4j {
     	return packetDetailStr;
     }
     public String getPacketHex(int index){
-//        return showList.get(index).toHexDump();
-    	return null;
+    	initializeData();
+    	return packetHexStr;
     }
 
     public void clearHistory() {
@@ -284,21 +283,26 @@ public class CaptureServicePcap4j {
      * @param style 显示样式，默认Text
      * 给 packetDetailStr 赋值，用于packetDetail区域显示
      * */
-    private void initializeHeader(String style) {
+    private void initializeHeader(int index, String style) {
         PacketHeaderProperty property = this.currentPacketProperty.getHeader();
     	packetDetailStr = "";
-
+    	packetDetailStr = packetDetailStr + "##################" + " Frame " + (index+1) + " ##################\n";
+    	packetDetailStr = packetDetailStr + "    " + "Dev name = " + devName + " \n";
+    	packetDetailStr = packetDetailStr + "    " + "Interface id = " + dev + " \n";
+    	packetDetailStr = packetDetailStr + "    " + "TimeStamp = " + this.currentPacketProperty.getInfo().getTime() + " \n";
+    	packetDetailStr = packetDetailStr + "    " + "Frame num = " + (index+1) + " \n";
+    	packetDetailStr = packetDetailStr + "    " + "Data length = " + this.currentPacketProperty.getInfo().getLength() + " \n";
+    	
         JsonMapper mapper = new JsonMapper();
         try {
             String js = mapper.writeValueAsString(property);
             JsonNode root = mapper.readTree(js).path("header");
             root.iterator().forEachRemaining(pPacket->{
-            	
                 if (style.equals("Text")) {
                 	packetDetailStr = packetDetailStr + "----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------\n";
 	                pPacket.fieldNames().forEachRemaining(field->{
 	                    if (!field.equals("name")) {
-	                    	packetDetailStr = packetDetailStr + field + " = ";
+	                    	packetDetailStr = packetDetailStr + " \t" + field + " = ";
 	                    	packetDetailStr = packetDetailStr + pPacket.path(field).toString().replaceAll("\"", "") + "\n";
 	                    }
 	                });
@@ -317,41 +321,62 @@ public class CaptureServicePcap4j {
         char[] txt = property.getTxt();
         String[] hex = property.getHex();
         packetHexStr = "";
-        String hexStr = "";
-        String txtStr = "";
-        
+        StringBuilder hexStr = new StringBuilder();
+        StringBuilder txtStr = new StringBuilder();
+        String lineLabel;
+
         byte lineLimit = 16; // 每行字符数
         byte batchLimit = 8; // 每行没批字符数
         
         for (int i = 0; i < hex.length; i++) {
     		if((i+1) % batchLimit == 0) {
     			if((i+1) % lineLimit == 0) {
-            		hexStr = hexStr + hex[i] + " ";
-            		txtStr = txtStr + txt[i] + " ";
+            		hexStr.append(hex[i]).append(" ");
+            		txtStr.append(txt[i]);
+            		lineLabel = TypeHandle.IntToHex(i+1-16);
             		
-        			packetHexStr = packetHexStr + hexStr + "  "  + txtStr + "  " + "\n";
-        			
-        	        hexStr = "";
-        	        txtStr = "";
+        			packetHexStr = packetHexStr + lineLabel + "  " + hexStr + "  "  + txtStr + "  " + "\n";
+        	        hexStr = new StringBuilder();
+        	        txtStr = new StringBuilder();
     			} else {
-					System.out.print("**************"+i+"**************");
-					System.out.print("\n");
-	        		hexStr = hexStr + hex[i] + "  ";
-	        		txtStr = txtStr + txt[i] + "  ";
+	        		hexStr.append(hex[i]).append("  ");
+	        		txtStr.append(txt[i]).append("  ");
     			}
-    		} else if((i+1) % lineLimit == 0) {
-        		hexStr = hexStr + hex[i] + " ";
-        		txtStr = txtStr + txt[i] + " ";
-        		
-    			packetHexStr = packetHexStr + hexStr + "  "  + txtStr + "  " + "\n";
-    			
-    	        hexStr = "";
-    	        txtStr = "";
-    		} else {
-        		hexStr = hexStr + hex[i] + " ";
-        		txtStr = txtStr + txt[i] + " ";
+    		} 
+    		else {
+        		hexStr.append(hex[i]).append(" ");
+        		txtStr.append(parseString(String.valueOf(txt[i])));
+				if(i == hex.length-1) {
+	        		lineLabel = TypeHandle.IntToHex(((hex.length+1)/16)*16);
+					packetHexStr = packetHexStr + lineLabel + "  " + formatStr(hexStr.toString(), 49) + "  "  + txtStr + "  " + "\n";
+				}
     		}
         }
-        System.out.println(packetHexStr);
+//        System.out.println(packetHexStr);
     }
+
+	/**
+	 * 空白字符替换为空格
+	 * */
+	public static String parseString(String content){
+		return content.replaceAll("(\f|\r|\\x0B|\r\n|\n|\n\r|\t)", " ");
+	}
+
+	/**
+	 * 自动补位空格
+	 * */
+	public static String formatStr(String str, int length) {
+		if (str == null) {
+			str = "";
+		}
+		int strLen = str.getBytes().length;
+		if (strLen == length) {
+			return str;
+		} else if (strLen < length) {
+			int temp = length - strLen;
+			return str + " ".repeat(Math.max(0, temp));
+		} else {
+			return str.substring(0, length);
+		}
+	}
 }
