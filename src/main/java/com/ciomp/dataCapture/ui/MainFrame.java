@@ -54,6 +54,7 @@ import javax.swing.border.MatteBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -201,8 +202,11 @@ public class MainFrame extends JFrame implements ActionListener {
     FileFilter fileType = new FileFilter() {
         @Override
         public boolean accept(File f) {
-            if (f.isDirectory()) return true;
-            else return f.getName().toLowerCase().endsWith(".txt");
+            String fileName = f.getName().toLowerCase();
+            if (f.isDirectory()) 
+            	return true;
+            else 
+            	return (fileName.endsWith(".txt") || fileName.endsWith(".doc") || fileName.endsWith(".ppt"));
         }
         @Override
         public String getDescription() {
@@ -352,6 +356,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveButton.setOpaque(false);
 		saveButton.setBorder(null);
 		saveButton.setActionCommand("设备列表按钮");
+		saveButton.addActionListener(this);
 		toolPanel_1_bar.add(saveButton);
 
 		JSeparator separator_4 = new JSeparator();
@@ -1305,8 +1310,24 @@ public class MainFrame extends JFrame implements ActionListener {
 		} else if(obj == saveButton || obj == saveItem) {
 			  // 保存按钮监听
             JFileChooser fileChooser = new JFileChooser();
+            fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            FileNameExtensionFilter filter = new FileNameExtensionFilter("xml files (*.xml)","xml");
+            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml)","xml"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml1)","xml1"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml21)","xml21"));
+//            fileChooser.get.getExtensionFilters().addAll(
+//                    new FileChooser.ExtensionFilter("PCAP files", "*.pcap"),
+//                    new FileChooser.ExtensionFilter("PCAPNG files", "*.pcapng"),
+//                    new FileChooser.ExtensionFilter("CAP files", "*.cap")
+//            );
+            FileNameExtensionFilter ff = new FileNameExtensionFilter(
+            		"图像文件(jpg/gif)", "jpg", "jpeg", "gif");
+            fileChooser.setFileFilter(ff);
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileFilter(fileType);
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PDF Documents", "pdf"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("MS Office Documents", "docx", "xlsx", "pptx"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("Images", "jpg", "png", "gif", "bmp"));
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
                 captureService.dumpToFile(fileChooser.getSelectedFile().getPath());	// 转储到文件
             }
