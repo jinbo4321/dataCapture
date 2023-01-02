@@ -7,6 +7,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeoutException;
@@ -25,12 +26,14 @@ import org.pcap4j.core.PcapPacket;
 import org.pcap4j.core.Pcaps;
 
 import com.ciomp.dataCapture.config.DisplayColors;
+import com.ciomp.dataCapture.config.SettingProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.utils.PacketHandle;
+import com.ciomp.dataCapture.utils.SaveJob;
 import com.ciomp.dataCapture.utils.TypeHandle;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -77,7 +80,7 @@ public class CaptureServicePcap4j {
         packetTable = MainFrame.packetTable; // 然后调用updateValue  和  PacketProperty call()
     }
 
-    public void dumpToFile(String path){
+    public void dumpToFile(String pcapFilePath){
 //        if (!path.endsWith(".txt")) path = path+".txt";
 //        PcapDumper pcapDumper;
 //		try {
@@ -93,6 +96,14 @@ public class CaptureServicePcap4j {
 //		} catch (PcapNativeException | NotOpenException e1) {
 //			e1.printStackTrace();
 //		}
+    	
+    	String tempPath;
+    	tempPath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
+//        SaveJob saveJob = new SaveJob(this, tempPath, tempPath, filterProperty.getExpression());
+        SaveJob saveJob = new SaveJob(tempPath, tempPath, "");
+        Thread thread = new Thread(saveJob);
+        thread.start();
+    	
     }
 
     public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{

@@ -79,7 +79,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyJMenu helpMenu = new MyJMenu("帮助(H)");
 	private final MyJMenuItem saveItem = new MyJMenuItem("保存(S)");
 	private final MyJMenuItem exitItem = new MyJMenuItem("退出(X)");
-	private final MyJMenuItem fileUploadItem = new MyJMenuItem("上传(L)");
+	private final MyJMenuItem fileUploadItem = new MyJMenuItem("打开(L)");
 	private final MyJMenuItem helpItem = new MyJMenuItem("帮助(H)");
 	private final MyJMenuItem clearItem = new MyJMenuItem("保存(S)");
 	private final MyJMenuItem ipsecAnalysis = new MyJMenuItem("Ipsec VPN");
@@ -115,13 +115,13 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyRoundRectButton devicesButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/devs.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton clearButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/clear.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/clear.png"))).getImage()));
 	
 	private final MyRoundRectButton saveButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png"))).getImage()));
 	
 	private final MyRoundRectButton uploadButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/load.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/open.png"))).getImage()));
 	private final MyRoundRectButton zoom_out_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_out.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton resetButton = new MyRoundRectButton("", (ImageIcon) resetIcon);
@@ -356,12 +356,18 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveButton.setOpaque(false);
 		saveButton.setBorder(null);
 		saveButton.setActionCommand("设备列表按钮");
-		saveButton.addActionListener(this);
 		toolPanel_1_bar.add(saveButton);
 
 		JSeparator separator_4 = new JSeparator();
 		separator_4.setMaximumSize(new Dimension(6, 0));
 		toolPanel_1_bar.add(separator_4);
+		
+		uploadButton.setToolTipText("上传文件");
+		uploadButton.setOpaque(false);
+		uploadButton.setMaximumSize(new Dimension(25, 25));
+		uploadButton.setBorder(null);
+		uploadButton.setActionCommand("清空按钮");
+		toolPanel_1_bar.add(uploadButton);
 		
 		devicesButton.setToolTipText("设备列表");
 		devicesButton.setMaximumSize(new Dimension(25, 25));  // max控制组件大小
@@ -431,13 +437,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		JSeparator separator_5 = new JSeparator();
 		separator_5.setMaximumSize(new Dimension(6, 0));
 		toolPanel_1_bar.add(separator_5);
-		
-		uploadButton.setToolTipText("上传文件");
-		uploadButton.setOpaque(false);
-		uploadButton.setMaximumSize(new Dimension(25, 25));
-		uploadButton.setBorder(null);
-		uploadButton.setActionCommand("清空按钮");
-		toolPanel_1_bar.add(uploadButton);
 		toolPanel_1.add(toolPanel_1_panel);
 
 		Component verticalGlue_4 = Box.createVerticalGlue();
@@ -921,6 +920,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		splitPane.setLeftComponent(packetDetailScrollPane);
 		
 		packetDetailArea = new JTextArea();
+		packetDetailArea.setEditable(false);
 		packetDetailArea.setMinimumSize(new Dimension(5, 10));
 		packetDetailArea.setBorder(null);
         packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
@@ -934,6 +934,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		splitPane.setRightComponent(packetHexScrollPane);
 		
 		packetHexArea = new JTextArea();
+		packetHexArea.setEditable(false);
 		packetHexArea.setBorder(null);
         packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
 		packetHexArea.setBackground(new Color(48, 56, 65));
@@ -1310,24 +1311,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		} else if(obj == saveButton || obj == saveItem) {
 			  // 保存按钮监听
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-            FileNameExtensionFilter filter = new FileNameExtensionFilter("xml files (*.xml)","xml");
-            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml)","xml"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml1)","xml1"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("xml files (*.xml21)","xml21"));
-//            fileChooser.get.getExtensionFilters().addAll(
-//                    new FileChooser.ExtensionFilter("PCAP files", "*.pcap"),
-//                    new FileChooser.ExtensionFilter("PCAPNG files", "*.pcapng"),
-//                    new FileChooser.ExtensionFilter("CAP files", "*.cap")
-//            );
-            FileNameExtensionFilter ff = new FileNameExtensionFilter(
-            		"图像文件(jpg/gif)", "jpg", "jpeg", "gif");
-            fileChooser.setFileFilter(ff);
             fileChooser.setCurrentDirectory(currentDir);
+            fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             fileChooser.setFileFilter(fileType);
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PDF Documents", "pdf"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("MS Office Documents", "docx", "xlsx", "pptx"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("Images", "jpg", "png", "gif", "bmp"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
                 captureService.dumpToFile(fileChooser.getSelectedFile().getPath());	// 转储到文件
             }
