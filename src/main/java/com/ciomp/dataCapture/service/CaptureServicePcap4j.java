@@ -56,6 +56,7 @@ public class CaptureServicePcap4j {
     
     String packetDetailStr;
     String packetHexStr;
+    String pcapFilePath;
     
     int num = 0; // packet table序号
 
@@ -80,7 +81,7 @@ public class CaptureServicePcap4j {
         packetTable = MainFrame.packetTable; // 然后调用updateValue  和  PacketProperty call()
     }
 
-    public void dumpToFile(String pcapFilePath){
+    public void dumpToFile(String savePath){
 //        if (!path.endsWith(".txt")) path = path+".txt";
 //        PcapDumper pcapDumper;
 //		try {
@@ -97,10 +98,10 @@ public class CaptureServicePcap4j {
 //			e1.printStackTrace();
 //		}
     	
-    	String tempPath;
-    	tempPath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
-//        SaveJob saveJob = new SaveJob(this, tempPath, tempPath, filterProperty.getExpression());
-        SaveJob saveJob = new SaveJob(tempPath, tempPath, "");
+    	String cachePath;
+    	cachePath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
+    	System.out.println(cachePath);
+        SaveJob saveJob = new SaveJob(cachePath, savePath, "");
         Thread thread = new Thread(saveJob);
         thread.start();
     	

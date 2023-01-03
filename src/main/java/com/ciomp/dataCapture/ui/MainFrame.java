@@ -631,6 +631,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_5.add(devicesTableScrollPane, BorderLayout.CENTER);
 		
 		devicesTable = new JTable();
+		devicesTable.setRowHeight(18);
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		devicesTableScrollPane.setViewportView(devicesTable);
 
@@ -1312,13 +1313,13 @@ public class MainFrame extends JFrame implements ActionListener {
 			  // 保存按钮监听
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
-            fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
             fileChooser.setFileFilter(fileType);
             fileChooser.setFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
             fileChooser.setFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
             fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
-                captureService.dumpToFile(fileChooser.getSelectedFile().getPath());	// 转储到文件
+                captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath());	// 转储到文件
             }
 		} else if(obj == start_stop_button) {
 			  // 启停按钮监听

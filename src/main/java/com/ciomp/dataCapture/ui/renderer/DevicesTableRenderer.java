@@ -40,7 +40,7 @@ public class DevicesTableRenderer extends HoverTableRenderer{
             // set background
             plot.setBackgroundAlpha(0f);
             // set offset
-            plot.setAxisOffset(new RectangleInsets(-10, -10, -10, -10));	// 坐标轴到数据区的间距
+            plot.setAxisOffset(new RectangleInsets(0, 0, 20, 0));	// 坐标轴到数据区的间距 top, left, bottom, right
 
             ChartPanel panel = new ChartPanel(chart);
             cells.add(panel);
