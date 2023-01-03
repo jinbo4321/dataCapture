@@ -50,6 +50,8 @@ public class SaveJob implements Runnable {
             } catch (EOFException e) {
                 break;
             } catch (TimeoutException | PcapNativeException | NotOpenException | UnknownHostException ignored) {
+            } finally {
+                cnif.dumper.close();
             }
         }
     }

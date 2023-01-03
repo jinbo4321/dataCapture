@@ -1284,6 +1284,8 @@ public class MainFrame extends JFrame implements ActionListener {
             // enable button
             clearButton.setEnabled(true);
             saveButton.setEnabled(true);
+            start_stop_button.setEnabled(false);
+            devicesButton.setEnabled(true);
             scrollEndButton.setEnabled(true);
             coloredTableButton.setEnabled(true);
             resetButton.setEnabled(true);
@@ -1314,12 +1316,13 @@ public class MainFrame extends JFrame implements ActionListener {
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-            fileChooser.setFileFilter(fileType);
-            fileChooser.setFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
+            fileChooser.addChoosableFileFilter(fileType);
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
-                captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath());	// 转储到文件
+            	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
+                captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
             }
 		} else if(obj == start_stop_button) {
 			  // 启停按钮监听

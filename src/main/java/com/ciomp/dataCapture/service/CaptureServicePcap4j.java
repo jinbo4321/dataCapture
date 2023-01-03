@@ -82,6 +82,7 @@ public class CaptureServicePcap4j {
     }
 
     public void dumpToFile(String savePath){
+    	System.out.println(savePath);
 //        if (!path.endsWith(".txt")) path = path+".txt";
 //        PcapDumper pcapDumper;
 //		try {
@@ -100,7 +101,6 @@ public class CaptureServicePcap4j {
     	
     	String cachePath;
     	cachePath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
-    	System.out.println(cachePath);
         SaveJob saveJob = new SaveJob(cachePath, savePath, "");
         Thread thread = new Thread(saveJob);
         thread.start();
