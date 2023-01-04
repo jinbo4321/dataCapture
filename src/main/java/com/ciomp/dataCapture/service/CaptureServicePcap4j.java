@@ -59,6 +59,8 @@ public class CaptureServicePcap4j {
     String pcapFilePath;
     
     int num = 0; // packet table序号
+    
+    ExecutorService executorService;
 
 	PacketListener listener = new PacketListener() {
 		@Override
@@ -82,7 +84,6 @@ public class CaptureServicePcap4j {
     }
 
     public void dumpToFile(String savePath){
-    	System.out.println(savePath);
 //        if (!path.endsWith(".txt")) path = path+".txt";
 //        PcapDumper pcapDumper;
 //		try {
@@ -115,7 +116,7 @@ public class CaptureServicePcap4j {
         staticPcap.close();
     }
 
-    public void startCapture(DevicesServicePcap4j devicesService) throws PcapNativeException, NotOpenException{
+    public void startCapture(DevicesServicePcap4j devicesService){
     	this.devName = devicesService.getSelectDevName();
     	this.dev = devicesService.getSelectDev();
     	int snaplen = 0;  // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
@@ -126,13 +127,22 @@ public class CaptureServicePcap4j {
 						        		.promiscuousMode(PromiscuousMode.PROMISCUOUS)
 						        		.timeoutMillis(timeout)
 						        		.bufferSize(1024 * 1024);
-        handle = phb.build();
-        dumper  = handle.dumpOpen("res/temp/tmp.pcapng");  // 用于存储到默认缓冲区
-        ExecutorService executorService = Executors.newCachedThreadPool();
+        try {
+			handle = phb.build();
+			dumper  = handle.dumpOpen("res/temp/tmp.pcapng");
+		} catch (PcapNativeException | NotOpenException e1) {
+			e1.printStackTrace();
+		} 
+        if(MainFrame.captureFilterField.getText().equals("    条件过滤器")) {
+        	MainFrame.captureFilterField.setText("");
+        }
+        // 用于存储到默认缓冲区
+        executorService = Executors.newCachedThreadPool();
         executorService.submit(() -> {
 	        while (true) {
 	            try {
-	                BpfProgram bpfProgram = handle.compileFilter(MainFrame.captureFilterField.getText(), BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
+	            	String bpfExpression = MainFrame.captureFilterField.getText();
+	                BpfProgram bpfProgram = handle.compileFilter(bpfExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
 	                PcapPacket packet = handle.getNextPacketEx();
 	                dumper.dump(packet);
 	                num++;
@@ -143,7 +153,10 @@ public class CaptureServicePcap4j {
 	                    packetInfoProperty.setNo(num);
 	                    this.updateValue(packetProperty);
 	                }
-	            } catch (EOFException | PcapNativeException | TimeoutException | UnknownHostException ignored) {
+	            } catch (PcapNativeException | UnknownHostException e) {
+	            	e.printStackTrace();
+	            } catch (TimeoutException e) {
+	            } catch (EOFException e) {	// END OF FILE的缩写，表示流的末尾
 	            } catch (NotOpenException e) {
 	                break;
 	            }
@@ -253,6 +266,9 @@ public class CaptureServicePcap4j {
 			if(dumper!=null) {
 			    dumper.flush();
 			    dumper.close();
+			}
+			if(!executorService.isShutdown()) {
+				executorService.shutdown();
 			}
 		} catch (NotOpenException | PcapNativeException e) {
 			e.printStackTrace();

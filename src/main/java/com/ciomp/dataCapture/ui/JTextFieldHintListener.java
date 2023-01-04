@@ -17,7 +17,7 @@ public class JTextFieldHintListener implements FocusListener {
 	private JTextField textField;
 	
  
-	public JTextFieldHintListener(JTextField jTextField,String hintText) {
+	public JTextFieldHintListener(JTextField jTextField, String hintText) {
  
 		this.textField = jTextField;
  
@@ -41,7 +41,7 @@ public class JTextFieldHintListener implements FocusListener {
  
 			textField.setText("");
  
-			textField.setForeground(Color.BLACK);
+			textField.setForeground(Color.RED);
 			
 			if(textField instanceof JPasswordField){
 				((JPasswordField) textField).setEchoChar('*');

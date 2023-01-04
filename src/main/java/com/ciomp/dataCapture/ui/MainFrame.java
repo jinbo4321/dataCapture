@@ -251,7 +251,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
 //		captureService = new CaptureServiceJnetpcap(packetTableModel);
 //		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
-		
+
         initialPacketCaptureTable();
 		
         // 启动滚动panel
@@ -410,7 +410,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		contentPanel.setBackground(SystemColor.window);
 		toolPanel_1_panel.add(filterLabel, BorderLayout.WEST);
 
-		captureFilterField = new MyRoundJTextField(8, 8, 0, 0, 0);
+		captureFilterField = new MyRoundJTextField(6, 6, 0, 0, 0);
 		captureFilterField.addFocusListener(new JTextFieldHintListener(captureFilterField, "    条件过滤器"));
 		captureFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
 		captureFilterField.setPreferredSize(new Dimension(7, 18));
@@ -635,13 +635,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		devicesTableScrollPane.setViewportView(devicesTable);
 
-		Component horizontalGlue = Box.createHorizontalGlue();
-		horizontalGlue.setPreferredSize(new Dimension(60, 0));
-		panel_5.add(horizontalGlue, BorderLayout.WEST);
-
-		Component horizontalGlue_3 = Box.createHorizontalGlue();
-		horizontalGlue_3.setPreferredSize(new Dimension(60, 0));
-		panel_5.add(horizontalGlue_3, BorderLayout.EAST);
+		glue(panel_5);
 
 		Component verticalGlue = Box.createVerticalGlue();
 		verticalGlue.setPreferredSize(new Dimension(0, 40));
@@ -736,13 +730,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		verticalGlue_6.setPreferredSize(new Dimension(0, 20));
 		panel_10.add(verticalGlue_6, BorderLayout.SOUTH);
 
-		Component horizontalGlue_2 = Box.createHorizontalGlue();
-		horizontalGlue_2.setPreferredSize(new Dimension(60, 0));
-		panel_9.add(horizontalGlue_2, BorderLayout.WEST);
-
-		Component horizontalGlue_1 = Box.createHorizontalGlue();
-		horizontalGlue_1.setPreferredSize(new Dimension(60, 0));
-		panel_9.add(horizontalGlue_1, BorderLayout.EAST);
+		glue(panel_9);
 
 		dataCapturePanel = new JPanel();
 		dataCapturePanel.setName("dataCapturePanel");
@@ -944,7 +932,17 @@ public class MainFrame extends JFrame implements ActionListener {
 		
 		this.setJMenuBar(headerMenuBar);
 	}
-	
+
+	private void glue(JPanel panel_5) {
+		Component horizontalGlue = Box.createHorizontalGlue();
+		horizontalGlue.setPreferredSize(new Dimension(60, 0));
+		panel_5.add(horizontalGlue, BorderLayout.WEST);
+
+		Component horizontalGlue_3 = Box.createHorizontalGlue();
+		horizontalGlue_3.setPreferredSize(new Dimension(60, 0));
+		panel_5.add(horizontalGlue_3, BorderLayout.EAST);
+	}
+
 	/**
 	 * 初始化按钮及监听
 	 * */
@@ -1039,6 +1037,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
         devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
+        devicesTable.getTableHeader().setEnabled(false);
         devicesTable.addMouseMotionListener(devicesTableRenderer);
         devicesTable.addMouseListener(devicesTableRenderer);
         
@@ -1059,19 +1058,23 @@ public class MainFrame extends JFrame implements ActionListener {
 	                    // update status bar
 	                    statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
 	                    // enable button
-	                    clearButton.setEnabled(true);
-	                    saveButton.setEnabled(true);
-	                    scrollEndButton.setEnabled(true);
-	                    coloredTableButton.setEnabled(true);
-	                    resetButton.setEnabled(true);
-	                    zoom_in_button.setEnabled(true);
-	                    zoom_out_button.setEnabled(true);
-	                    devicesButton.setEnabled(true);
-	                }
+						enable(clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton, zoom_in_button, zoom_out_button, devicesButton);
+					}
                 }
             }
         });
     }
+
+	private void enable(MyRoundRectButton clearButton, MyRoundRectButton saveButton, JButton scrollEndButton, JButton coloredTableButton, MyRoundRectButton resetButton, MyRoundRectButton zoom_in_button, MyRoundRectButton zoom_out_button, MyRoundRectButton devicesButton) {
+		clearButton.setEnabled(true);
+		saveButton.setEnabled(true);
+		scrollEndButton.setEnabled(true);
+		coloredTableButton.setEnabled(true);
+		resetButton.setEnabled(true);
+		zoom_in_button.setEnabled(true);
+		zoom_out_button.setEnabled(true);
+		devicesButton.setEnabled(true);
+	}
 
 	/**
 	 * 初始化数据捕获表格，并监听
@@ -1199,20 +1202,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	public void actionPerformed(ActionEvent e) {
 		Object obj = e.getSource();
 		if(obj == devicesButton){
-			// 返回设备列表事件和按钮
-            contentPanelLayout.show(contentPanel, homePagePanel.getName()); // 切换卡片至home
-            DefaultTableModel devicesTableModel = (DefaultTableModel) devicesTable.getModel();
-            if (devicesTableModel != null){
-            	devicesTableModel.setRowCount(0);
-            	devicesTableModel.setDataVector(getDevicesData(), new Object[]{"网络设备", "设备名称", "数据流"});
-            }
-            
-            // 刷新 devicesService，设置Chart面板
-            devicesService.refreshDevices();
-            setChartPanel();
-            
             if (uiStatusCapturing){
-            	// 暂停抓包
+            	// 停止抓包
                 captureService.stopCapture();
                 // 更新UI状态
                 uiStatusCapturing = false;
@@ -1220,9 +1211,12 @@ public class MainFrame extends JFrame implements ActionListener {
                 start_stop_button.setToolTipText("开始");
                 dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
             }
-            if(devicesTable.getSelectedRow() == -1) {
-                start_stop_button.setEnabled(false);
-            }
+            
+			// 返回设备列表事件和按钮
+            contentPanelLayout.show(contentPanel, homePagePanel.getName()); // 切换卡片至home
+			// 初始化设备表格
+			initialDevicesTable();
+            
             // disable button
             clearButton.setEnabled(false);
             saveButton.setEnabled(false);
@@ -1233,6 +1227,9 @@ public class MainFrame extends JFrame implements ActionListener {
             zoom_in_button.setEnabled(false);
             zoom_out_button.setEnabled(false);
             devicesButton.setEnabled(false);
+            if(devicesTable.getSelectedRow() == -1) {
+                start_stop_button.setEnabled(false);
+            }
 		} else if(obj == resetButton){
 			// 重置按钮
 			isColoredPacketTable = true;
@@ -1295,9 +1292,12 @@ public class MainFrame extends JFrame implements ActionListener {
             contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
             // 选择文件
             JFileChooser fileChooser = new JFileChooser();
-
             fileChooser.setCurrentDirectory(currentDir);
+            fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
             fileChooser.setFileFilter(fileType);
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
             	// Pcap4j 打开
                 try {
@@ -1325,24 +1325,18 @@ public class MainFrame extends JFrame implements ActionListener {
                 captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
             }
 		} else if(obj == start_stop_button) {
+			int selectFlag = devicesTable.getSelectedRow();
 			  // 启停按钮监听
-			if (devicesTable.getSelectedRow() != -1){
+			if (selectFlag != -1){
                 if(!uiStatusCapturing){
                     // 状态uiStatusCapturing为false时，开始抓包
                     contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
                     devicesService.clearPacketCnt();	// 停止activePcap（包含设备pcap信息），中断plotService
 
                     // 启用 button
-                    devicesButton.setEnabled(true);
-                    clearButton.setEnabled(true);
-                    saveButton.setEnabled(true);
-                    scrollEndButton.setEnabled(true);
-                    coloredTableButton.setEnabled(true);
-                    resetButton.setEnabled(true);
-                    zoom_in_button.setEnabled(true);
-                    zoom_out_button.setEnabled(true);
+					enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton, zoom_in_button, zoom_out_button);
 
-                    // 设置UI状态
+					// 设置UI状态
                     uiStatusCapturing = true;
                     start_stop_button.setIcon(stopCapturingIcon);
                     start_stop_button.setToolTipText("暂停");
@@ -1353,15 +1347,11 @@ public class MainFrame extends JFrame implements ActionListener {
                     toolButtonStatusIcon.setIcon(capturingIcon);
                     dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
 
-                    // start capture Pcap4j
-                    try {
-						captureService.startCapture(devicesService);
-					} catch (PcapNativeException | NotOpenException e1) {
-						e1.printStackTrace();
-					}
+                    captureService.startCapture(devicesService);
 
                     // start capture JNetPcap
 //					captureService.startCapture(devicesService.getSelectDev());
+                    
                 } else{
                     // 如果uiStatusCapturing为true，暂停抓包
                     captureService.stopCapture();
