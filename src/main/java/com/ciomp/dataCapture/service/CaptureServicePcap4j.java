@@ -133,15 +133,15 @@ public class CaptureServicePcap4j {
 		} catch (PcapNativeException | NotOpenException e1) {
 			e1.printStackTrace();
 		} 
-        if(MainFrame.captureFilterField.getText().equals("    条件过滤器")) {
-        	MainFrame.captureFilterField.setText("");
-        }
         // 用于存储到默认缓冲区
         executorService = Executors.newCachedThreadPool();
         executorService.submit(() -> {
 	        while (true) {
 	            try {
 	            	String bpfExpression = MainFrame.captureFilterField.getText();
+			        if(bpfExpression.equals("    条件过滤器")) {
+			        	bpfExpression = "";
+			        }
 	                BpfProgram bpfProgram = handle.compileFilter(bpfExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
 	                PcapPacket packet = handle.getNextPacketEx();
 	                dumper.dump(packet);

@@ -416,7 +416,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		captureFilterField.setPreferredSize(new Dimension(7, 18));
 		captureFilterField.setBackground(SystemColor.window);
 		captureFilterField.setColumns(10);
-		captureFilterField.setText(""); // 初始化赋值
 		toolPanel_1_panel.add(captureFilterField, BorderLayout.CENTER);
 
 		toolPanel_1.add(toolPanel_1_bar);
