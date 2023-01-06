@@ -58,23 +58,9 @@ public class CaptureServicePcap4j {
     String packetHexStr;
     String pcapFilePath;
     
-    int num = 0; // packet table序号
-    
     ExecutorService executorService;
 
-	PacketListener listener = new PacketListener() {
-		@Override
-		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
-			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-            packetInfoProperty.setNo(num);
-			updateValue(packetProperty);
-	        bufListAdd(packetProperty);
-	        if (validFilterExpression){
-	            filterAdd(packetProperty);
-	        }
-		}
-	};
+	PacketListener listener;
 
     public CaptureServicePcap4j(DefaultTableModel model) {
         this.model = model;
@@ -112,6 +98,21 @@ public class CaptureServicePcap4j {
         PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
         clearHistory();
         checkFilter();
+        listener = new PacketListener() {    
+    	    int num = 0; // packet table序号
+    		@Override
+    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
+    			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+    			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+    	        num++;
+                packetInfoProperty.setNo(num);
+    			updateValue(packetProperty);
+    	        bufListAdd(packetProperty);
+    	        if (validFilterExpression){
+    	            filterAdd(packetProperty);
+    	        }
+    		}
+    	};
         staticPcap.loop(-1, listener);
         staticPcap.close();
     }
@@ -136,6 +137,7 @@ public class CaptureServicePcap4j {
         // 用于存储到默认缓冲区
         executorService = Executors.newCachedThreadPool();
         executorService.submit(() -> {
+        	int num = 0;
 	        while (true) {
 	            try {
 	            	String bpfExpression = MainFrame.captureFilterField.getText();
@@ -260,7 +262,6 @@ public class CaptureServicePcap4j {
 
     public void stopCapture(){
 		try {
-			num = 0;
 			handle.breakLoop();
 			handle.close();
 			if(dumper!=null) {

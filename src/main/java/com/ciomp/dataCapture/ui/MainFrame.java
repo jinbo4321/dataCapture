@@ -68,6 +68,7 @@ import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
+import javax.swing.JTree;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
@@ -354,6 +355,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveButton.setMaximumSize(new Dimension(25, 25));
 		saveButton.setToolTipText("保存");
 		saveButton.setOpaque(false);
+        saveButton.setEnabled(false);
 		saveButton.setBorder(null);
 		saveButton.setActionCommand("设备列表按钮");
 		toolPanel_1_bar.add(saveButton);
@@ -679,6 +681,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		clockPaint.setBounds(0, 0, 150, 150);
 		panel_21.add(clockPaint);
 		panel_6.add(panel_21);
+		
+		JTree tree = new JTree();
+		panel_6.add(tree);
         new Timer(1000, e -> {
 			panel_21.repaint();	// 时钟重绘 lambda
 		}).start();
@@ -1293,10 +1298,10 @@ public class MainFrame extends JFrame implements ActionListener {
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
             fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-            fileChooser.setFileFilter(fileType);
+            fileChooser.addChoosableFileFilter(fileType);
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
             	// Pcap4j 打开
                 try {
@@ -1304,10 +1309,8 @@ public class MainFrame extends JFrame implements ActionListener {
 				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
 					e1.printStackTrace();
 				}
-            	
             	// JNetPcap 打开
 //				captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
-				
                 bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
             }
 		} else if(obj == saveButton || obj == saveItem) {
@@ -1318,7 +1321,7 @@ public class MainFrame extends JFrame implements ActionListener {
             fileChooser.addChoosableFileFilter(fileType);
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));
+            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
             	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
                 captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
@@ -1352,9 +1355,6 @@ public class MainFrame extends JFrame implements ActionListener {
 //					captureService.startCapture(devicesService.getSelectDev());
                     
                 } else{
-                    // 如果uiStatusCapturing为true，暂停抓包
-                    captureService.stopCapture();
-
                     // 更新状态栏
                     bottomCaptureStatusLabel.setText("捕获停止 ");
                     toolButtonStatusIcon.setIcon(bottomCapturePauseStatus);
@@ -1364,6 +1364,9 @@ public class MainFrame extends JFrame implements ActionListener {
                     start_stop_button.setIcon(startCaptureIcon);
                     start_stop_button.setToolTipText("开始");
                     dataCaptureStartStopLabel.setIcon(bottomCaptureStopStatus);
+                    
+                    // 如果uiStatusCapturing为true，暂停抓包
+                    captureService.stopCapture();
                 }
             }
 		} else if (obj == exitItem) { // 退出程序
