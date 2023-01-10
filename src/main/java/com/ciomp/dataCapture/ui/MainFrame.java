@@ -68,7 +68,6 @@ import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
-import javax.swing.JTree;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
@@ -681,9 +680,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		clockPaint.setBounds(0, 0, 150, 150);
 		panel_21.add(clockPaint);
 		panel_6.add(panel_21);
-		
-		JTree tree = new JTree();
-		panel_6.add(tree);
         new Timer(1000, e -> {
 			panel_21.repaint();	// 时钟重绘 lambda
 		}).start();
@@ -860,7 +856,7 @@ public class MainFrame extends JFrame implements ActionListener {
 				            packetDisplayStyle =  displayFormatSetLabel.getText(); // displayFormaSetLabel修改后触发packetDetailArea、packetHexArea的数据格式
 				            int selectedRow = packetTable.getSelectedRow();
 				            if (selectedRow != -1) {
-				                packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle));
+				                packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle).toString());
 				            }
 						}
 						@Override
@@ -1117,11 +1113,11 @@ public class MainFrame extends JFrame implements ActionListener {
 				int selectedRow = packetTable.getSelectedRow();
 				if (selectedRow != -1){
 					packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));
-					packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle));
+					packetDetailArea.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle).toString());
 					packetDetailArea.repaint();
 
 					packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));
-					packetHexArea.setText(captureService.getPacketHex(selectedRow));
+					packetHexArea.setText(captureService.getPacketHex(selectedRow).toString());
 //					try {
 //						// gbk 转 UTF-8
 //						packetHexArea.setText(new String(captureService.getPacketHex(selectedRow).getBytes("gbk"),"utf-8"));
@@ -1282,18 +1278,6 @@ public class MainFrame extends JFrame implements ActionListener {
             coloredPacketTableRenderer.setColored(isColoredPacketTable);
             packetTable.repaint();
 		} else if(obj == uploadButton || obj == fileUploadItem) {
-            // enable button
-            clearButton.setEnabled(true);
-            saveButton.setEnabled(true);
-            start_stop_button.setEnabled(false);
-            devicesButton.setEnabled(true);
-            scrollEndButton.setEnabled(true);
-            coloredTableButton.setEnabled(true);
-            resetButton.setEnabled(true);
-            zoom_in_button.setEnabled(true);
-            zoom_out_button.setEnabled(true);
-            // switch to content panel
-            contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
             // 选择文件
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
@@ -1303,6 +1287,18 @@ public class MainFrame extends JFrame implements ActionListener {
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));
             fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
             if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
+	            // enable button
+	            clearButton.setEnabled(true);
+	            saveButton.setEnabled(true);
+	            start_stop_button.setEnabled(false);
+	            devicesButton.setEnabled(true);
+	            scrollEndButton.setEnabled(true);
+	            coloredTableButton.setEnabled(true);
+	            resetButton.setEnabled(true);
+	            zoom_in_button.setEnabled(true);
+	            zoom_out_button.setEnabled(true);
+	            // switch to content panel
+	            contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
             	// Pcap4j 打开
                 try {
 					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());

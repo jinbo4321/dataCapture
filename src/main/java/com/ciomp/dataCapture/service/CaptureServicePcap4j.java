@@ -53,9 +53,9 @@ public class CaptureServicePcap4j {
     private boolean validFilterExpression;
 
 	PacketProperty currentPacketProperty;
-    
-    String packetDetailStr;
-    String packetHexStr;
+
+	StringBuilder packetDetailStr;
+    StringBuilder packetHexStr;
     String pcapFilePath;
     
     ExecutorService executorService;
@@ -276,7 +276,7 @@ public class CaptureServicePcap4j {
 		}
     }
 
-    public String getPacketDetail(int index, String style){
+    public StringBuilder getPacketDetail(int index, String style){
     	this.currentPacketProperty = showList.get(index);
     	initializeHeader(index, style);
     	
@@ -292,7 +292,7 @@ public class CaptureServicePcap4j {
     	
     	return packetDetailStr;
     }
-    public String getPacketHex(int index){
+    public StringBuilder getPacketHex(int index){
     	initializeData();
     	return packetHexStr;
     }
@@ -314,13 +314,35 @@ public class CaptureServicePcap4j {
      * */
     private void initializeHeader(int index, String style) {
         PacketHeaderProperty property = this.currentPacketProperty.getHeader();
-    	packetDetailStr = "";
-    	packetDetailStr = packetDetailStr + "##################" + " Frame " + (index+1) + " ##################\n";
-    	packetDetailStr = packetDetailStr + "    " + "Dev name = " + devName + " \n";
-    	packetDetailStr = packetDetailStr + "    " + "Interface id = " + dev + " \n";
-    	packetDetailStr = packetDetailStr + "    " + "TimeStamp = " + this.currentPacketProperty.getInfo().getTime() + " \n";
-    	packetDetailStr = packetDetailStr + "    " + "Frame num = " + (index+1) + " \n";
-    	packetDetailStr = packetDetailStr + "    " + "Data length = " + this.currentPacketProperty.getInfo().getLength() + " \n";
+    	packetDetailStr = new StringBuilder();
+    	packetDetailStr.append("##################" + " Frame ")
+				.append(index + 1)
+				.append(" ##################\n");
+    	packetDetailStr.append(packetDetailStr)
+				.append("    ")
+				.append("Dev name = ")
+				.append(devName)
+				.append(" \n");
+    	packetDetailStr.append(packetDetailStr)
+				.append("    ")
+				.append("Interface id = ")
+				.append(dev)
+				.append(" \n");
+    	packetDetailStr.append(packetDetailStr)
+				.append("    ")
+				.append("TimeStamp = ")
+				.append(this.currentPacketProperty.getInfo().getTime())
+				.append(" \n");
+    	packetDetailStr.append(packetDetailStr)
+				.append("    ")
+				.append("Frame num = ")
+				.append(index + 1)
+				.append(" \n");
+    	packetDetailStr.append(packetDetailStr)
+				.append("    ")
+				.append("Data length = ")
+				.append(this.currentPacketProperty.getInfo().getLength())
+				.append(" \n");
     	
         JsonMapper mapper = new JsonMapper();
         try {
@@ -328,11 +350,16 @@ public class CaptureServicePcap4j {
             JsonNode root = mapper.readTree(js).path("header");
             root.iterator().forEachRemaining(pPacket->{
                 if (style.equals("Text")) {
-                	packetDetailStr = packetDetailStr + "----------" + pPacket.path("name").toString().replaceAll("\"", "") + " Header" + "----------\n";
+                	packetDetailStr.append("----------")
+							.append(pPacket.path("name").toString().replaceAll("\"", ""))
+							.append(" Header")
+							.append("----------\n");
 	                pPacket.fieldNames().forEachRemaining(field->{
 	                    if (!field.equals("name")) {
-	                    	packetDetailStr = packetDetailStr + " \t" + field + " = ";
-	                    	packetDetailStr = packetDetailStr + pPacket.path(field).toString().replaceAll("\"", "") + "\n";
+	                    	packetDetailStr.append(" \t")
+									.append(field)
+									.append(" = ");
+	                    	packetDetailStr.append(pPacket.path(field).toString().replaceAll("\"", "") + "\n");
 	                    }
 	                });
                 }
@@ -349,7 +376,7 @@ public class CaptureServicePcap4j {
         
         char[] txt = property.getTxt();
         String[] hex = property.getHex();
-        packetHexStr = "";
+        packetHexStr = new StringBuilder();
         StringBuilder hexStr = new StringBuilder();
         StringBuilder txtStr = new StringBuilder();
         String lineLabel;
@@ -364,20 +391,35 @@ public class CaptureServicePcap4j {
             		txtStr.append(txt[i]);
             		lineLabel = TypeHandle.IntToHex(i+1-16);
             		
-        			packetHexStr = packetHexStr + lineLabel + "  " + hexStr + "  "  + txtStr + "  " + "\n";
+        			packetHexStr.append(lineLabel)
+								.append("  ")
+								.append(hexStr)
+								.append("  ")
+								.append(txtStr)
+								.append("  ")
+								.append("\n");
         	        hexStr = new StringBuilder();
         	        txtStr = new StringBuilder();
     			} else {
-	        		hexStr.append(hex[i]).append("  ");
-	        		txtStr.append(txt[i]).append("  ");
+	        		hexStr.append(hex[i])
+							.append("  ");
+	        		txtStr.append(txt[i])
+							.append("  ");
     			}
     		} 
     		else {
-        		hexStr.append(hex[i]).append(" ");
+        		hexStr.append(hex[i])
+						.append(" ");
         		txtStr.append(parseString(String.valueOf(txt[i])));
 				if(i == hex.length-1) {
 	        		lineLabel = TypeHandle.IntToHex(((hex.length+1)/16)*16);
-					packetHexStr = packetHexStr + lineLabel + "  " + formatStr(hexStr.toString(), 49) + "  "  + txtStr + "  " + "\n";
+					packetHexStr.append(lineLabel)
+								.append("  ")
+								.append(formatStr(hexStr.toString(), 49))
+								.append("  ")
+								.append(txtStr)
+								.append("  ")
+								.append("\n");
 				}
     		}
         }
