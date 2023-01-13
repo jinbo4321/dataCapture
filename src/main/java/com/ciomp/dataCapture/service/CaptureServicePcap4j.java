@@ -54,7 +54,7 @@ public class CaptureServicePcap4j {
 
 	PacketProperty currentPacketProperty;
 
-	StringBuilder packetDetailStr;
+	StringBuilder packetDetailStr = new StringBuilder();
     StringBuilder packetHexStr;
     String pcapFilePath;
     
@@ -314,58 +314,46 @@ public class CaptureServicePcap4j {
      * */
     private void initializeHeader(int index, String style) {
         PacketHeaderProperty property = this.currentPacketProperty.getHeader();
-    	packetDetailStr = new StringBuilder();
-    	packetDetailStr.append("##################" + " Frame ")
+		packetDetailStr.delete(0, packetDetailStr.length());
+		packetDetailStr.append("##################" + " Frame ")
 				.append(index + 1)
 				.append(" ##################\n");
-    	packetDetailStr.append(packetDetailStr)
-				.append("    ")
-				.append("Dev name = ")
+		packetDetailStr.append("Dev name = ")
 				.append(devName)
 				.append(" \n");
-    	packetDetailStr.append(packetDetailStr)
-				.append("    ")
-				.append("Interface id = ")
+		packetDetailStr.append("Interface id = ")
 				.append(dev)
 				.append(" \n");
-    	packetDetailStr.append(packetDetailStr)
-				.append("    ")
-				.append("TimeStamp = ")
+		packetDetailStr.append("TimeStamp = ")
 				.append(this.currentPacketProperty.getInfo().getTime())
 				.append(" \n");
-    	packetDetailStr.append(packetDetailStr)
-				.append("    ")
-				.append("Frame num = ")
+		packetDetailStr.append("Frame num = ")
 				.append(index + 1)
 				.append(" \n");
-    	packetDetailStr.append(packetDetailStr)
-				.append("    ")
-				.append("Data length = ")
+		packetDetailStr.append("Data length = ")
 				.append(this.currentPacketProperty.getInfo().getLength())
 				.append(" \n");
-    	
-        JsonMapper mapper = new JsonMapper();
-        try {
-            String js = mapper.writeValueAsString(property);
-            JsonNode root = mapper.readTree(js).path("header");
-            root.iterator().forEachRemaining(pPacket->{
-                if (style.equals("Text")) {
-                	packetDetailStr.append("----------")
+
+		JsonMapper mapper = new JsonMapper();
+		try {
+			String js = mapper.writeValueAsString(property);
+			JsonNode root = mapper.readTree(js).path("header");
+			root.iterator().forEachRemaining(pPacket->{
+				if (style.equals("Text")) {
+					packetDetailStr.append("----------")
 							.append(pPacket.path("name").toString().replaceAll("\"", ""))
 							.append(" Header")
 							.append("----------\n");
-	                pPacket.fieldNames().forEachRemaining(field->{
-	                    if (!field.equals("name")) {
-	                    	packetDetailStr.append(" \t")
+					pPacket.fieldNames().forEachRemaining(field->{
+						if (!field.equals("name")) {
+							packetDetailStr.append(" \t")
 									.append(field)
 									.append(" = ");
-	                    	packetDetailStr.append(pPacket.path(field).toString().replaceAll("\"", "") + "\n");
-	                    }
-	                });
-                }
-            });
-
-
+							packetDetailStr.append(pPacket.path(field).toString().replaceAll("\"", "") + "\n");
+						}
+					});
+				}
+			});
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
@@ -423,7 +411,6 @@ public class CaptureServicePcap4j {
 				}
     		}
         }
-//        System.out.println(packetHexStr);
     }
 
 	/**
