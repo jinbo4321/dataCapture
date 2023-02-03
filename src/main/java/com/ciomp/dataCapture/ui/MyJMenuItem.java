@@ -15,20 +15,26 @@ public class MyJMenuItem extends JMenuItem{
     
     //默认字体
     private Font font = new Font("微软雅黑", Font.PLAIN, 12);
-	public MyJMenuItem(ImageIcon icon) {
+    int width = 145;
+    int height = 30;
+    public MyJMenuItem(ImageIcon icon, String name) {
     	setIcon(icon);
-        Init();
+    	setText(name);
+    	Init();
     }
-    public MyJMenuItem(String name) {
+    public MyJMenuItem(ImageIcon icon, String name, int width, int height) {
+    	setIcon(icon);
+    	this.width = width;
+    	this.height = height;
     	setText(name);
     	Init();
     }
     
     public void Init() {
     	setFont(font);  
-    	setBackground(new Color(230,230,230));
-    	setPreferredSize(new Dimension(145, 30));
-		setUI(new MenuItemUI(new Color(143, 201, 247)));// 设置鼠标移入时菜单背景，定义了新类来实现
+    	setBackground(new Color(230, 230, 230));
+    	setPreferredSize(new Dimension(width, height)); // 默认(145, 30)
+		setUI(new MenuItemUI(new Color(143, 201, 247))); // 设置鼠标移入时菜单背景，定义了新类来实现
     }
     
    	// 重写Item背景颜色类
@@ -37,7 +43,6 @@ public class MyJMenuItem extends JMenuItem{
    			super.selectionBackground = backgroundColor;
    		}
    	}
-    
     
 	// 重写Menu背景颜色类
 	class MenuUI extends BasicMenuUI {

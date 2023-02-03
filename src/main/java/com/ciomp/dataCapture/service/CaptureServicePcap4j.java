@@ -1,6 +1,10 @@
 package com.ciomp.dataCapture.service;
 
+import java.io.BufferedWriter;
 import java.io.EOFException;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -69,6 +73,10 @@ public class CaptureServicePcap4j {
         packetTable = MainFrame.packetTable; // 然后调用updateValue  和  PacketProperty call()
     }
 
+    /**
+     * 将抓包信息转储
+     * @param savePath 保存路径
+     * */
     public void dumpToFile(String savePath){
 //        if (!path.endsWith(".txt")) path = path+".txt";
 //        PcapDumper pcapDumper;
@@ -91,7 +99,30 @@ public class CaptureServicePcap4j {
         SaveJob saveJob = new SaveJob(cachePath, savePath, "");
         Thread thread = new Thread(saveJob);
         thread.start();
-    	
+    }
+
+    /**
+     * 将十六进制信息转储为Text
+     * @param savePath 保存路径
+     * */
+    public void saveHexAsText(String savePath){
+        String[] hexData = this.currentPacketProperty.getData().getHex();
+        
+    	try {
+    	    File writeName = new File(savePath); // 相对路径，如果没有则要建立一个新的output.txt文件
+    	    if(!writeName.exists()) {
+    	        writeName.createNewFile(); // 创建新文件,有同名的文件的话直接覆盖
+    	    }
+    	    FileWriter writer = new FileWriter(writeName);
+    	    BufferedWriter out = new BufferedWriter(writer);
+    	    for(int i=0;  i<hexData.length; i++) {
+        	    out.write(hexData[i] + " ");
+    	    }
+    	    out.flush(); // 把缓存区内容压入文件
+    	    out.close();
+    	} catch (IOException e) {
+    	    e.printStackTrace();
+    	}
     }
 
     public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{
