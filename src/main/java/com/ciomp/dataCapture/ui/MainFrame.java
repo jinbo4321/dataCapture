@@ -85,7 +85,11 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyJMenuItem clearItem = new MyJMenuItem(null, "保存(S)");
 	private final MyJMenuItem ipsecAnalysis = new MyJMenuItem(null, "Ipsec VPN");
 	MyJMenuItem saveHexAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "清空内容", 90, 30);
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "清空内容", 140, 30);
+	MyJMenuItem saveBytesAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "清空内容", 140, 30);
+	MyJMenuItem saveBinAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "清空内容", 140, 30);
 
 	private final Image logoIcon = getImage();// 程序图标
     private final Icon startCaptureIcon = new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/start.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH));
@@ -928,7 +932,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetHexArea = new JTextArea();
 		packetHexArea.setEditable(false);
 		packetHexArea.setBorder(null);
-        packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
+        packetHexArea.setFont(new Font("Courier New", Font.BOLD, 8));
 		packetHexArea.setBackground(new Color(48, 56, 65));
 		packetHexArea.setForeground(new Color(234, 244, 23));
 		packetHexScrollPane.setViewportView(packetHexArea);
@@ -936,9 +940,17 @@ public class MainFrame extends JFrame implements ActionListener {
 		JPopupMenu popupMenu = new JPopupMenu();
 		addPopup(packetHexArea, popupMenu);
 		
-		saveHexAsTextMenuItem.setText("保存文本");
+		saveHexAsTextMenuItem.setText("保存十六进制文本");
 		popupMenu.add(saveHexAsTextMenuItem);
 		saveHexAsTextMenuItem.addActionListener(this);
+		
+		saveBytesAsTextMenuItem.setText("保存字节文本");
+		popupMenu.add(saveBytesAsTextMenuItem);
+		saveBytesAsTextMenuItem.addActionListener(this);
+		
+		saveBinAsTextMenuItem.setText("保存二进制文本");
+		popupMenu.add(saveBinAsTextMenuItem);
+		saveBinAsTextMenuItem.addActionListener(this);
 		
 		this.setJMenuBar(headerMenuBar);
 	}
@@ -1332,7 +1344,7 @@ public class MainFrame extends JFrame implements ActionListener {
             	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
                 captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
             }
-		} else if(obj == saveHexAsTextMenuItem) {
+		} else if(obj == saveHexAsTextMenuItem || obj == saveBytesAsTextMenuItem || obj == saveBinAsTextMenuItem) {
 			  // 保存按钮监听
             JFileChooser fileChooser = new JFileChooser();
             fileChooser.setCurrentDirectory(currentDir);
@@ -1341,18 +1353,14 @@ public class MainFrame extends JFrame implements ActionListener {
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
             	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
 //                captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
-            	captureService.saveHexAsText(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
+            	if(obj == saveHexAsTextMenuItem) {
+                	captureService.saveHexAsText(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext, "hex");	// 转储到文件
+            	} else if(obj == saveBytesAsTextMenuItem) {
+                	captureService.saveHexAsText(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext, "bytes");	// 转储到文件
+            	} else if(obj == saveBinAsTextMenuItem) {
+                	captureService.saveHexAsText(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext, "bin");	// 转储到文件
+            	}
             }
-//            JFileChooser fileChooser = new JFileChooser();
-//            fileChooser.setCurrentDirectory(currentDir);
-//            fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-//            fileChooser.addChoosableFileFilter(fileType);
-//            fileChooser.setFileFilter(fileType);
-//            if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
-//            	System.out.println(fileChooser.getFileFilter());
-//            	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
-//                captureService.saveHexAsText(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext);	// 转储到文件
-//            }
 		}  else if(obj == start_stop_button) {
 			int selectFlag = devicesTable.getSelectedRow();
 			  // 启停按钮监听

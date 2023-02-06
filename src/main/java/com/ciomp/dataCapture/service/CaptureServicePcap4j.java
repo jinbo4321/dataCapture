@@ -55,6 +55,7 @@ public class CaptureServicePcap4j {
     private String devName;
     private String dev;
     private boolean validFilterExpression;
+    String[] hexData;
 
 	PacketProperty currentPacketProperty;
 
@@ -63,7 +64,6 @@ public class CaptureServicePcap4j {
     String pcapFilePath;
     
     ExecutorService executorService;
-
 	PacketListener listener;
 
     public CaptureServicePcap4j(DefaultTableModel model) {
@@ -105,22 +105,40 @@ public class CaptureServicePcap4j {
      * 将十六进制信息转储为Text
      * @param savePath 保存路径
      * */
-    public void saveHexAsText(String savePath){
-        String[] hexData = this.currentPacketProperty.getData().getHex();
-        
+    public void saveHexAsText(String savePath, String flag){
+	    
     	try {
-    	    File writeName = new File(savePath); // 相对路径，如果没有则要建立一个新的output.txt文件
-    	    if(!writeName.exists()) {
-    	        writeName.createNewFile(); // 创建新文件,有同名的文件的话直接覆盖
-    	    }
-    	    FileWriter writer = new FileWriter(writeName);
-    	    BufferedWriter out = new BufferedWriter(writer);
-    	    for(int i=0;  i<hexData.length; i++) {
-        	    out.write(hexData[i] + " ");
-    	    }
+		    File writeName = new File(savePath); // 相对路径，如果没有则要建立一个新的output.txt文件
+		    if(!writeName.exists()) {
+		        writeName.createNewFile(); // 创建新文件,有同名的文件的话直接覆盖
+		    }
+		    FileWriter writer = new FileWriter(writeName);
+		    BufferedWriter out = new BufferedWriter(writer);
+		    
+    		hexData = this.currentPacketProperty.getData().getHex();	// 获取数据
+    		
+	        if(flag.equals("hex")) {
+	        	// 存为十六进制
+	    	    for(int i=0;  i<hexData.length; i++) {
+	        	    out.write(hexData[i] + " ");
+	    	    }
+	        } else if(flag.equals("bytes")) {
+	        	// 存为字节
+	        	byte[] bytes = TypeHandle.HexToBytes(hexData);
+	    	    for(int i=0;  i<bytes.length; i++) {
+	        	    out.write(bytes[i] + " ");
+	    	    }
+	        } else if(flag.equals("bin")) {
+	        	// 存为二进制
+	        	String[] binResult = TypeHandle.hexString2binaryString(hexData);
+	    	    for(int i=0;  i<binResult.length; i++) {
+	        	    out.write(binResult[i] + " ");
+	    	    }
+	        }
+	        
     	    out.flush(); // 把缓存区内容压入文件
     	    out.close();
-    	} catch (IOException e) {
+    	} catch (NullPointerException | IOException e) {
     	    e.printStackTrace();
     	}
     }

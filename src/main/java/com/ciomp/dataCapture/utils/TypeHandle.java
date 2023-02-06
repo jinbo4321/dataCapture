@@ -1,5 +1,6 @@
 package com.ciomp.dataCapture.utils;
 
+import java.math.BigInteger;
 import java.util.Collections;
 
 public class TypeHandle {
@@ -40,7 +41,12 @@ public class TypeHandle {
         return bytes;
     }
 
-
+	/**
+     * 将bytes转换为Hex
+     *
+     * @param bytes
+     * @return
+     */
     public static String[] BytesToHex(byte[] bytes) {
         if (bytes.length == 0)
             return null;
@@ -54,6 +60,12 @@ public class TypeHandle {
         return hex;
     }
 
+	/**
+     * 将txt转换为byte
+     *
+     * @param txt
+     * @return
+     */
     public static byte[] TxtToBytes(char[] txt) {
         if (txt.length == 0)
             return null;
@@ -66,7 +78,13 @@ public class TypeHandle {
         }
         return bytes;
     }
-
+    
+	/**
+     * 将byte转换为txt
+     *
+     * @param bytes
+     * @return
+     */
     public static char[] BytesToTxt(byte[] bytes) {
         if (bytes.length == 0)
             return null;
@@ -79,4 +97,21 @@ public class TypeHandle {
         }
         return txt;
     }
+    
+	/**
+     * 将16进制转换为二进制
+     *
+     * @param hexString
+     * @return
+     */
+    public static String[] hexString2binaryString(String[] hexString) {
+    	String[] binResult = new String[hexString.length];
+       for(int i=0; i<hexString.length; i++) {
+	        BigInteger sint = new BigInteger(hexString[i], 16); //16进制转10进制
+	        String result = sint.toString(2); //10进制转2进制
+	        binResult[i] = new StringBuilder(result).reverse().toString(); //字符串反转
+       }
+        return binResult;
+    }
+
 }
