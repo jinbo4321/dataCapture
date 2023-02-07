@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -71,99 +73,6 @@ public class CaptureServicePcap4j {
         bufList = new LinkedList<>();
         showList = new ArrayList<>();
         packetTable = MainFrame.packetTable; // 然后调用updateValue  和  PacketProperty call()
-    }
-
-    /**
-     * 将抓包信息转储
-     * @param savePath 保存路径
-     * */
-    public void dumpToFile(String savePath){
-//        if (!path.endsWith(".txt")) path = path+".txt";
-//        PcapDumper pcapDumper;
-//		try {
-//			pcapDumper = handle.dumpOpen(path);
-//	        if (pcapDumper == null){
-//	            throw new RuntimeException(pcap.getErr());
-//	        }
-//	        else
-//	            for (ExtractorPcap4j extractor : bufList) {
-//	    			pcapDumper.dump(extractor.getPacket());
-//	            }
-//	        pcapDumper.close();
-//		} catch (PcapNativeException | NotOpenException e1) {
-//			e1.printStackTrace();
-//		}
-    	
-    	String cachePath;
-    	cachePath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
-        SaveJob saveJob = new SaveJob(cachePath, savePath, "");
-        Thread thread = new Thread(saveJob);
-        thread.start();
-    }
-
-    /**
-     * 将十六进制信息转储为Text
-     * @param savePath 保存路径
-     * */
-    public void saveHexAsText(String savePath, String flag){
-	    
-    	try {
-		    File writeName = new File(savePath); // 相对路径，如果没有则要建立一个新的output.txt文件
-		    if(!writeName.exists()) {
-		        writeName.createNewFile(); // 创建新文件,有同名的文件的话直接覆盖
-		    }
-		    FileWriter writer = new FileWriter(writeName);
-		    BufferedWriter out = new BufferedWriter(writer);
-		    
-    		hexData = this.currentPacketProperty.getData().getHex();	// 获取数据
-    		
-	        if(flag.equals("hex")) {
-	        	// 存为十六进制
-	    	    for(int i=0;  i<hexData.length; i++) {
-	        	    out.write(hexData[i] + " ");
-	    	    }
-	        } else if(flag.equals("bytes")) {
-	        	// 存为字节
-	        	byte[] bytes = TypeHandle.HexToBytes(hexData);
-	    	    for(int i=0;  i<bytes.length; i++) {
-	        	    out.write(bytes[i] + " ");
-	    	    }
-	        } else if(flag.equals("bin")) {
-	        	// 存为二进制
-	        	String[] binResult = TypeHandle.hexString2binaryString(hexData);
-	    	    for(int i=0;  i<binResult.length; i++) {
-	        	    out.write(binResult[i] + " ");
-	    	    }
-	        }
-	        
-    	    out.flush(); // 把缓存区内容压入文件
-    	    out.close();
-    	} catch (NullPointerException | IOException e) {
-    	    e.printStackTrace();
-    	}
-    }
-
-    public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{
-        PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
-        clearHistory();
-        checkFilter();
-        listener = new PacketListener() {    
-    	    int num = 0; // packet table序号
-    		@Override
-    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
-    			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-    			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-    	        num++;
-                packetInfoProperty.setNo(num);
-    			updateValue(packetProperty);
-    	        bufListAdd(packetProperty);
-    	        if (validFilterExpression){
-    	            filterAdd(packetProperty);
-    	        }
-    		}
-    	};
-        staticPcap.loop(-1, listener);
-        staticPcap.close();
     }
 
     public void startCapture(DevicesServicePcap4j devicesService){
@@ -262,8 +171,153 @@ public class CaptureServicePcap4j {
 			}
 		});
 		*/
-        
-        
+    }
+
+    /**
+     * 将抓包信息转储
+     * @param savePath 保存路径
+     * */
+    public void dumpToFile(String savePath){
+//        if (!path.endsWith(".txt")) path = path+".txt";
+//        PcapDumper pcapDumper;
+//		try {
+//			pcapDumper = handle.dumpOpen(path);
+//	        if (pcapDumper == null){
+//	            throw new RuntimeException(pcap.getErr());
+//	        }
+//	        else
+//	            for (ExtractorPcap4j extractor : bufList) {
+//	    			pcapDumper.dump(extractor.getPacket());
+//	            }
+//	        pcapDumper.close();
+//		} catch (PcapNativeException | NotOpenException e1) {
+//			e1.printStackTrace();
+//		}
+    	
+    	String cachePath;
+    	cachePath = Objects.requireNonNullElseGet(pcapFilePath, () -> SettingProperty.tempPcapFolder + "/tmp.pcapng");
+        SaveJob saveJob = new SaveJob(cachePath, savePath, "");
+        Thread thread = new Thread(saveJob);
+        thread.start();
+    }
+
+    public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException{
+        PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
+        clearHistory();
+        checkFilter();
+        listener = new PacketListener() {    
+    	    int num = 0; // packet table序号
+    		@Override
+    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
+    			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+    			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+    	        num++;
+                packetInfoProperty.setNo(num);
+    			updateValue(packetProperty);
+    	        bufListAdd(packetProperty);
+    	        if (validFilterExpression){
+    	            filterAdd(packetProperty);
+    	        }
+    		}
+    	};
+        staticPcap.loop(-1, listener);
+        staticPcap.close();
+    }
+
+    /**
+     * 将十六进制信息转储为Text
+     * @param savePath 保存路径
+     * */
+    public void saveHexAsText(String savePath, String flag){
+	    
+    	try {
+		    File writeName = new File(savePath);
+		    if(!writeName.exists()) {
+		        writeName.createNewFile(); // 创建新文件,有同名的文件的话直接覆盖
+		    }
+		    FileWriter writer = new FileWriter(writeName);
+		    BufferedWriter out = new BufferedWriter(writer);
+		    
+    		hexData = this.currentPacketProperty.getData().getHex();	// 获取数据
+	        if(flag.equals("hex")) {
+	        	// 存为十六进制
+	    	    for(int i=0;  i<hexData.length; i++) {
+	        	    out.write(hexData[i] + " ");
+	    	    }
+	        } else if(flag.equals("bytes")) {
+	        	// 存为字节
+	        	byte[] bytes = TypeHandle.HexToBytes(hexData);
+	    	    for(int i=0;  i<bytes.length; i++) {
+	        	    out.write(bytes[i] + " ");
+	    	    }
+	        } else if(flag.equals("bin")) {
+	        	// 存为二进制
+	        	String[] binResult = TypeHandle.hexString2binaryString(hexData);
+	    	    for(int i=0;  i<binResult.length; i++) {
+	        	    out.write(binResult[i] + " ");
+	    	    }
+	        } else if(flag.equals("esp")) {
+	        	// 保存esp包
+	        }
+	        
+    	    out.flush(); // 把缓存区内容压入文件
+    	    out.close();
+    	} catch (NullPointerException | IOException e) {
+    	    e.printStackTrace();
+    	}
+    }
+
+    /**
+     * 提取ESP包数据存储为.dat
+     * @param fileDir 文件路径
+     * @param fileName  保存目录
+     * */
+    public void saveEspAsDat(String fileDir, String fileName) throws PcapNativeException, InterruptedException, NotOpenException{
+        String fileNameWithoutSuffix = fileName.substring(0, fileName.lastIndexOf("."));
+    	PcapHandle staticPcap = Pcaps.openOffline(fileDir + "\\" + fileName);	// 打开离线ESP包文件
+        clearHistory();
+        checkFilter();
+        try {
+			Files.createDirectories(Path.of(fileDir + "\\" + fileNameWithoutSuffix));
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+        listener = new PacketListener() {
+    	    int num = 0; // packet table序号
+    		@Override
+    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
+    			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+    			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+    			
+				if(num<=100) {
+	    			File writeName = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + num + ".dat");
+	    		    if(!writeName.exists()) {
+	    		        try {
+							writeName.createNewFile();
+							FileWriter writer;
+							writer = new FileWriter(writeName);
+							BufferedWriter out = new BufferedWriter(writer);
+							
+							String[] hexData = packetProperty.getData().getHex();
+				    	    for(int i=0;  i<hexData.length; i++) {
+				        	    out.write(hexData[i] + " ");
+				    	    }
+							
+							out.close();
+						} catch (IOException e) {
+							e.printStackTrace();
+						} // 创建新文件,有同名的文件的话直接覆盖
+	    		    }
+				}
+    		    
+    	        num++;
+                packetInfoProperty.setNo(num);
+    			updateValue(packetProperty);
+    	        bufListAdd(packetProperty);
+    		}
+    	};
+        staticPcap.loop(-1, listener);
+        staticPcap.close();
     }
 
     private void checkFilter() {
