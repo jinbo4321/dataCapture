@@ -3,8 +3,10 @@ package com.ciomp.dataCapture.service;
 import java.io.BufferedWriter;
 import java.io.EOFException;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -115,8 +117,8 @@ public class CaptureServicePcap4j {
 	                }
 	            } catch (PcapNativeException | UnknownHostException e) {
 	            	e.printStackTrace();
-	            } catch (TimeoutException e) {
-	            } catch (EOFException e) {	// END OF FILE的缩写，表示流的末尾
+	            } catch (TimeoutException ignored) {
+	            } catch (EOFException ignored) {	// END OF FILE的缩写，表示流的末尾
 	            } catch (NotOpenException e) {
 	                break;
 	            }
@@ -239,26 +241,28 @@ public class CaptureServicePcap4j {
 		    BufferedWriter out = new BufferedWriter(writer);
 		    
     		hexData = this.currentPacketProperty.getData().getHex();	// 获取数据
-	        if(flag.equals("hex")) {
-	        	// 存为十六进制
-	    	    for(int i=0;  i<hexData.length; i++) {
-	        	    out.write(hexData[i] + " ");
-	    	    }
-	        } else if(flag.equals("bytes")) {
-	        	// 存为字节
-	        	byte[] bytes = TypeHandle.HexToBytes(hexData);
-	    	    for(int i=0;  i<bytes.length; i++) {
-	        	    out.write(bytes[i] + " ");
-	    	    }
-	        } else if(flag.equals("bin")) {
-	        	// 存为二进制
-	        	String[] binResult = TypeHandle.hexString2binaryString(hexData);
-	    	    for(int i=0;  i<binResult.length; i++) {
-	        	    out.write(binResult[i] + " ");
-	    	    }
-	        } else if(flag.equals("esp")) {
-	        	// 保存esp包
-	        }
+			switch (flag) {
+				case "hex":
+					// 存为十六进制
+					for (String hexDatum : hexData) {
+						out.write(hexDatum + " ");
+					}
+					break;
+				case "bytes":
+					// 存为字节
+					byte[] bytes = TypeHandle.HexToBytes(hexData);
+					for (byte aByte : bytes) {
+						out.write(aByte + " ");
+					}
+					break;
+				case "bin":
+					// 存为二进制
+					String[] binResult = TypeHandle.hexString2binaryString(hexData);
+					for (String s : binResult) {
+						out.write(s + " ");
+					}
+					break;
+			}
 	        
     	    out.flush(); // 把缓存区内容压入文件
     	    out.close();
@@ -277,39 +281,77 @@ public class CaptureServicePcap4j {
     	PcapHandle staticPcap = Pcaps.openOffline(fileDir + "\\" + fileName);	// 打开离线ESP包文件
         clearHistory();
         checkFilter();
-        try {
+		FileOutputStream fos = null;
+		OutputStreamWriter osw = null;
+		BufferedWriter bw = null;
+		try {
 			Files.createDirectories(Path.of(fileDir + "\\" + fileNameWithoutSuffix));
-		} catch (IOException e) {
-			e.printStackTrace();
+			File file = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + fileNameWithoutSuffix + ".dat");
+			if(!file.createNewFile()){
+				// 若文件已经存在，则无需创建，清空文件内容
+				FileWriter fileWriter = new FileWriter(file);
+				fileWriter.write("");
+				fileWriter.flush();
+				fileWriter.close();
+			}
+			fos = new FileOutputStream(file,true);
+	        osw = new OutputStreamWriter(fos);
+			bw = new BufferedWriter(osw);
+		} catch (IOException e1) {
+			e1.printStackTrace();
 		}
-        listener = new PacketListener() {
+		BufferedWriter finalBw = bw;
+		listener = new PacketListener() {
     	    int num = 0; // packet table序号
     		@Override
     		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
     			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
     			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
     			
-				if(num<=100) {
-	    			File writeName = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + num + ".dat");
-	    		    if(!writeName.exists()) {
-	    		        try {
-							writeName.createNewFile();
-							FileWriter writer;
-							writer = new FileWriter(writeName);
-							BufferedWriter out = new BufferedWriter(writer);
-							
-							String[] hexData = packetProperty.getData().getHex();
-				    	    for(int i=0;  i<hexData.length; i++) {
-				        	    out.write(hexData[i] + " ");
-				    	    }
-							
-							out.close();
-						} catch (IOException e) {
-							e.printStackTrace();
-						} // 创建新文件,有同名的文件的话直接覆盖
-	    		    }
-				}
+    			/*
+    			  每条数据报写入一个文件
+    			  */
+//				if(num<=1000 && num%2!=0) {
+//	    			File writeName = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + (num/2) + ".dat");
+//	    		    if(!writeName.exists()) {
+//	    		        try {
+//							writeName.createNewFile();
+//							FileWriter writer;
+//							writer = new FileWriter(writeName);
+//							BufferedWriter out = new BufferedWriter(writer);
+//							
+//							String[] hexData = packetProperty.getData().getHex();
+//				    	    for(int i=0;  i<hexData.length; i++) {
+//				        	    out.write(hexData[i] + " ");
+//				    	    }
+//							
+//							out.close();
+//						} catch (IOException e) {
+//							e.printStackTrace();
+//						} // 创建新文件,有同名的文件的话直接覆盖
+//	    		    }
+//				}
+
+    			
+    			/*
+    			  所有数据报写入一个文件
+    			  */
+		        try {
+		        	// 接下一行存储，数据不覆盖
+					if(num%2!=0) {
+						String[] hexData = packetProperty.getData().getHex();
+			    	    for(int i=42;  i<hexData.length; i++) {
+			    	    	finalBw.write(hexData[i] + " ");
+			    	    }
+			    	    finalBw.newLine();
+					}
+				} catch (IOException e) {
+					e.printStackTrace();
+				} // 创建新文件,有同名的文件的话直接覆盖
     		    
+		        
+		        
+		        
     	        num++;
                 packetInfoProperty.setNo(num);
     			updateValue(packetProperty);
@@ -318,6 +360,14 @@ public class CaptureServicePcap4j {
     	};
         staticPcap.loop(-1, listener);
         staticPcap.close();
+		try {
+			bw.flush();
+	        bw.close();
+	        osw.close();
+	        fos.close();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
     }
 
     private void checkFilter() {
@@ -395,7 +445,7 @@ public class CaptureServicePcap4j {
     	
     	return packetDetailStr;
     }
-    public StringBuilder getPacketHex(int index){
+    public StringBuilder getPacketHex(){
     	initializeData();
     	return packetHexStr;
     }
@@ -452,7 +502,7 @@ public class CaptureServicePcap4j {
 							packetDetailStr.append(" \t")
 									.append(field)
 									.append(" = ");
-							packetDetailStr.append(pPacket.path(field).toString().replaceAll("\"", "") + "\n");
+							packetDetailStr.append(pPacket.path(field).toString().replaceAll("\"", "")).append("\n");
 						}
 					});
 				}

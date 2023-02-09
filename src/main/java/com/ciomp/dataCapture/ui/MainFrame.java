@@ -84,6 +84,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyJMenuItem helpItem = new MyJMenuItem(null, "帮助(H)");
 	private final MyJMenuItem clearItem = new MyJMenuItem(null, "保存(S)");
 	private final MyJMenuItem ipsecAnalysis = new MyJMenuItem(null, "Ipsec VPN");
+	private final MyJMenuItem extractESPDataMenuItem = new MyJMenuItem((ImageIcon) null, "提取ESP数据");
 	MyJMenuItem saveHexAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "", 120, 30);
 	MyJMenuItem saveBytesAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
@@ -340,6 +341,11 @@ public class MainFrame extends JFrame implements ActionListener {
 		ipsecAnalysis.setBorder(null);
 		ipsecAnalysis.setActionCommand("分析(A)");
 		analysisMenu.add(ipsecAnalysis);
+
+		extractESPDataMenuItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
+		extractESPDataMenuItem.setBorder(null);
+		extractESPDataMenuItem.setActionCommand("分析(A)");
+		analysisMenu.add(extractESPDataMenuItem);
 
 		helpMenu.setBackground(new Color(250,250,250));
 		helpMenu.setBorder(null);
@@ -1020,6 +1026,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveHexAsTextMenuItem.addActionListener(this);
 		saveBytesAsTextMenuItem.addActionListener(this);
 		saveBinAsTextMenuItem.addActionListener(this);
+		extractESPDataMenuItem.addActionListener(this);
 	}
 	
 	/**
@@ -1152,7 +1159,7 @@ public class MainFrame extends JFrame implements ActionListener {
 					packetDetailArea.repaint();
 
 					packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));
-					packetHexArea.setText(captureService.getPacketHex(selectedRow).toString());
+					packetHexArea.setText(captureService.getPacketHex().toString());
 //					try {
 //						// gbk 转 UTF-8
 //						packetHexArea.setText(new String(captureService.getPacketHex(selectedRow).getBytes("gbk"),"utf-8"));
@@ -1438,22 +1445,8 @@ public class MainFrame extends JFrame implements ActionListener {
             packetHexArea.setText(packetHexText);
             packetDetailArea.setFont(new Font("Courier New", Font.BOLD, 8));
             packetDetailArea.setText(packetDetailText);
-		} else if(obj == exportEspListButton){
-			// 导出esp数据包存为文件列表
-			JFileChooser fileChooser = new JFileChooser();
-			fileChooser.setCurrentDirectory(currentDir);
-			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));	// win + ; 是表情❤❤❤❤ ㎎㏄₤₨㎡₯⇱◐◉▱∰∰√
-            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
-			if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
-				System.out.println(fileChooser.getSelectedFile().getParent() + "------" + fileChooser.getSelectedFile().getName());
-			  	try {
-					captureService.saveEspAsDat(fileChooser.getSelectedFile().getParent(), fileChooser.getSelectedFile().getName()); // 提取ESP数据存储为.dat
-				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
-					e1.printStackTrace();
-				}
-			}
+		} else if(obj == exportEspListButton || obj == extractESPDataMenuItem){
+			loadProgress();
 		}
 	}
 	private static void addPopup(Component component, final JPopupMenu popup) {
@@ -1472,5 +1465,58 @@ public class MainFrame extends JFrame implements ActionListener {
 				popup.show(e.getComponent(), e.getX(), e.getY());
 			}
 		});
+	}
+	
+	public void loadProgress() {
+		setAlwaysOnTop(true);
+		String fileDir = null;
+		String fileName = null;
+//		setType(Type.UTILITY);
+		/** ------------------Java窗体-------------------- */
+		try {
+			JFileChooser fileChooser = new JFileChooser();
+			fileChooser.setCurrentDirectory(currentDir);
+			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));	// win + ; 是表情❤❤❤❤ ㎎㏄₤₨㎡₯⇱◐◉▱∰∰√
+            fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
+			if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
+				fileDir = fileChooser.getSelectedFile().getParent();
+				fileName = fileChooser.getSelectedFile().getName();
+	            contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
+				enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton, zoom_in_button, zoom_out_button); // 启用 button
+				
+				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this, captureService);
+				
+				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress);
+				fileLoadThread.start();
+				espFileLoadProgress.setVisible(true); // 显示窗口
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+	
+	public class FileLoadThread extends Thread {
+		String fileDir;
+		String fileName;
+		ESPFileLoadProgress espFileLoadProgress;
+		public FileLoadThread(String fileDir, String fileName, ESPFileLoadProgress espFileLoadProgress) {
+			this.fileDir = fileDir;
+			this.fileName = fileName;
+			this.espFileLoadProgress = espFileLoadProgress;
+		}
+    	public void run() {
+			try {
+				captureService.saveEspAsDat(fileDir, fileName); // 提取ESP数据存储为.dat
+				espFileLoadProgress.fileSplitProgress.setIndeterminate(false);
+				espFileLoadProgress.fileSplitProgress.setString("写入完成！");
+				Thread.sleep(1500);
+			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
+				e.printStackTrace();
+			} finally {
+				espFileLoadProgress.dispose();
+			}
+    	}
 	}
 }
