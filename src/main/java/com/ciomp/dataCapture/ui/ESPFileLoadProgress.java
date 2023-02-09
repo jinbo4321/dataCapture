@@ -24,7 +24,7 @@ public class ESPFileLoadProgress extends JDialog {
 	public ESPFileLoadProgress(JFrame frame, CaptureServicePcap4j captureService) {
 		super(frame, true);
 		setUndecorated(true);
-		setAlwaysOnTop(true);
+//		setAlwaysOnTop(true);
 		setType(Type.UTILITY);
 		try {
 			jbInit();

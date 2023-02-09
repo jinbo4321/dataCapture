@@ -1468,7 +1468,6 @@ public class MainFrame extends JFrame implements ActionListener {
 	}
 	
 	public void loadProgress() {
-		setAlwaysOnTop(true);
 		String fileDir;
 		String fileName;
 //		setType(Type.UTILITY);
