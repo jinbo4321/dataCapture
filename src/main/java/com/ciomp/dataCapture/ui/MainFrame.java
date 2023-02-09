@@ -84,7 +84,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyJMenuItem helpItem = new MyJMenuItem(null, "帮助(H)");
 	private final MyJMenuItem clearItem = new MyJMenuItem(null, "保存(S)");
 	private final MyJMenuItem ipsecAnalysis = new MyJMenuItem(null, "Ipsec VPN");
-	private final MyJMenuItem extractESPDataMenuItem = new MyJMenuItem((ImageIcon) null, "提取ESP数据");
+	private final MyJMenuItem extractESPDataMenuItem = new MyJMenuItem(null, "提取ESP数据");
 	MyJMenuItem saveHexAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/txt.png"))).getImage()), "", 120, 30);
 	MyJMenuItem saveBytesAsTextMenuItem = new MyJMenuItem(new ImageIcon(new ImageIcon(
@@ -1345,7 +1345,7 @@ public class MainFrame extends JFrame implements ActionListener {
                 try {
 					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
 				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
-					int j = JOptionPane.showConfirmDialog(this, e1.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
+					JOptionPane.showConfirmDialog(this, e1.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
 				}
             	// JNetPcap 打开
 //				captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
@@ -1469,10 +1469,10 @@ public class MainFrame extends JFrame implements ActionListener {
 	
 	public void loadProgress() {
 		setAlwaysOnTop(true);
-		String fileDir = null;
-		String fileName = null;
+		String fileDir;
+		String fileName;
 //		setType(Type.UTILITY);
-		/** ------------------Java窗体-------------------- */
+		/* ------------------Java窗体-------------------- */
 		try {
 			JFileChooser fileChooser = new JFileChooser();
 			fileChooser.setCurrentDirectory(currentDir);

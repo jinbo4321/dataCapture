@@ -1,24 +1,17 @@
 package com.ciomp.dataCapture.service;
 
+import org.jfree.data.xy.XYSeries;
+import org.pcap4j.core.BpfProgram.BpfCompileMode;
+import org.pcap4j.core.*;
+import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
+
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
-import javax.swing.JTable;
-
-import org.jfree.data.xy.XYSeries;
-import org.pcap4j.core.BpfProgram.BpfCompileMode;
-import org.pcap4j.core.NotOpenException;
-import org.pcap4j.core.PacketListener;
-import org.pcap4j.core.PcapHandle;
-import org.pcap4j.core.PcapNativeException;
-import org.pcap4j.core.PcapNetworkInterface;
-import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
-import org.pcap4j.core.PcapPacket;
-import org.pcap4j.core.Pcaps;
 
 /**
  * Pcap4J 同 jnetpcap 都是对winpcap函数调用的Java封装，测试中Pcap4j表现较好
@@ -32,13 +25,7 @@ public class DevicesServicePcap4j {
     private int seriesLenCnt = 0;
     private ScheduledExecutorService plotService;
 
-//    // TODO: 测试
-//	public static void main(String[] args) {
-//		DevicesServicePcap4j test = new DevicesServicePcap4j();
-//		test.setPlotService(null);
-//	}
-	
-	public DevicesServicePcap4j() {
+    public DevicesServicePcap4j() {
 		refreshDevices();
 	}
 	
@@ -71,30 +58,25 @@ public class DevicesServicePcap4j {
             									   .snaplen(snaplen)
             									   .promiscuousMode(PromiscuousMode.PROMISCUOUS)
             									   .timeoutMillis(timeout)
-            									   .bufferSize(1 * 1024 * 1024);
+            									   .bufferSize(1024 * 1024);
             int pcapId = i; // pcap列表index
 			packetCntService.submit(() -> {
 				try {
 					PcapHandle handle = phb.build();
 					String filter = "";// 过滤条件
-					PacketListener listener = new PacketListener() {
-						@Override
-						public void gotPacket(PcapPacket packet) {
-							// 用于监听抓取到的数据包，并计数
-	            			packetCounter[pcapId] ++;
-						}
-					};
+					PacketListener listener = packet -> {
+                        // 用于监听抓取到的数据包，并计数
+                        packetCounter[pcapId] ++;
+                    };
 		            activePcapHandle.add(handle);
 					handle.setFilter(filter, BpfCompileMode.OPTIMIZE);
 					handle.loop(-1, listener);
 				} catch (PcapNativeException e) {
 					e.printStackTrace();
-				} catch (InterruptedException e) {
-					// handle中断异常抛出
-				} catch (NotOpenException e) {
+				} catch (InterruptedException | NotOpenException e) {
 					// handle中断异常抛出
 				}
-			});
+            });
         }
 	}
 
