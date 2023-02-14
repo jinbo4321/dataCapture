@@ -43,6 +43,6 @@ public class JNetpcapLoadFile {
 	}
 	
 	public static void main(String[] args) {
-		openOffline("D:\\test\\ipsec.pcap", handler, " ");
+		openOffline("D:\\test\\dataCap.pcapng", handler, " ");
 	}
 }

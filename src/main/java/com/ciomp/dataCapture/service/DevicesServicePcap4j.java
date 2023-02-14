@@ -8,6 +8,7 @@ import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -85,6 +86,13 @@ public class DevicesServicePcap4j {
         plotService.scheduleAtFixedRate(() -> {
             int x = seriesLenCnt++;
             for (int i = 0; i < alldev.size(); i++) {
+//                if(i == 3) {
+//                	if(seriesLenCnt%2==0) {
+//                		packetCounter[i] = 10;
+//                	} else
+//                		packetCounter[i] = 15;
+//                	System.out.println(x + "\t" + packetCounter[i]);
+//                }
                 packetsSeries.get(i).add(x, packetCounter[i]);
                 packetCounter[i] = 0;
             }

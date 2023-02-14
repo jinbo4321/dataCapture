@@ -1070,16 +1070,18 @@ public class MainFrame extends JFrame implements ActionListener {
                 return false;	// 表格默认不可编辑
             }
         };
-		// 设置数据模型
-        devicesTable.setModel(devicesTableModel);
-        
+		// 设置设备table数据模型
+        devicesTable.setModel(devicesTableModel); // 将此表的数据模型设置为devicesTableModel，并向其注册新数据模型的侦听器通知。
+
         devicesTableRenderer = new DevicesTableRenderer(); 	// getTableCellRendererComponent方法配置table的每个column数据，column 0设备、1名称、2曲线图
         devicesTableRenderer.setFont(new Font("新宋体", Font.PLAIN, 12));
         devicesTableRenderer.setOpaque(false);
 
-        devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer);
+        devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer); // 默认单元格渲染器
+        devicesTable.getTableHeader().setReorderingAllowed(true); // 拖拽
+        devicesTable.setRowHeight(18);
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
-        devicesTable.getTableHeader().setEnabled(false);
+//        devicesTable.getTableHeader().setEnabled(false);
         devicesTable.addMouseMotionListener(devicesTableRenderer);
         devicesTable.addMouseListener(devicesTableRenderer);
         

@@ -73,6 +73,9 @@ public class PacketHandle {
 				packetInfoProperty.setInfo(ipv4PPacket.description());
 
 				packetHeaderProperty.getHeader().add(ipv4PPacket);
+//				String ipIns  = IpNumber.getInstance(ipv4PPacket.getProtocol()).toString();
+//				String protocolName = ipIns.substring(ipIns.indexOf("([")+1,ipIns.indexOf(")"));
+//				packetInfoProperty.setProtocol(protocolName);
 
 				if (packet.contains(UdpPacket.class)) {
 					UdpPPacket udpPPacket = new UdpPPacket();

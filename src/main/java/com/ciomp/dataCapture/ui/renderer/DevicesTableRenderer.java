@@ -23,8 +23,11 @@ public class DevicesTableRenderer extends HoverTableRenderer{
         cells = new ArrayList<>(seriesList.size());
         for (XYSeries series : seriesList) {
             XYSeriesCollection data = new XYSeriesCollection(series);
-            JFreeChart chart = ChartFactory.createXYLineChart("", "xxx", "yyy", data);
-            chart.removeLegend();
+            JFreeChart chart = ChartFactory.createXYLineChart("", "", "", data);
+            chart.removeLegend(); // 删除图表中的第一个图例
+            chart.setBorderStroke(null);
+            chart.setPadding(new RectangleInsets(0, 0, 5, 0)); // top, left,  bottom, right 
+            chart.getXYPlot().getRenderer().setSeriesStroke(0, new BasicStroke(1.5F)); // 设置折线大小
             XYPlot plot = (XYPlot) chart.getPlot();
             // set line color
             XYItemRenderer renderer = plot.getRenderer();
@@ -40,7 +43,7 @@ public class DevicesTableRenderer extends HoverTableRenderer{
             // set background
             plot.setBackgroundAlpha(0f);
             // set offset
-            plot.setAxisOffset(new RectangleInsets(0, 0, 20, 0));	// 坐标轴到数据区的间距 top, left, bottom, right
+            plot.setAxisOffset(new RectangleInsets(50, -25, 50, -25));	// 坐标轴到数据区的间距 top, left, bottom, right
 
             ChartPanel panel = new ChartPanel(chart);
             cells.add(panel);
@@ -56,6 +59,7 @@ public class DevicesTableRenderer extends HoverTableRenderer{
         }
         try {
             JFreeChart chart = cells.get(row).getChart();
+            // 设置鼠标选中、悬浮事件
             if (isSelected) {
                 chart.setBackgroundPaint(defaultColors.getSelectColor());
             } else {
