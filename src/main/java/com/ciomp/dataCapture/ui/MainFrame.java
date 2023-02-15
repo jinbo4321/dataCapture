@@ -1079,7 +1079,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
         devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer); // 默认单元格渲染器
         devicesTable.getTableHeader().setReorderingAllowed(true); // 拖拽
-        devicesTable.setRowHeight(18);
+        devicesTable.setRowHeight(18); // table行高度
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
 //        devicesTable.getTableHeader().setEnabled(false);
         devicesTable.addMouseMotionListener(devicesTableRenderer);

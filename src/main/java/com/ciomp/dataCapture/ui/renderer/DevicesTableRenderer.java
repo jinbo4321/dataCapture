@@ -26,7 +26,7 @@ public class DevicesTableRenderer extends HoverTableRenderer{
             JFreeChart chart = ChartFactory.createXYLineChart("", "", "", data);
             chart.removeLegend(); // 删除图表中的第一个图例
             chart.setBorderStroke(null);
-            chart.setPadding(new RectangleInsets(0, 0, 5, 0)); // top, left,  bottom, right 
+//            chart.setPadding(new RectangleInsets(0, 0, 0, 0)); // top, left,  bottom, right 
             chart.getXYPlot().getRenderer().setSeriesStroke(0, new BasicStroke(1.5F)); // 设置折线大小
             XYPlot plot = (XYPlot) chart.getPlot();
             // set line color
@@ -43,7 +43,7 @@ public class DevicesTableRenderer extends HoverTableRenderer{
             // set background
             plot.setBackgroundAlpha(0f);
             // set offset
-            plot.setAxisOffset(new RectangleInsets(50, -25, 50, -25));	// 坐标轴到数据区的间距 top, left, bottom, right
+            plot.setAxisOffset(new RectangleInsets(5, -25, 10, -25));	// 坐标轴到数据区的间距 top, left, bottom, right
 
             ChartPanel panel = new ChartPanel(chart);
             cells.add(panel);
