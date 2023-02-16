@@ -1,18 +1,23 @@
 package com.ciomp.dataCapture.service;
 
-import org.jfree.data.xy.XYSeries;
-import org.pcap4j.core.BpfProgram.BpfCompileMode;
-import org.pcap4j.core.*;
-import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
-
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+
+import javax.swing.JTable;
+
+import org.jfree.data.xy.XYSeries;
+import org.pcap4j.core.BpfProgram.BpfCompileMode;
+import org.pcap4j.core.NotOpenException;
+import org.pcap4j.core.PacketListener;
+import org.pcap4j.core.PcapHandle;
+import org.pcap4j.core.PcapNativeException;
+import org.pcap4j.core.PcapNetworkInterface;
+import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
+import org.pcap4j.core.Pcaps;
 
 /**
  * Pcap4J 同 jnetpcap 都是对winpcap函数调用的Java封装，测试中Pcap4j表现较好

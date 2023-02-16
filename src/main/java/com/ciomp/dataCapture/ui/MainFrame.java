@@ -228,7 +228,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * Create the application.
 	 */
 	public MainFrame() {
-		initialize(); // 初始化程序
+		initializeUI(); // 初始化程序
 		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
 			private static final long serialVersionUID = 1L;
@@ -275,7 +275,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	/**
 	 * Initialize the contents of the frame.
 	 */
-	private void initialize() {
+	private void initializeUI() {
 		this.setMinimumSize(new Dimension(600, 300));
 		this.getContentPane().setBackground(SystemColor.window);
 		this.getContentPane().setComponentOrientation(ComponentOrientation.LEFT_TO_RIGHT);

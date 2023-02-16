@@ -10,7 +10,7 @@ class MyTable extends AbstractTableModel {
 	Object[][] p2 = { { "阿呆", "1234", Integer.valueOf(50), false, false, "01234" }, { "阿瓜", "1235", Integer.valueOf(75), true, false, "05678" } };
 	String[] n2 = { "姓名", "学号", "数学", "及格", "作弊", "电话" };
 	
-	Object[][] p3 = {{null, null}};
+	Object[][] p3 = {{"", ""}};
 	String[] n3 = { "列1", "列2" };
 	int model = 1;
 
