@@ -26,6 +26,7 @@ public class DevicesServicePcap4j {
 	static List<PcapNetworkInterface> alldev;
     private int selectDevIndex;
 	private int[] packetCounter;
+	private int setSeriesLength;
     private List<PcapHandle> activePcapHandle;
     private List<XYSeries> packetsSeries;
     private int seriesLenCnt = 0;
@@ -89,18 +90,22 @@ public class DevicesServicePcap4j {
     public void setPlotService(JTable table){
         plotService = Executors.newSingleThreadScheduledExecutor();
         plotService.scheduleAtFixedRate(() -> {
+            seriesLenCnt++;
+        	if(seriesLenCnt == 1) {
+            	for(int j = 0; j < this.setSeriesLength; j++) {
+            		for (int i = 0; i < alldev.size(); i++) {
+		                packetsSeries.get(i).add(j, 0);
+		                packetCounter[i] = 0;
+            		}
+	            	seriesLenCnt++;
+	            }
+        	}
+        	else
+	            for (int i = 0; i < alldev.size(); i++) {
+	                packetsSeries.get(i).add(seriesLenCnt, packetCounter[i]);
+	                packetCounter[i] = 0;
+	            }
             int x = seriesLenCnt++;
-            for (int i = 0; i < alldev.size(); i++) {
-//                if(i == 3) {
-//                	if(seriesLenCnt%2==0) {
-//                		packetCounter[i] = 10;
-//                	} else
-//                		packetCounter[i] = 15;
-//                	System.out.println(x + "\t" + packetCounter[i]);
-//                }
-                packetsSeries.get(i).add(x, packetCounter[i]);
-                packetCounter[i] = 0;
-            }
             table.repaint();
         }, 0, 500, TimeUnit.MILLISECONDS);	// command参数是任务实例，initialDelay参数是初始化延迟时间，period参数是间隔时间，unit参数是时间单元
     }
@@ -141,6 +146,7 @@ public class DevicesServicePcap4j {
     }
 
     public void setSeriesLength(int length){
+    	this.setSeriesLength = length;
         for (XYSeries series : packetsSeries) {
             series.setMaximumItemCount(length);
         }

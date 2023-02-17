@@ -1236,7 +1236,7 @@ public class MainFrame extends JFrame implements ActionListener {
      * 设置devices的plot格式
      * */
     public static void setChartPanel() {
-        devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
+        devicesService.setSeriesLength(180);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(devicesTable);
         List<XYSeries> packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
         devicesTableRenderer.setData(packetsSeries);

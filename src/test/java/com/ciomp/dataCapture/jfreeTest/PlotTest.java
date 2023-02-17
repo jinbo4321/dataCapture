@@ -42,8 +42,9 @@ public class PlotTest implements ActionListener {
 	static List<XYSeries> packetsSeries;
 	public PlotTest() {
 		initializeUI();
-		initialDevicesTable();
+        setChartPanel();
 		initialPanelChart();
+		initialDevicesTable();
 	}
 	private void initializeUI() {
 		JFrame f = new JFrame("DataModel");
@@ -78,21 +79,24 @@ public class PlotTest implements ActionListener {
 		gl_panel_1.setHorizontalGroup(
 			gl_panel_1.createParallelGroup(Alignment.TRAILING)
 				.addGroup(gl_panel_1.createSequentialGroup()
-				.addGroup(gl_panel_1.createParallelGroup(Alignment.TRAILING)
-				.addComponent(s_1, GroupLayout.DEFAULT_SIZE, 584, Short.MAX_VALUE)
-				.addComponent(panel_2, Alignment.LEADING, GroupLayout.DEFAULT_SIZE, 584, Short.MAX_VALUE)
-				.addComponent(s, GroupLayout.DEFAULT_SIZE, 584, Short.MAX_VALUE))
-				.addGap(0))
+					.addGroup(gl_panel_1.createParallelGroup(Alignment.TRAILING)
+						.addComponent(s_1, GroupLayout.DEFAULT_SIZE, 584, Short.MAX_VALUE)
+						.addComponent(s, GroupLayout.DEFAULT_SIZE, 584, Short.MAX_VALUE))
+					.addGap(0))
+				.addGroup(Alignment.LEADING, gl_panel_1.createSequentialGroup()
+					.addGap(278)
+					.addComponent(panel_2, GroupLayout.DEFAULT_SIZE, 316, Short.MAX_VALUE)
+					.addGap(10))
 		);
 		gl_panel_1.setVerticalGroup(
 			gl_panel_1.createParallelGroup(Alignment.LEADING)
 				.addGroup(gl_panel_1.createSequentialGroup()
-				.addComponent(s, GroupLayout.PREFERRED_SIZE, 73, GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(s_1, GroupLayout.PREFERRED_SIZE, 187, GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(ComponentPlacement.RELATED)
-				.addComponent(panel_2, GroupLayout.PREFERRED_SIZE, 67, GroupLayout.PREFERRED_SIZE)
-				.addContainerGap(213, Short.MAX_VALUE))
+					.addComponent(s, GroupLayout.PREFERRED_SIZE, 73, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(s_1, GroupLayout.PREFERRED_SIZE, 187, GroupLayout.PREFERRED_SIZE)
+					.addPreferredGap(ComponentPlacement.RELATED)
+					.addComponent(panel_2, GroupLayout.DEFAULT_SIZE, 48, Short.MAX_VALUE)
+					.addGap(211))
 		);
 		panel_1.setLayout(gl_panel_1);
 		
@@ -106,7 +110,6 @@ public class PlotTest implements ActionListener {
 	}
 	
 	private void initialDevicesTable() {
-		devicesService = new DevicesServicePcap4j(); 
 		DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流"}) {
 			private static final long serialVersionUID = 1L;
 			@Override
@@ -116,7 +119,6 @@ public class PlotTest implements ActionListener {
         };
         table2.setModel(devicesTableModel);
         table2.setDefaultRenderer(Object.class, devicesTableRenderer); // 默认单元格渲染器
-        setChartPanel();
 	}
 	
 	private void initialPanelChart() {
@@ -125,7 +127,7 @@ public class PlotTest implements ActionListener {
         JFreeChart chart = ChartFactory.createXYLineChart("", "", "", data);
         chart.removeLegend(); // 删除图表中的第一个图例
         chart.setBorderStroke(null);
-        chart.setPadding(new RectangleInsets(0, 0, 100, 0)); // top, left,  bottom, right 
+        chart.setPadding(new RectangleInsets(0, 0, 0, 0)); // top, left,  bottom, right 
         chart.getXYPlot().getRenderer().setSeriesStroke(0, new BasicStroke(1.5F)); // 设置折线大小
         XYPlot plot = (XYPlot) chart.getPlot();
         // set line color
@@ -142,9 +144,10 @@ public class PlotTest implements ActionListener {
         // set background
         plot.setBackgroundAlpha(0f);
         // set offset
-        plot.setAxisOffset(new RectangleInsets(5, -25, 100, -25));	// 坐标轴到数据区的间距 top, left, bottom, right
+        plot.setAxisOffset(new RectangleInsets(5, -25, 20, -25));	// 坐标轴到数据区的间距 top, left, bottom, right
 
         ChartPanel chartPanel = new ChartPanel(chart);
+        chartPanel.setPreferredSize(new Dimension(250, 40));
         panel_2.add(chartPanel);
 	}
 
@@ -174,6 +177,7 @@ public class PlotTest implements ActionListener {
      * 设置devices的plot格式
      * */
     public static void setChartPanel() {
+		devicesService = new DevicesServicePcap4j(); 
         devicesService.setSeriesLength(120);	// setMaximumItemCount() 设置将保留在系列中的最大项目数。
         devicesService.setPlotService(table2);
         packetsSeries = devicesService.getPacketsSeries();  // 返回List<XYSeries>类型数据
