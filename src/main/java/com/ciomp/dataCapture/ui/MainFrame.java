@@ -613,10 +613,11 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_1.add(panel_3, BorderLayout.EAST);
 		panel_3.setLayout(new BorderLayout(0, 0));
 
-		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
+//		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
+		javax.swing.JComboBox<String> deviceTypeComboBox = new javax.swing.JComboBox<>(items);
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
 		deviceTypeComboBox.setOpaque(false);
-		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
+//		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
 		deviceTypeComboBox.setPreferredSize(new Dimension(140, 20));
 		panel_3.add(deviceTypeComboBox, BorderLayout.WEST);
 
@@ -1360,7 +1361,7 @@ public class MainFrame extends JFrame implements ActionListener {
             fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
             fileChooser.addChoosableFileFilter(fileType);
             fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)","CAP"));
-            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));	// win + ; 是表情❤❤❤❤ ㎎㏄₤₨㎡₯⇱◐◉▱
+            fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)","PCAPNG"));	// win + ; 是表情❤❤⋙♛❤❤ ㎎㏄₤₨㎡₯⇱◐◉▱
             fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)","PCAP"));	// setFileFilter 设置首选项
             if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION){
             	String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
