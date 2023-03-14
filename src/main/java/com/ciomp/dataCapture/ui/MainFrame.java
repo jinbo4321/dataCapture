@@ -60,7 +60,7 @@ import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-import javax.swing.JComboBox;
+//import javax.swing.JComboBox;
 
 import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
@@ -614,9 +614,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_1.add(panel_3, BorderLayout.EAST);
 		panel_3.setLayout(new BorderLayout(0, 0));
 
-//		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
-		@SuppressWarnings({ "rawtypes", "unchecked" })
-		JComboBox deviceTypeComboBox = new JComboBox(items);
+		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
 		deviceTypeComboBox.setOpaque(false);
 //		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
@@ -1081,7 +1079,7 @@ public class MainFrame extends JFrame implements ActionListener {
         devicesTableRenderer.setOpaque(false);
 
         devicesTable.setDefaultRenderer(Object.class, devicesTableRenderer); // 默认单元格渲染器
-        devicesTable.getTableHeader().setReorderingAllowed(true); // 拖拽
+        devicesTable.getTableHeader().setReorderingAllowed(false); // 设置列不可拖拽false
         devicesTable.setRowHeight(18); // table行高度
         devicesTable.getTableHeader().setBorder(new LineBorder(new Color(0, 0, 0)));
 //        devicesTable.getTableHeader().setEnabled(false);
@@ -1139,7 +1137,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
 		// 设置表头对齐方式
 		((DefaultTableCellRenderer) packetTable.getTableHeader().getDefaultRenderer()).setHorizontalAlignment(JLabel.LEFT);
-		packetTable.getTableHeader().setReorderingAllowed(false); // 禁用拖拽
+		packetTable.getTableHeader().setReorderingAllowed(false); // 设置列不可拖拽false
 		packetTable.getTableHeader().setFont(new Font("Times New Roman", Font.PLAIN, 12));
 		// 设置列样式
 		TableColumnModel columnModel = packetTable.getColumnModel();

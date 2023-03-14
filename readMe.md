@@ -1,0 +1,1 @@
+1. 在Maven的主目录下，执行mvn dependency:copy-dependencies命令，即可将pom.xml中配置的依赖jar包下载到当前目录的taget文件夹中。

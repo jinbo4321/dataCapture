@@ -36,6 +36,7 @@ public class Main extends JWindow{
 		
 		JLabel lblNewLabel_1 = new JLabel();
 		lblNewLabel_1.setBounds(25, 75, 225, 225);
+		System.out.println(this.getClass().getResource("/"));
 		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/earth_net.gif")).getImage().getScaledInstance(lblNewLabel_1.getWidth(), lblNewLabel_1.getHeight(), Image.SCALE_DEFAULT));
 		lblNewLabel_1.setIcon(icon);
 		panel.add(lblNewLabel_1);
@@ -123,11 +124,11 @@ public class Main extends JWindow{
 //			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
 //			UIManager.setLookAndFeel(lookAndFeel);
 
-//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
-//			UIManager.setLookAndFeel(lookAndFeel);
-			
-			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
 			UIManager.setLookAndFeel(lookAndFeel);
+			
+//			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+//			UIManager.setLookAndFeel(lookAndFeel);
 
 			new Main();
 		} catch (ClassNotFoundException e) {
