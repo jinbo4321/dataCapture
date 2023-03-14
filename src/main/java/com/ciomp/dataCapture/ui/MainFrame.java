@@ -60,6 +60,7 @@ import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
+import javax.swing.JComboBox;
 
 import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
@@ -614,7 +615,8 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_3.setLayout(new BorderLayout(0, 0));
 
 //		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
-		javax.swing.JComboBox<String> deviceTypeComboBox = new javax.swing.JComboBox<>(items);
+		@SuppressWarnings({ "rawtypes", "unchecked" })
+		JComboBox deviceTypeComboBox = new JComboBox(items);
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
 		deviceTypeComboBox.setOpaque(false);
 //		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
@@ -1488,9 +1490,9 @@ public class MainFrame extends JFrame implements ActionListener {
 	            contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
 				enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton, zoom_in_button, zoom_out_button); // 启用 button
 				
-				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this, captureService);
+				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this, captureService);	// 开启进度
 				
-				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress);
+				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress);	// 开启数据加载
 				fileLoadThread.start();
 				espFileLoadProgress.setVisible(true); // 显示窗口
 			}
