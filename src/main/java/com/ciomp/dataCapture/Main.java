@@ -36,7 +36,6 @@ public class Main extends JWindow{
 		
 		JLabel lblNewLabel_1 = new JLabel();
 		lblNewLabel_1.setBounds(25, 75, 225, 225);
-		System.out.println(this.getClass().getResource("/"));
 		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/earth_net.gif")).getImage().getScaledInstance(lblNewLabel_1.getWidth(), lblNewLabel_1.getHeight(), Image.SCALE_DEFAULT));
 		lblNewLabel_1.setIcon(icon);
 		panel.add(lblNewLabel_1);

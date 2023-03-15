@@ -35,7 +35,19 @@
 	            </includes>
 	        </resource>
 	    </resources>
+	    <pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+					<configuration>
+						<includeSystemScope>true</includeSystemScope>
+					</configuration>
+				</plugin>
+			</plugins>
+		</pluginManagement>
  	</build>
+ 	
 
 
 	<dependencies>
@@ -97,7 +109,7 @@
 		  		<artifactId>substance</artifactId>
 		  		<version>1.0.0</version>
 		  		<scope>system</scope>
-		  		<systemPath>${project.basedir}/lib/Style/substance.jar</systemPath>
+		  		<systemPath>${pom.basedir}/lib/Style/substance.jar</systemPath>
 			</dependency>
 			<dependency>
 		  		<groupId>trident</groupId>
