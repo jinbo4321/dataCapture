@@ -207,10 +207,14 @@ public class CaptureServicePcap4j {
         PcapHandle staticPcap = Pcaps.openOffline(path);	// 打开离线文件
         clearHistory();
         checkFilter();
+        // 观察者模式，抓到报文回调gotPacket方法处理报文内容
         listener = new PacketListener() {    
     	    int num = 0; // packet table序号
     		@Override
-    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet						
+    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet
+	    	    if(num == 3031) {
+	    	    	System.out.print(packet);
+	    	    }						
     			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
     			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
     	        num++;

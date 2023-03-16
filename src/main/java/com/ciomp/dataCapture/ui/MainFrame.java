@@ -110,6 +110,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	private final JLabel filterLabel = new JLabel("Filter :", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/search.png"))).getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)), SwingConstants.CENTER);
 	private final JLabel ipsecCaptureLabel = new JLabel("数据捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/logo.png"))).getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
+	private final JLabel textLogoLabel = new JLabel("", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/TextLogo.png"))).getImage().getScaledInstance(734, 70, Image.SCALE_SMOOTH)), SwingConstants.RIGHT);
 	private final JLabel homePageBottomLabel = new JLabel("  已准备好加载或捕获", new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
 	private final JLabel dataCaptureBottomLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/readyEdit.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
 	private final JLabel dataCaptureStartStopLabel = new JLabel(new ImageIcon(new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCaptureStopStatus.png"))).getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
@@ -672,14 +673,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_6.setOpaque(false);
 		panel_4.add(panel_6, BorderLayout.SOUTH);
 		panel_6.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-
-		JTextArea textArea = new JTextArea();
-		textArea.setForeground(new Color(48, 56, 65));
-		textArea.setBackground(SystemColor.window);
-		textArea.setBorder(null);
-		textArea.setEditable(false);
-		textArea.setFocusable(false);
-		textArea.setFont(new Font("Courier New", Font.PLAIN, 12));
 		String homePageLogoText = "\n" + "\n" +
 				"!  ██╗██████╗ ███████╗███████╗ ██████╗              ██████╗ █████╗ ██████╗ ████████╗██╗   ██╗██████╗ ███████╗\n" +
 				"!  ██║██╔══██╗██╔════╝██╔════╝██╔════╝             ██╔════╝██╔══██╗██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██╔════╝\n" +
@@ -687,8 +680,8 @@ public class MainFrame extends JFrame implements ActionListener {
 				"!  ██║██╔═══╝ ╚════██║██╔══╝  ██║                  ██║     ██╔══██║██╔═══╝    ██║   ██║   ██║██╔══██╗██╔══╝  \n" +
 				"!  ██║██║     ███████║███████╗╚██████╗             ╚██████╗██║  ██║██║        ██║   ╚██████╔╝██║  ██║███████╗\n" +
 				"!  ╚═╝╚═╝     ╚══════╝╚══════╝ ╚═════╝              ╚═════╝╚═╝  ╚═╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝\n";
-		textArea.setText(homePageLogoText);
-		panel_6.add(textArea);
+		
+		panel_6.add(textLogoLabel);
 		
 		Component horizontalGlue_5_1 = Box.createHorizontalGlue();
 		horizontalGlue_5_1.setPreferredSize(new Dimension(30, 0));

@@ -117,31 +117,20 @@ public class Main extends JWindow{
 	
 	public static void main(String[]  args) {
 		try {
-//			UIManager.setLookAndFeel(
-//					"com.sun.java.swing.plaf.windows.WindowsLookAndFeel");	// Windows风格
+//			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");	// Windows风格
 		
 //			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
 //			UIManager.setLookAndFeel(lookAndFeel);
 
-			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
-			UIManager.setLookAndFeel(lookAndFeel);
-			
-//			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
 //			UIManager.setLookAndFeel(lookAndFeel);
+			
+			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+			UIManager.setLookAndFeel(lookAndFeel);
 
 			new Main();
-		} catch (ClassNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (InstantiationException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IllegalAccessException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (UnsupportedLookAndFeelException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
 		}
 	}
 }
