@@ -219,9 +219,11 @@ public class StrConverter {
 	 
 	 public static void main(String[] args) {
 		  String str = "你好asbc121f,smf,m,ewflwf健康的";
+		  String sljzstr_1 = "000e0e04ed9b000e0e04ef9b08004500006854d90000ff3250880a0001020a000101f1b23ca50000005ea202f52b1b396e9cb01d80caeed64c71877389e2e1d58ca0db9c2acdd602ba9ed6faf6859d4dd247e64f5bdcc700fd348dcf47e6369516b24598817abe483708ad6614a1c01ad2828d271fa4"; 
 		  String sljzstr = encode(str);
 		  System.out.println("字符串转16进制数字____"+sljzstr);
 		  System.out.println("16进制数字转成字符串____"+decode(sljzstr));
+		  System.out.println("16进制数字转成字符串_1____"+decode(sljzstr_1));
 		  System.out.println("字节数组转字符串:"+ByteArray2String(str.getBytes()));
 		  int a = 1<<4|2;
 		  System.out.println("a="+a);
