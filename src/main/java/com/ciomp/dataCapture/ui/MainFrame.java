@@ -121,28 +121,25 @@ public class MainFrame extends JFrame implements ActionListener {
 	private JLabel toolButtonStatusIcon;
 	private JLabel bottomCaptureStatusLabel;
 
-	
+	private final MyRoundRectButton saveButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png"))).getImage()));
+	private final MyRoundRectButton uploadButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/open.png"))).getImage()));
 	private final MyRoundRectButton devicesButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/devs.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+	private final MyRoundRectButton start_stop_button = new MyRoundRectButton("",  (ImageIcon) startCaptureIcon);
 	private final MyRoundRectButton clearButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/clear.png"))).getImage()));
 	private final MyRoundRectButton exportEspListButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/ESP.png"))).getImage()));
-	
-	private final MyRoundRectButton saveButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png"))).getImage()));
-	
-	private final MyRoundRectButton uploadButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/open.png"))).getImage()));
+	private final MyRoundRectButton coloredTableButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/coloredTable.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+	private final JButton scrollEndButton = new JButton("", scroll2topIcon);
 	private final MyRoundRectButton zoom_out_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_out.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton resetButton = new MyRoundRectButton("", (ImageIcon) resetIcon);
 	private final MyRoundRectButton zoom_in_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_in.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
-	private final MyRoundRectButton start_stop_button = new MyRoundRectButton("",  (ImageIcon) startCaptureIcon);
-	private final MyRoundRectButton coloredTableButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
-			Objects.requireNonNull(this.getClass().getResource("/resources/icons/coloredTable.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
-	private final JButton scrollEndButton = new JButton("", scroll2topIcon);
 
 	private JPanel homePagePanel;
 	private JPanel dataCapturePanel;
@@ -444,7 +441,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		
 		clearButton.setMaximumSize(new Dimension(25, 25));
 		clearButton.setToolTipText("清空");
-		clearButton.setPreferredSize(new Dimension(250, 250));
 		clearButton.setEnabled(false);
 		clearButton.setBorder(null);
 		clearButton.setActionCommand("清空按钮");
@@ -456,7 +452,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		toolPanel_1.add(toolPanel_1_panel);
 		
 		exportEspListButton.setToolTipText("存储ESP包");
-		exportEspListButton.setPreferredSize(new Dimension(250, 250));
 		exportEspListButton.setMaximumSize(new Dimension(25, 25));
 		exportEspListButton.setEnabled(true);
 		exportEspListButton.setBorder(null);

@@ -29,6 +29,7 @@ import javax.swing.table.TableCellEditor;
  *
  */
 public class JBoxTestCell extends AbstractCellEditor implements TableCellEditor {
+	private static final long serialVersionUID = 1L;
 	int row;
 	private JTable table;
 	private JPanel p1;
