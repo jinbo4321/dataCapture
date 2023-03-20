@@ -23,6 +23,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
+import java.io.Serial;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
@@ -72,6 +73,7 @@ import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 
 public class MainFrame extends JFrame implements ActionListener {
+	@Serial
 	private static final long serialVersionUID = 1L;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
@@ -134,7 +136,8 @@ public class MainFrame extends JFrame implements ActionListener {
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/ESP.png"))).getImage()));
 	private final MyRoundRectButton coloredTableButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/coloredTable.png"))).getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
-	private final JButton scrollEndButton = new JButton("", scroll2topIcon);
+	private final JButton scrollEndButton = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
+			Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2top.png"))).getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton zoom_out_button = new MyRoundRectButton("", new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_out.png"))).getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
 	private final MyRoundRectButton resetButton = new MyRoundRectButton("", (ImageIcon) resetIcon);
@@ -151,32 +154,33 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	private CardLayout contentPanelLayout;
 
+
 	private final String packetDetailText =
-			"\r\n" + "\r\n"  
-			+ "8 888888888o            .8.              ,o888888o.    8 8888     ,88' 8 8888888888   8888888 8888888888           8 888888888o.      8 8888888888   8888888 8888888888          .8.           8 8888 8 8888         \r\n"
-			+ "8 8888    `88.         .888.            8888     `88.  8 8888    ,88'  8 8888               8 8888                 8 8888    `^888.   8 8888               8 8888               .888.          8 8888 8 8888         \r\n"
-			+ "8 8888     `88        :88888.        ,8 8888       `8. 8 8888   ,88'   8 8888               8 8888                 8 8888        `88. 8 8888               8 8888              :88888.         8 8888 8 8888         \r\n"
-			+ "8 8888     ,88       . `88888.       88 8888           8 8888  ,88'    8 8888               8 8888                 8 8888         `88 8 8888               8 8888             . `88888.        8 8888 8 8888         \r\n"
-			+ "8 8888.   ,88'      .8. `88888.      88 8888           8 8888 ,88'     8 888888888888       8 8888                 8 8888          88 8 888888888888       8 8888            .8. `88888.       8 8888 8 8888         \r\n"
-			+ "8 888888888P'      .8`8. `88888.     88 8888           8 8888 88'      8 8888               8 8888                 8 8888          88 8 8888               8 8888           .8`8. `88888.      8 8888 8 8888         \r\n"
-			+ "8 8888            .8' `8. `88888.    88 8888           8 888888<       8 8888               8 8888                 8 8888         ,88 8 8888               8 8888          .8' `8. `88888.     8 8888 8 8888         \r\n"
-			+ "8 8888           .8'   `8. `88888.   `8 8888       .8' 8 8888 `Y8.     8 8888               8 8888                 8 8888        ,88' 8 8888               8 8888         .8'   `8. `88888.    8 8888 8 8888         \r\n"
-			+ "8 8888          .888888888. `88888.     8888     ,88'  8 8888   `Y8.   8 8888               8 8888                 8 8888    ,o88P'   8 8888               8 8888        .888888888. `88888.   8 8888 8 8888         \r\n"
-			+ "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 888888888P'      8 888888888888       8 8888       .8'       `8. `88888.  8 8888 8 888888888888 \r\n"
-			+ "                                                                                                                                                                                                                     \r\n";
-    private final String packetHexText =
-			"\r\n" + "\r\n"  
-            + "8 888888888o            .8.              ,o888888o.    8 8888     ,88' 8 8888888888   8888888 8888888888           8 8888        8 8 8888888888   `8.`8888.      ,8' \r\n"
-            + "8 8888    `88.         .888.            8888     `88.  8 8888    ,88'  8 8888               8 8888                 8 8888        8 8 8888          `8.`8888.    ,8'  \r\n"
-            + "8 8888     `88        :88888.        ,8 8888       `8. 8 8888   ,88'   8 8888               8 8888                 8 8888        8 8 8888           `8.`8888.  ,8'   \r\n"
-            + "8 8888     ,88       . `88888.       88 8888           8 8888  ,88'    8 8888               8 8888                 8 8888        8 8 8888            `8.`8888.,8'    \r\n"
-            + "8 8888.   ,88'      .8. `88888.      88 8888           8 8888 ,88'     8 888888888888       8 8888                 8 8888        8 8 888888888888     `8.`88888'     \r\n"
-            + "8 888888888P'      .8`8. `88888.     88 8888           8 8888 88'      8 8888               8 8888                 8 8888        8 8 8888             .88.`8888.     \r\n"
-            + "8 8888            .8' `8. `88888.    88 8888           8 888888<       8 8888               8 8888                 8 8888888888888 8 8888            .8'`8.`8888.    \r\n"
-            + "8 8888           .8'   `8. `88888.   `8 8888       .8' 8 8888 `Y8.     8 8888               8 8888                 8 8888        8 8 8888           .8'  `8.`8888.   \r\n"
-            + "8 8888          .888888888. `88888.     8888     ,88'  8 8888   `Y8.   8 8888               8 8888                 8 8888        8 8 8888          .8'    `8.`8888.  \r\n"
-            + "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 8888        8 8 888888888888 .8'      `8.`8888. \r\n"
-            + "                                                                                                                                                                     \r\n";
+			"\r\n" + "\r\n"
+					+ "8 888888888o            .8.              ,o888888o.    8 8888     ,88' 8 8888888888   8888888 8888888888           8 888888888o.      8 8888888888   8888888 8888888888          .8.           8 8888 8 8888         \r\n"
+					+ "8 8888    `88.         .888.            8888     `88.  8 8888    ,88'  8 8888               8 8888                 8 8888    `^888.   8 8888               8 8888               .888.          8 8888 8 8888         \r\n"
+					+ "8 8888     `88        :88888.        ,8 8888       `8. 8 8888   ,88'   8 8888               8 8888                 8 8888        `88. 8 8888               8 8888              :88888.         8 8888 8 8888         \r\n"
+					+ "8 8888     ,88       . `88888.       88 8888           8 8888  ,88'    8 8888               8 8888                 8 8888         `88 8 8888               8 8888             . `88888.        8 8888 8 8888         \r\n"
+					+ "8 8888.   ,88'      .8. `88888.      88 8888           8 8888 ,88'     8 888888888888       8 8888                 8 8888          88 8 888888888888       8 8888            .8. `88888.       8 8888 8 8888         \r\n"
+					+ "8 888888888P'      .8`8. `88888.     88 8888           8 8888 88'      8 8888               8 8888                 8 8888          88 8 8888               8 8888           .8`8. `88888.      8 8888 8 8888         \r\n"
+					+ "8 8888            .8' `8. `88888.    88 8888           8 888888<       8 8888               8 8888                 8 8888         ,88 8 8888               8 8888          .8' `8. `88888.     8 8888 8 8888         \r\n"
+					+ "8 8888           .8'   `8. `88888.   `8 8888       .8' 8 8888 `Y8.     8 8888               8 8888                 8 8888        ,88' 8 8888               8 8888         .8'   `8. `88888.    8 8888 8 8888         \r\n"
+					+ "8 8888          .888888888. `88888.     8888     ,88'  8 8888   `Y8.   8 8888               8 8888                 8 8888    ,o88P'   8 8888               8 8888        .888888888. `88888.   8 8888 8 8888         \r\n"
+					+ "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 888888888P'      8 888888888888       8 8888       .8'       `8. `88888.  8 8888 8 888888888888 \r\n"
+					+ "                                                                                                                                                                                                                     \r\n";
+	private final String packetHexText =
+			"\r\n" + "\r\n"
+					+ "8 888888888o            .8.              ,o888888o.    8 8888     ,88' 8 8888888888   8888888 8888888888           8 8888        8 8 8888888888   `8.`8888.      ,8' \r\n"
+					+ "8 8888    `88.         .888.            8888     `88.  8 8888    ,88'  8 8888               8 8888                 8 8888        8 8 8888          `8.`8888.    ,8'  \r\n"
+					+ "8 8888     `88        :88888.        ,8 8888       `8. 8 8888   ,88'   8 8888               8 8888                 8 8888        8 8 8888           `8.`8888.  ,8'   \r\n"
+					+ "8 8888     ,88       . `88888.       88 8888           8 8888  ,88'    8 8888               8 8888                 8 8888        8 8 8888            `8.`8888.,8'    \r\n"
+					+ "8 8888.   ,88'      .8. `88888.      88 8888           8 8888 ,88'     8 888888888888       8 8888                 8 8888        8 8 888888888888     `8.`88888'     \r\n"
+					+ "8 888888888P'      .8`8. `88888.     88 8888           8 8888 88'      8 8888               8 8888                 8 8888        8 8 8888             .88.`8888.     \r\n"
+					+ "8 8888            .8' `8. `88888.    88 8888           8 888888<       8 8888               8 8888                 8 8888888888888 8 8888            .8'`8.`8888.    \r\n"
+					+ "8 8888           .8'   `8. `88888.   `8 8888       .8' 8 8888 `Y8.     8 8888               8 8888                 8 8888        8 8 8888           .8'  `8.`8888.   \r\n"
+					+ "8 8888          .888888888. `88888.     8888     ,88'  8 8888   `Y8.   8 8888               8 8888                 8 8888        8 8 8888          .8'    `8.`8888.  \r\n"
+					+ "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 8888        8 8 888888888888 .8'      `8.`8888. \r\n"
+					+ "                                                                                                                                                                     \r\n";
 	private String packetDisplayStyle;
 	private final String[] items = {"--请选择--", "wired", "wireless"};
 	private final String[] columnNames = {"No.", "Time", "Source", "Destination", "Protocol", "Length", "Info"};
@@ -230,6 +234,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		initializeUI(); // 初始化程序
 		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0){
+			@Serial
 			private static final long serialVersionUID = 1L;
 			@Override
 			public boolean isCellEditable(int row, int column) {
@@ -281,18 +286,17 @@ public class MainFrame extends JFrame implements ActionListener {
 		this.getContentPane().setLayout(new BorderLayout(0, 0));	// new BorderLayout(h_gap, v_gap)，h_gap、v_gap代表水平间距、垂直间距
 		this.setIconImage(logoIcon);
 		this.setTitle("IpsecCapture");
-		this.setBackground(SystemColor.textHighlight);
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);// 添加框架的关闭事件处理
 		this.setSize(1090, 700);
 		this.setLocationRelativeTo(null);
+		headerMenuBar.setBorderPainted(false);
 		headerMenuBar.setPreferredSize(new Dimension(0, 30));
-		
 		headerMenuBar.setBorder(null);
 		headerMenuBar.setAutoscrolls(true);
-		headerMenuBar.setBackground(SystemColor.window);
+		headerMenuBar.setBackground(Color.WHITE);
 
 		fileMenu.setActionCommand("文件(F)");
-		fileMenu.setBackground(new Color(250,250,250));
+		fileMenu.setBackground(new Color(250, 250, 250, 0));
 		fileMenu.setBorder(null);
 		headerMenuBar.add(fileMenu);
 
@@ -320,7 +324,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
 		settingsMenu.setActionCommand("设置(S)");
 		settingsMenu.setBorder(null); 
-		settingsMenu.setBackground(new Color(250,250,250));
+		settingsMenu.setBackground(new Color(250, 250, 250, 0));
 		headerMenuBar.add(settingsMenu);
 		
 		clearItem.setBorder(null);
@@ -332,7 +336,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		analysisMenu.setActionCommand("分析(A)");
 		analysisMenu.setBorder(null);
-		analysisMenu.setBackground(new Color(250,250,250));
+		analysisMenu.setBackground(new Color(250, 250, 250, 0));
 		headerMenuBar.add(analysisMenu);
 
 		ipsecAnalysis.setFont(new Font("微软雅黑", Font.PLAIN, 12));
@@ -346,7 +350,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		extractESPDataMenuItem.setActionCommand("分析(A)");
 		analysisMenu.add(extractESPDataMenuItem);
 
-		helpMenu.setBackground(new Color(250,250,250));
+		helpMenu.setBackground(new Color(250, 250, 250, 0));
 		helpMenu.setBorder(null);
 		headerMenuBar.add(helpMenu);
 		
@@ -668,14 +672,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_6.setOpaque(false);
 		panel_4.add(panel_6, BorderLayout.SOUTH);
 		panel_6.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-		String homePageLogoText = "\n" + "\n" +
-				"!  ██╗██████╗ ███████╗███████╗ ██████╗              ██████╗ █████╗ ██████╗ ████████╗██╗   ██╗██████╗ ███████╗\n" +
-				"!  ██║██╔══██╗██╔════╝██╔════╝██╔════╝             ██╔════╝██╔══██╗██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██╔════╝\n" +
-				"!  ██║██████╔╝███████╗█████╗  ██║                  ██║     ███████║██████╔╝   ██║   ██║   ██║██████╔╝█████╗  \n" +
-				"!  ██║██╔═══╝ ╚════██║██╔══╝  ██║                  ██║     ██╔══██║██╔═══╝    ██║   ██║   ██║██╔══██╗██╔══╝  \n" +
-				"!  ██║██║     ███████║███████╗╚██████╗             ╚██████╗██║  ██║██║        ██║   ╚██████╔╝██║  ██║███████╗\n" +
-				"!  ╚═╝╚═╝     ╚══════╝╚══════╝ ╚═════╝              ╚═════╝╚═╝  ╚═╝╚═╝        ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝\n";
-		
 		panel_6.add(textLogoLabel);
 		
 		Component horizontalGlue_5_1 = Box.createHorizontalGlue();
@@ -1053,6 +1049,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
     	// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
         DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(), new Object[]{"网络设备","设备名称", "数据流"}) {
+			@Serial
 			private static final long serialVersionUID = 1L;
 			@Override
             public boolean isCellEditable(int row, int column) {

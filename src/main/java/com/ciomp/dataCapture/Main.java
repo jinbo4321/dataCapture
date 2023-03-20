@@ -55,36 +55,39 @@ public class Main extends JWindow{
 		panel_1.add(lblIpseccapture);
 		
 		JTextArea txtrAnEffectiveTool = new JTextArea();
-		txtrAnEffectiveTool.setEditable(false);
+		txtrAnEffectiveTool.setBackground(new Color(0,0,0,0));
 		txtrAnEffectiveTool.setFont(new Font("Franklin Gothic Heavy", Font.PLAIN, 16));
 		txtrAnEffectiveTool.setForeground(Color.CYAN);
-		txtrAnEffectiveTool.setOpaque(false);
 		txtrAnEffectiveTool.setText("An effective tool for capturing\r\nand  analyzing  Ipsec  packets");
 		txtrAnEffectiveTool.setBounds(10, 109, 235, 55);
+		txtrAnEffectiveTool.setBorder(null);
 		panel_1.add(txtrAnEffectiveTool);
 		
 		JTextArea txtrCiompSoftware = new JTextArea();
 		txtrCiompSoftware.setText("@2022-2022 Ciomp software center\r\nAll rights reserved");
-		txtrCiompSoftware.setOpaque(false);
+		txtrCiompSoftware.setBackground(new Color(0,0,0,0));
 		txtrCiompSoftware.setForeground(Color.CYAN);
 		txtrCiompSoftware.setFont(new Font("Bookman Old Style", Font.PLAIN, 12));
 		txtrCiompSoftware.setEditable(false);
 		txtrCiompSoftware.setBounds(20, 161, 225, 40);
+		txtrCiompSoftware.setBorder(null);
 		panel_1.add(txtrCiompSoftware);
 		
 		JTextArea txtrWhileHappinessMay = new JTextArea();
+		txtrWhileHappinessMay.setBackground(new Color(0,0,0,0));
 		txtrWhileHappinessMay.setText("While happiness  may be more compl-\r\nex  for us,  the solution  is the same as \r\never. Happiness isn’t about what happ-\r\nens to us--- it’s about how we perceive \r\nwhat  happens to  us.  It’s the knack of \r\nfinding  a positive  for  every  negative, \r\nand  viewing  a setback as  a challenge. \r\nIt’s not wishing for what we don’t have, \r\nbut enjoying what we do possess.");
-		txtrWhileHappinessMay.setOpaque(false);
 		txtrWhileHappinessMay.setForeground(Color.CYAN);
 		txtrWhileHappinessMay.setFont(new Font("Bookman Old Style", Font.PLAIN, 10));
 		txtrWhileHappinessMay.setEditable(false);
 		txtrWhileHappinessMay.setBounds(20, 250, 202, 124);
+		txtrWhileHappinessMay.setBorder(null);
 		panel_1.add(txtrWhileHappinessMay);
 		
 		JLabel lblNewLabel_2 = new JLabel("正在初始化...");
 		lblNewLabel_2.setFont(new Font("华文中宋", Font.PLAIN, 12));
 		lblNewLabel_2.setForeground(Color.CYAN);
 		lblNewLabel_2.setBounds(20, 211, 215, 29);
+		lblNewLabel_2.setBorder(null);
 		panel_1.add(lblNewLabel_2);
 		JLabel lblNewLabel = new JLabel(new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/icons/bkg.png")).getImage().getScaledInstance(600, 400, Image.SCALE_DEFAULT)));
 		lblNewLabel.setBounds(0, 0, 600, 400);
@@ -117,26 +120,31 @@ public class Main extends JWindow{
 	}
 	
 	public static void main(String[]  args) {
-		try {
-			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";	// Windows风格
-//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
-//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
+//		try {
+////			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";	// Windows风格
+////			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
+////			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
 //			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
 //			UIManager.setLookAndFeel(lookAndFeel);
-			UIManager.setLookAndFeel( new NimbusLookAndFeel() );
-		} 
-//		catch (ClassNotFoundException e) {
+//			
+//		} catch (ClassNotFoundException e) {
 //			e.printStackTrace();	// TODO Auto-generated catch block
 //		} 
-//		catch (InstantiationException e) {
+//		  catch (InstantiationException e) {
 //			e.printStackTrace();	// TODO Auto-generated catch block
 //		} 
-//		catch (IllegalAccessException e) {
+//		  catch (IllegalAccessException e) {
 //			e.printStackTrace();	// TODO Auto-generated catch block
-//		} 
-		catch (UnsupportedLookAndFeelException e) {
-			e.printStackTrace();	// TODO Auto-generated catch block
-		}
+//		} catch (UnsupportedLookAndFeelException e) {
+//			e.printStackTrace();	// TODO Auto-generated catch block
+//		}
+		
+//		try {
+//			UIManager.setLookAndFeel( new NimbusLookAndFeel() );
+//		} catch (UnsupportedLookAndFeelException e) {
+//			e.printStackTrace();	// TODO Auto-generated catch block
+//		}
+		
 		new Main();
 	}
 }
