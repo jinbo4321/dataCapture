@@ -3,8 +3,10 @@ package com.ciomp.dataCapture.packetCaptureTest.frame;
 import jpcap.JpcapCaptor;
 import jpcap.packet.IPPacket;
 import jpcap.packet.Packet;
- 
+import jpcap.packet.UDPPacket;
+
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Vector;
  
 public class JpCapPacket {
@@ -37,6 +39,34 @@ public class JpCapPacket {
 //                System.out.println("NF:Nore Fragment: " + ip.more_frag);
 //                System.out.println("片偏移：" + ip.offset);
 //                System.out.println("生存时间：" + ip.hop_limit);
+                
+
+                if (packet instanceof UDPPacket && ((UDPPacket)packet).dst_port == 500) {
+                    // 检查数据包是否包含 ISAKMP 协议
+                    byte[] data = packet.data;
+                    if (data[0] == 0x01 && data[1] == 0x00) {
+                        // 解析 SA Payload
+                        ArrayList<Integer> transforms = new ArrayList<Integer>();
+                        int saPayloadLength = ((data[4] & 0xff) << 8) | (data[5] & 0xff);
+                        int payloadType = (data[8] & 0xff);
+                        if (payloadType == 33) { // SA Payload
+                            int transformLength = ((data[12] & 0xff) << 8) | (data[13] & 0xff);
+                            int transformType = (data[14] & 0xff);
+                            int transformID = ((data[16] & 0xff) << 8) | (data[17] & 0xff);
+                            transforms.add(transformType);
+                            // 解析 Transform Attributes
+                            int attributeLength = ((data[20] & 0xff) << 8) | (data[21] & 0xff);
+                            int attributeType = (data[22] & 0xff);
+                            if (attributeType == 2) { // Encryption Algorithm
+                                int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
+                                System.out.println("Encryption algorithm: " + algorithmID);
+                            } else if (attributeType == 3) { // Hash Algorithm
+                                int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
+                                System.out.println("Hash algorithm: " + algorithmID);
+                            }
+                        }
+                    }
+                }
  
                 String protocol = "";
                 switch (Integer.valueOf(ip.protocol)) {

@@ -59,6 +59,7 @@ public class CaptureServicePcap4j {
     private String devName;
     private String dev;
     private boolean validFilterExpression;
+    private String filterExpression;
     String[] hexData;
 
 	PacketProperty currentPacketProperty;
@@ -211,10 +212,7 @@ public class CaptureServicePcap4j {
         listener = new PacketListener() {    
     	    int num = 0; // packet table序号
     		@Override
-    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet
-	    	    if(num == 3031) {
-	    	    	System.out.print(packet);
-	    	    }						
+    		public void gotPacket(PcapPacket packet) {	// handle  loop获取到的packet			
     			PacketProperty packetProperty = PacketHandle.Pipeline(packet);
     			PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
     	        num++;
@@ -224,6 +222,50 @@ public class CaptureServicePcap4j {
     	        if (validFilterExpression){
     	            filterAdd(packetProperty);
     	        }
+    	        
+    	        
+
+                byte[] data = packet.getRawData();
+                if (data[0] == 0x01 && data[1] == 0x00) {
+                    // 解析 SA Payload
+                    ArrayList<Integer> transforms = new ArrayList<Integer>();
+                    int saPayloadLength = ((data[4] & 0xff) << 8) | (data[5] & 0xff);
+                    int payloadType = (data[8] & 0xff);
+                    System.out.println("payloadType: " + payloadType);
+                    if (payloadType == 33) { // SA Payload
+                        int transformLength = ((data[12] & 0xff) << 8) | (data[13] & 0xff);
+                        int transformType = (data[14] & 0xff);
+                        int transformID = ((data[16] & 0xff) << 8) | (data[17] & 0xff);
+                        transforms.add(transformType);
+                        // 解析 Transform Attributes
+                        int attributeLength = ((data[20] & 0xff) << 8) | (data[21] & 0xff);
+                        int attributeType = (data[22] & 0xff);
+                        if (attributeType == 2) { // Encryption Algorithm
+                            int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
+                            System.out.println("Encryption algorithm: " + algorithmID);
+                        } else if (attributeType == 3) { // Hash Algorithm
+                            int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
+                            System.out.println("Hash algorithm: " + algorithmID);
+                        }
+                    }
+                }
+                if(num<1900 && num>1180) {
+                    System.out.println("_________________" + num + "______________________");
+                    System.out.println(TypeHandle.BytesToHex(packet.getRawData())[59]);
+                    System.out.println(TypeHandle.BytesToHex(packet.getRawData())[34]);
+                    System.out.println(TypeHandle.BytesToHex(packet.getRawData())[35]);
+                    System.out.println(TypeHandle.BytesToHex(packet.getRawData())[36]);
+                    System.out.println(TypeHandle.BytesToHex(packet.getRawData())[37]);
+                }
+                
+				String[] hex = TypeHandle.BytesToHex(packet.getRawData());
+				if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
+					System.out.println(hex[59]);
+					System.out.println(hex[34]);
+					System.out.println(hex[35]);
+					System.out.println(hex[36]);
+					System.out.println(hex[37]);
+				}
     		}
     	};
         staticPcap.loop(-1, listener);
@@ -389,6 +431,7 @@ public class CaptureServicePcap4j {
     }
 
     public boolean setNewFilterExpression(String exp){
+        filterExpression = exp;
 		checkFilter();
         if (!validFilterExpression) return false;
         synchronized (this){
@@ -400,6 +443,8 @@ public class CaptureServicePcap4j {
         }
         return true;
     }
+    
+    
 
     private void filterAdd(PacketProperty packetProperty) {
         showList.add(packetProperty);
@@ -529,6 +574,13 @@ public class CaptureServicePcap4j {
 
         byte lineLimit = 16; // 每行字符数
         byte batchLimit = 8; // 每行没批字符数
+        
+		System.out.println(hex[59]);
+		System.out.println(hex[34]);
+		System.out.println(hex[35]);
+		System.out.println(hex[36]);
+		System.out.println(hex[37]);
+		System.out.println(this.currentPacketProperty.getInfo().getProtocol());
         
         for (int i = 0; i < hex.length; i++) {
     		if((i+1) % batchLimit == 0) {

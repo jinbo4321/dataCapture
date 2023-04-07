@@ -28,6 +28,56 @@ import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 
 public class PacketHandle {
+	
+	/**
+		// 加密算法 定义编号
+	 	#define ENC_DES_CBC             1
+		#define ENC_IDEA_CBC            2
+		#define ENC_BLOWFISH_CBC        3
+		#define ENC_RC5_R16_B64_CBC     4
+		#define ENC_3DES_CBC            5
+		#define ENC_CAST_CBC            6
+		#define ENC_AES_CBC             7
+		#define ENC_CAMELLIA_CBC        8
+		#define ENC_SM4_CBC_DEPRECATED  127
+		#define ENC_SM1_CBC             128
+		#define ENC_SM4_CBC             129
+		static const value_string ike_attr_enc_algo[] = {
+		  { 0,                          "RESERVED" },
+		  { ENC_DES_CBC,                "DES-CBC" },
+		  { ENC_IDEA_CBC,               "IDEA-CBC" },
+		  { ENC_BLOWFISH_CBC,           "BLOWFISH-CBC" },
+		  { ENC_RC5_R16_B64_CBC,        "RC5-R16-B64-CBC" },
+		  { ENC_3DES_CBC,               "3DES-CBC" },
+		  { ENC_CAST_CBC,               "CAST-CBC" },
+		  { ENC_AES_CBC,                "AES-CBC" },
+		  { ENC_CAMELLIA_CBC,           "CAMELLIA-CBC" },
+		  { ENC_SM4_CBC_DEPRECATED,     "SM4-CBC (DEPRECATED)" },
+		  { ENC_SM1_CBC,                "SM1-CBC" },
+		  { ENC_SM4_CBC,                "SM4-CBC" },
+		  { 0,  NULL },
+		};
+		
+		// hash 定义编号
+		#define HMAC_MD5        1
+		#define HMAC_SHA        2
+		#define HMAC_TIGER      3
+		#define HMAC_SHA2_256   4
+		#define HMAC_SHA2_384   5
+		#define HMAC_SHA2_512   6
+		#define HMAC_SM3        20
+		static const value_string ike_attr_hash_algo[] = {
+		  { 0,                  "RESERVED" },
+		  { HMAC_MD5,           "MD5" },
+		  { HMAC_SHA,           "SHA" },
+		  { HMAC_TIGER,         "TIGER" },
+		  { HMAC_SHA2_256,      "SHA2-256" },
+		  { HMAC_SHA2_384,      "SHA2-384" },
+		  { HMAC_SHA2_512,      "SHA2-512" },
+		  { HMAC_SM3,           "SM3" },
+		  { 0,  NULL },
+		};
+	 * */
 
 	public static PacketProperty Pipeline(PcapPacket packet) {
 		PacketProperty packetProperty = new PacketProperty();
@@ -73,9 +123,6 @@ public class PacketHandle {
 				packetInfoProperty.setInfo(ipv4PPacket.description());
 
 				packetHeaderProperty.getHeader().add(ipv4PPacket);
-//				String ipIns  = IpNumber.getInstance(ipv4PPacket.getProtocol()).toString();
-//				String protocolName = ipIns.substring(ipIns.indexOf("([")+1,ipIns.indexOf(")"));
-//				packetInfoProperty.setProtocol(protocolName);
 
 				if (packet.contains(UdpPacket.class)) {
 					UdpPPacket udpPPacket = new UdpPPacket();
@@ -90,13 +137,17 @@ public class PacketHandle {
 			                new Color(0xDAEEFF),
 			                new Color(0xB7DCFF)
 						);
-
+					
 					packetHeaderProperty.getHeader().add(udpPPacket);
-
-//                    if (this.packet.contains(DnsPacket.class)) {
-//                        DnsPPacket dnsPPacket = new DnsPPacket();
-//                        this.ArrayHandle(dnsPPacket);
-//                    }  // todo dns 实现
+					String[] hex = packetDataProperty.getHex();
+					if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
+						packetInfoProperty.setProtocol("ISAKMP");
+						packetProperty.displayColors = new DisplayColors(
+				                new Color(0x70A4FF),	// selected color
+				                new Color(0x70E0FF),	// unselected color
+				                new Color(0x70C1FF)		// hovered color
+							);
+					}
 				} else if (packet.contains(TcpPacket.class)) {
 					TcpPPacket tcpPPacket = new TcpPPacket();
 					tcpPPacket.Parse(packet);
@@ -204,7 +255,7 @@ public class PacketHandle {
 
 				packetHeaderProperty.getHeader().add(ipv6PPacket);
 
-				// todo 添加更多协议支持，icmpv6
+				// TODO: 添加更多协议支持，icmpv6
 			}
 		}
 
