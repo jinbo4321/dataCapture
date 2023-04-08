@@ -97,6 +97,12 @@ public class PacketHandle {
 			packetInfoProperty.setDst(ethernetPPacket.getDstAddr());
 			packetInfoProperty.setProtocol("Ethernet");
 			packetInfoProperty.setInfo(ethernetPPacket.description());
+			
+			packetProperty.displayColors = new DisplayColors(
+		            new Color(0xFC5D41),
+		            new Color(0xFF8570),
+		            new Color(0xFD6E55)
+				);
 
 			packetHeaderProperty.getHeader().add(ethernetPPacket);
 
@@ -133,9 +139,9 @@ public class PacketHandle {
 					packetInfoProperty.setInfo(udpPPacket.description());
 
 					packetProperty.displayColors = new DisplayColors(
-			                new Color(0xBACBD9),
-			                new Color(0xDAEEFF),
-			                new Color(0xB7DCFF)
+			                new Color(0x29AC92),	// selected color
+			                new Color(0x6BE5CF),	// unselected color
+			                new Color(0x34DBB9)		// hovered color
 						);
 					
 					packetHeaderProperty.getHeader().add(udpPPacket);
@@ -155,6 +161,12 @@ public class PacketHandle {
 					packetInfoProperty.setDst(packetInfoProperty.getDst() + ":" + tcpPPacket.getDstPort());
 					packetInfoProperty.setProtocol("TCP");
 					packetInfoProperty.setInfo(tcpPPacket.description());
+
+					packetProperty.displayColors = new DisplayColors(
+				            new Color(0xB441FF),
+				            new Color(0xC870FF),
+				            new Color(0xA955FF)
+						);
 
 					packetHeaderProperty.getHeader().add(tcpPPacket);
 

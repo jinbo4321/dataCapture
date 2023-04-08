@@ -16,6 +16,8 @@ import java.awt.SystemColor;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -33,9 +35,12 @@ import javax.swing.Box;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
+//import javax.swing.JComboBox;
 import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -53,15 +58,12 @@ import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-//import javax.swing.JComboBox;
 
 import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
@@ -71,6 +73,8 @@ import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
+import javax.swing.border.SoftBevelBorder;
+import javax.swing.border.BevelBorder;
 
 public class MainFrame extends JFrame implements ActionListener {
 	@Serial
@@ -149,6 +153,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final JPanel welcomePanel = new JPanel();
 
 	public static JTextField captureFilterField;
+	public static MyFilterJComboBox filterComboBox;
 
 	private DisplayStyleSetPopup displayStyleSetPopup;
 
@@ -255,7 +260,6 @@ public class MainFrame extends JFrame implements ActionListener {
         
         // 设置UI
         initialButtons();
-        initialFilterBar();
 
 		// 初始化devices列表
         initialDevicesTable();
@@ -359,6 +363,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		helpItem.setActionCommand("帮助(H)");
 		helpMenu.add(helpItem);
 
+		contentPanelLayout = new CardLayout(0, 0);
+		contentPanel = new JPanel(contentPanelLayout);
+		contentPanel.setOpaque(false);
+		contentPanel.setSize(new Dimension(0, 18));
+		contentPanel.setBackground(SystemColor.window);
+
 		JPanel toolPanel_1 = new JPanel();
 		toolPanel_1.setBackground(SystemColor.window);
 		toolPanel_1.setPreferredSize(new Dimension(10, 50));
@@ -416,26 +426,76 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		filterLabel.setForeground(Color.BLACK);
 		filterLabel.setBackground(SystemColor.window);
-		filterLabel.setBorder(null);
-		filterLabel.setMinimumSize(new Dimension(10, 10));
-		filterLabel.setMaximumSize(new Dimension(32767, 32767));
-		filterLabel.setPreferredSize(new Dimension(80, 10));
+		filterLabel.setPreferredSize(new Dimension(80, 19));
 		filterLabel.setFont(new Font("Georgia", Font.PLAIN, 12));
-
-		contentPanelLayout = new CardLayout(0, 0);
-		contentPanel = new JPanel(contentPanelLayout);
-		contentPanel.setOpaque(false);
-		contentPanel.setSize(new Dimension(0, 18));
-		contentPanel.setBackground(SystemColor.window);
 		toolPanel_1_panel.add(filterLabel, BorderLayout.WEST);
+		
+		JLayeredPane filterLayeredPane = new JLayeredPane();
+		toolPanel_1_panel.add(filterLayeredPane, BorderLayout.CENTER);
+		filterLayeredPane.setLayout(new BorderLayout(0, 0));
+		
+		JLabel filterPlaceholder = setPlaceholder("  --请输入过滤条件--");
+		filterPlaceholder.setPreferredSize(new Dimension(34, 23));
+		
+		filterLayeredPane.add(filterPlaceholder, BorderLayout.SOUTH);
+		filterComboBox = new MyFilterJComboBox(6,6,0,0,0);
+		filterComboBox.setPreferredSize(new Dimension(34, 23));
+		filterComboBox.setSelectedIndex(-1);
+		filterComboBox.setBackground(Color.WHITE);
+		filterComboBox.setBorder(new LineBorder(new Color(0, 0, 0)));
+		filterComboBox.setEditable(true);
+		filterComboBox.getEditor().getEditorComponent().addFocusListener(new FocusListener() {
+			// 输入时，将提示语句设置为不显示
+			@Override
+			public void focusGained(FocusEvent e) {
+				filterPlaceholder.setVisible(false);
+			}
+			@Override
+			public void focusLost(FocusEvent e) {
+				JTextField textField = (JTextField) e.getComponent();
+				String text = textField.getText();
+				if (text == null || text.length() == 0) {
+					filterPlaceholder.setVisible(true);
+				}
+			}
+		});
+		filterLayeredPane.add(filterComboBox, BorderLayout.NORTH);
 
-		captureFilterField = new MyRoundJTextField(6, 6, 0, 0, 0);
-		captureFilterField.addFocusListener(new JTextFieldHintListener(captureFilterField, "    条件过滤器"));
-		captureFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
-		captureFilterField.setPreferredSize(new Dimension(7, 18));
-		captureFilterField.setBackground(SystemColor.window);
-		captureFilterField.setColumns(10);
-		toolPanel_1_panel.add(captureFilterField, BorderLayout.CENTER);
+////		MyRoundJComboBox filterBox = new MyRoundJComboBox(6, 6, 0, 0, 0);
+////		filterBox.addFocusListener(new JComboBoxHintListener(filterBox, "    条件过滤器"));
+//		JComboBox<String> filterBox = new JComboBox<>();
+//		String[] names = { "admin", "1001", "1002" };
+//		filterBox.setModel(new DefaultComboBoxModel<>(names));
+//		JLabel mask1 = setPlaceholder("-请输入用户-");
+//		filterBox.setEditable(true); // 设置JComboBox可编辑
+//		filterBox.setSelectedIndex(-1); // 设置JComboBox默认为空
+////		toolPanel_1_panel.add(mask1);
+////		toolPanel_1_panel.add(filterBox);// 用户输入框添加监听
+//		filterBox.getEditor().getEditorComponent().addFocusListener(new FocusListener() {
+//			// 输入时，将提示语句设置为不显示
+//			// @Override
+//			public void focusGained(FocusEvent e) {
+//				mask1.setVisible(false);
+//			}
+//
+//			@Override
+//			public void focusLost(FocusEvent e) {
+//				JTextField textField = (JTextField) e.getComponent();
+//				String text = textField.getText();
+//				if (text == null || text.length() == 0) {
+//					mask1.setVisible(true);
+//				}
+//			}
+//		});
+		
+		
+//		captureFilterField = new MyRoundJTextField(6, 6, 0, 0, 0);
+//		captureFilterField.addFocusListener(new JTextFieldHintListener(captureFilterField, "    条件过滤器"));
+//		captureFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
+//		captureFilterField.setPreferredSize(new Dimension(7, 18));
+//		captureFilterField.setBackground(SystemColor.window);
+//		captureFilterField.setColumns(10);
+//		toolPanel_1_panel.add(captureFilterField, BorderLayout.CENTER);
 
 		toolPanel_1.add(toolPanel_1_bar);
 
@@ -461,14 +521,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		exportEspListButton.setBorder(null);
 		exportEspListButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(exportEspListButton);
-
-		Component verticalGlue_4 = Box.createVerticalGlue();
-		verticalGlue_4.setPreferredSize(new Dimension(0, 2));
-		toolPanel_1_panel.add(verticalGlue_4, BorderLayout.NORTH);
-
-		Component verticalGlue_5 = Box.createVerticalGlue();
-		verticalGlue_5.setPreferredSize(new Dimension(0, 2));
-		toolPanel_1_panel.add(verticalGlue_5, BorderLayout.SOUTH);
 
 		JPanel panel_19 = new JPanel();
 		panel_19.setOpaque(false);
@@ -1013,32 +1065,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveBinAsTextMenuItem.addActionListener(this);
 		extractESPDataMenuItem.addActionListener(this);
 	}
-	
-	/**
-	 * 初始化filter栏
-	 * */
-    private void initialFilterBar() {
-        captureFilterField.getDocument().addDocumentListener(new DocumentListener() {
-            private void setFilter() {
-                if (captureService.setNewFilterExpression(captureFilterField.getText()))
-                	captureFilterField.putClientProperty("JComponent.outline", "");
-                else
-                	captureFilterField.putClientProperty("JComponent.outline", "error");
-            }
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                setFilter();
-            }
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                setFilter();
-            }
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                setFilter();
-            }
-        });
-    }
     
     /**
      * 初始化homePage的设备列表表格，并监听事件
@@ -1482,6 +1508,16 @@ public class MainFrame extends JFrame implements ActionListener {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+	}
+	
+	// 设置输入提示
+	private static JLabel setPlaceholder(String text) {
+		JLabel mask = new JLabel();
+		mask.setText(text);
+		mask.setForeground(Color.lightGray);
+		mask.setFont(new Font("宋体", 0, 12));
+		mask.setBounds(0, 20, 80, 19);
+		return mask;
 	}
 	
 	public class FileLoadThread extends Thread {

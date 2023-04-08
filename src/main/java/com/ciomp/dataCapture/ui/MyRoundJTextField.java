@@ -24,7 +24,6 @@ public class MyRoundJTextField extends JTextField{
         this.r = r;
         this.g = g;
         this.b = b;
-        
     }
     
     @Override

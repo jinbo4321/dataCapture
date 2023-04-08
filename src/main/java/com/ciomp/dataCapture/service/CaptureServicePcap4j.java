@@ -259,13 +259,15 @@ public class CaptureServicePcap4j {
                 }
                 
 				String[] hex = TypeHandle.BytesToHex(packet.getRawData());
-				if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
-					System.out.println(hex[59]);
-					System.out.println(hex[34]);
-					System.out.println(hex[35]);
-					System.out.println(hex[36]);
-					System.out.println(hex[37]);
-				}
+				try {
+					if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
+						System.out.println(hex[59]);
+						System.out.println(hex[34]);
+						System.out.println(hex[35]);
+						System.out.println(hex[36]);
+						System.out.println(hex[37]);
+					}
+				} catch(ArrayIndexOutOfBoundsException e) {}
     		}
     	};
         staticPcap.loop(-1, listener);
@@ -575,12 +577,14 @@ public class CaptureServicePcap4j {
         byte lineLimit = 16; // 每行字符数
         byte batchLimit = 8; // 每行没批字符数
         
-		System.out.println(hex[59]);
-		System.out.println(hex[34]);
-		System.out.println(hex[35]);
-		System.out.println(hex[36]);
-		System.out.println(hex[37]);
-		System.out.println(this.currentPacketProperty.getInfo().getProtocol());
+        try {
+			System.out.println(hex[59]);
+			System.out.println(hex[34]);
+			System.out.println(hex[35]);
+			System.out.println(hex[36]);
+			System.out.println(hex[37]);
+			System.out.println(this.currentPacketProperty.getInfo().getProtocol());
+        } catch(ArrayIndexOutOfBoundsException e) {}
         
         for (int i = 0; i < hex.length; i++) {
     		if((i+1) % batchLimit == 0) {
