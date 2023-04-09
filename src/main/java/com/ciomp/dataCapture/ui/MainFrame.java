@@ -39,8 +39,6 @@ import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JLayeredPane;
-//import javax.swing.JComboBox;
 import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -73,8 +71,6 @@ import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
-import javax.swing.border.SoftBevelBorder;
-import javax.swing.border.BevelBorder;
 
 public class MainFrame extends JFrame implements ActionListener {
 	@Serial
@@ -152,8 +148,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	private JPanel dataCapturePanel;
 	private final JPanel welcomePanel = new JPanel();
 
-	public static JTextField captureFilterField;
-	public static MyFilterJComboBox filterComboBox;
+	public static JComboBox<String> filterComboBox;
+	public static JComboBox<String> deviceTypeComboBox; 
 
 	private DisplayStyleSetPopup displayStyleSetPopup;
 
@@ -187,7 +183,6 @@ public class MainFrame extends JFrame implements ActionListener {
 					+ "8 8888         .8'       `8. `88888.     `8888888P'    8 8888     `Y8. 8 888888888888       8 8888                 8 8888        8 8 888888888888 .8'      `8.`8888. \r\n"
 					+ "                                                                                                                                                                     \r\n";
 	private String packetDisplayStyle;
-	private final String[] items = {"--请选择--", "wired", "wireless"};
 	private final String[] columnNames = {"No.", "Time", "Source", "Destination", "Protocol", "Length", "Info"};
 	private int displayFormat = 0;  // packet区域数据展示格式，0 代表Text，1代表Xml
 
@@ -274,7 +269,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		
         // 启动滚动panel
         new SmartScroller(packetTableScrollPane);
-        new SmartScroller(devicesTableScrollPane);
+        new SmartScroller(devicesTableScrollPane, 0, 0);	// 使scroll处于顶部
         
         // 最后在Main类中可视化Frame
         
@@ -430,36 +425,37 @@ public class MainFrame extends JFrame implements ActionListener {
 		filterLabel.setFont(new Font("Georgia", Font.PLAIN, 12));
 		toolPanel_1_panel.add(filterLabel, BorderLayout.WEST);
 		
-		JLayeredPane filterLayeredPane = new JLayeredPane();
+		JPanel filterLayeredPane = new JPanel();
 		toolPanel_1_panel.add(filterLayeredPane, BorderLayout.CENTER);
 		filterLayeredPane.setLayout(new BorderLayout(0, 0));
 		
-		JLabel filterPlaceholder = setPlaceholder("  --请输入过滤条件--");
-		filterPlaceholder.setPreferredSize(new Dimension(34, 23));
+		JLabel filterPlaceholderLabel = setPlaceholder(null);
+		filterPlaceholderLabel.setPreferredSize(new Dimension(34, 23));
+		filterPlaceholderLabel.setOpaque(false);
+		filterLayeredPane.add(filterPlaceholderLabel, BorderLayout.SOUTH);
 		
-		filterLayeredPane.add(filterPlaceholder, BorderLayout.SOUTH);
-		filterComboBox = new MyFilterJComboBox(6,6,0,0,0);
+		filterComboBox = new JComboBox<String>();
 		filterComboBox.setPreferredSize(new Dimension(34, 23));
 		filterComboBox.setSelectedIndex(-1);
-		filterComboBox.setBackground(Color.WHITE);
-		filterComboBox.setBorder(new LineBorder(new Color(0, 0, 0)));
+		filterComboBox.setUI(new MyFilterJComboBoxUI());
 		filterComboBox.setEditable(true);
 		filterComboBox.getEditor().getEditorComponent().addFocusListener(new FocusListener() {
 			// 输入时，将提示语句设置为不显示
 			@Override
 			public void focusGained(FocusEvent e) {
-				filterPlaceholder.setVisible(false);
+				filterPlaceholderLabel.setVisible(false);
 			}
 			@Override
 			public void focusLost(FocusEvent e) {
 				JTextField textField = (JTextField) e.getComponent();
 				String text = textField.getText();
 				if (text == null || text.length() == 0) {
-					filterPlaceholder.setVisible(true);
+					filterPlaceholderLabel.setVisible(true);
 				}
 			}
 		});
 		filterLayeredPane.add(filterComboBox, BorderLayout.NORTH);
+		filterPlaceholderLabel.setVisible(true);
 
 ////		MyRoundJComboBox filterBox = new MyRoundJComboBox(6, 6, 0, 0, 0);
 ////		filterBox.addFocusListener(new JComboBoxHintListener(filterBox, "    条件过滤器"));
@@ -666,11 +662,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_1.add(panel_3, BorderLayout.EAST);
 		panel_3.setLayout(new BorderLayout(0, 0));
 
-		MyJComboBox deviceTypeComboBox = new MyJComboBox(items);
+		deviceTypeComboBox = new JComboBox<String>();
+		deviceTypeComboBox.addItem("--请选择--"); 
+		deviceTypeComboBox.addItem("wired"); 
+		deviceTypeComboBox.addItem("wireless"); 
 		deviceTypeComboBox.setFont(new Font("新宋体", Font.PLAIN, 12));
-		deviceTypeComboBox.setOpaque(false);
-//		deviceTypeComboBox.setBorder(new MatteBorder(0, 0, 1, 0, new Color(0, 0, 0)));
-		deviceTypeComboBox.setPreferredSize(new Dimension(140, 20));
+		deviceTypeComboBox.setUI(new MyFilterJComboBoxUI());
 		panel_3.add(deviceTypeComboBox, BorderLayout.WEST);
 
 		Component horizontalGlue_5 = Box.createHorizontalGlue();
@@ -1099,6 +1096,7 @@ public class MainFrame extends JFrame implements ActionListener {
         
         // 绘制曲线面板
         setChartPanel();
+        devicesTable.setRowSelectionInterval(0, 0); // 表格顶端
 
         // 事件监听
         devicesTable.addMouseListener(new MouseAdapter() {

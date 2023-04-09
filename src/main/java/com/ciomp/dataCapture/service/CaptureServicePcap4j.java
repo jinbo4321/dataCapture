@@ -98,14 +98,16 @@ public class CaptureServicePcap4j {
         // 用于存储到默认缓冲区
         executorService = Executors.newCachedThreadPool();
         executorService.submit(() -> {
+        	if(MainFrame.filterComboBox.getSelectedItem() == null) {
+        		filterExpression = "";
+        	}
+        	else {
+        		filterExpression = MainFrame.filterComboBox.getSelectedItem().toString();
+        	}
         	int num = 0;
 	        while (true) {
 	            try {
-	            	String bpfExpression = MainFrame.captureFilterField.getText();
-			        if(bpfExpression.equals("    条件过滤器")) {
-			        	bpfExpression = "";
-			        }
-	                BpfProgram bpfProgram = handle.compileFilter(bpfExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
+	                BpfProgram bpfProgram = handle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
 	                PcapPacket packet = handle.getNextPacketEx();
 	                dumper.dump(packet);
 	                num++;
@@ -119,7 +121,7 @@ public class CaptureServicePcap4j {
 	            } catch (PcapNativeException | UnknownHostException e) {
 	            	e.printStackTrace();
 	            } catch (TimeoutException ignored) {
-	            } catch (EOFException ignored) {	// END OF FILE的缩写，表示流的末尾
+	            } catch (EOFException ignored) {	// EOF: END OF FILE的缩写，表示流的末尾
 	            } catch (NotOpenException e) {
 	                break;
 	            }

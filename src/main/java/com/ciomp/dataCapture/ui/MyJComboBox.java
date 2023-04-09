@@ -51,8 +51,8 @@ public class MyJComboBox extends JComboBox<JLabel> {
 				}
 			}
 		});
-		setUI(new My_basicbox_UI());
 		setRenderer(new My_listcell_render());
+		setUI(new My_basicbox_UI());
 	}
 
 	private class My_listcell_render implements ListCellRenderer<Object> {
@@ -106,6 +106,7 @@ public class MyJComboBox extends JComboBox<JLabel> {
 			hasFocus = comboBox.hasFocus();
 			Graphics2D g2 = (Graphics2D) g;
 			Rectangle bounds = rectangleForCurrentValue();
+//			Rectangle bounds = new Rectangle(5, 5, 5, 5);
 
 			paintCurrentValueBackground(g2, bounds, hasFocus);
 			paintCurrentValue(g2, bounds, hasFocus);
