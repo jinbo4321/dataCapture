@@ -4,7 +4,7 @@ public class SettingProperty {
     //  配置路径
     public static String captureConfig = "res/config/capture.json";
     public static String sendConfig = "res/config/send.json";
-    public static String filterConfig = "res/config/filter.json";
+    public static String filterConfig = "/resources/config/filter.json";
 
     //  临时文件夹
     public static String tempPcapFolder = "res/temp";
@@ -15,7 +15,7 @@ public class SettingProperty {
     //  历史记录文件
     public static String capturePcapFileHistory = "res/history/capturePcap.json";
     public static String sendPcapFileHistory = "res/history/sendPcap.json";
-    public static String filterHistory = "res/history/filter.json";
+    public static String filterHistory = "/resources/config/Config.ini";
 
     //  最大记录数
     public static int maxFilterHistory = 20;

@@ -25,6 +25,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
+import java.io.IOException;
 import java.io.Serial;
 import java.net.URL;
 import java.util.List;
@@ -67,6 +68,7 @@ import org.jfree.data.xy.XYSeries;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PcapNativeException;
 
+import com.ciomp.dataCapture.config.FilterConfig;
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
@@ -196,7 +198,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final PacketTableRenderer coloredPacketTableRenderer;
 
 //	private final CaptureServiceJnetpcap captureService;
-	private final CaptureServicePcap4j captureService;
+	private CaptureServicePcap4j captureService;
+	private FilterConfig filterConfig;
 	private static DevicesTableRenderer devicesTableRenderer = new DevicesTableRenderer();
 
 	private boolean isColoredPacketTable = true;
@@ -455,6 +458,12 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		});
 		filterLayeredPane.add(filterComboBox, BorderLayout.NORTH);
+		filterConfig = new FilterConfig(filterComboBox);
+		try {
+			filterConfig.initialize();
+		} catch (IOException e1) {
+			e1.printStackTrace();
+		}
 		filterPlaceholderLabel.setVisible(true);
 
 ////		MyRoundJComboBox filterBox = new MyRoundJComboBox(6, 6, 0, 0, 0);
