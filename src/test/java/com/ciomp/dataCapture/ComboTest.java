@@ -1,6 +1,7 @@
 package com.ciomp.dataCapture;
 
 import java.awt.*;
+import java.net.URL;
 import java.util.Vector;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -61,6 +62,12 @@ public class ComboTest {
     }
 
     public static void main(String[] args) {
+    	URL pathURL1 = ComboTest.class.getResource("/resources/temp/tmp.pcapng");
+    	URL pathURL2 = ComboTest.class.getResource("/");
+    	URL pathURL3 = ComboTest.class.getResource("/resources/config/Config.ini");
+		System.out.println(pathURL1);
+		System.out.println(pathURL2);
+		System.out.println(pathURL3);
 
         SwingUtilities.invokeLater(new Runnable() {
 

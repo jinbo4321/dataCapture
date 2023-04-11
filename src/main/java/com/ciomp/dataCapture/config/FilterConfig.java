@@ -10,10 +10,15 @@ import java.util.Map;
 
 import javax.swing.JComboBox;
 
+import com.ciomp.dataCapture.service.CaptureServicePcap4j;
+
 public class FilterConfig {
 	static JComboBox<String> comboBox;
-	public FilterConfig(JComboBox<String>  comboBox) {
+	static CaptureServicePcap4j captureService;
+	
+	public FilterConfig(JComboBox<String>  comboBox, CaptureServicePcap4j captureService) {
 		FilterConfig.comboBox = comboBox;
+		FilterConfig.captureService = captureService;
 	}
 	public void initialize() throws IOException {
 		URL pathURL = GetIniInfo.class.getResource("/resources/config/Config.ini");
@@ -54,6 +59,21 @@ public class FilterConfig {
 	    			String s = (String)box.getEditor().getItem();
 	    			System.out.println(s);
 	    		}
+	    		for(int i=0; i<box.getItemCount(); i++) {
+	    			if((box.getSelectedItem().toString()).equals(box.getItemAt(i))) {
+	    				return;
+	    			}
+	    			else
+	    				box.addItem(box.getSelectedItem().toString());
+	    		}
+                // 添加历史记录
+                if (box.getSelectedItem()==null || box.getSelectedItem().toString()=="")
+                    return;
+                if (captureService.setNewFilterExpression(box.getSelectedItem().toString())) {
+                    box.putClientProperty("JComponent.outline", "");
+                }
+                else
+                	box.putClientProperty("JComponent.outline", "error");
 	    	}
 	    });
     }
