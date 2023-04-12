@@ -80,12 +80,12 @@ public class FilterConfig {
 							if (!useArraysBinarySearch(box, editorStr)) {
 								box.addItem(editorStr);
 							}
-							System.out.println();
+							box.getEditor().setItem(editorStr);
+							System.out.println(editorStr);
 							captureService.setFilterExpression(editorStr);
 						} else {
 	//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(ERROR)));
 							editor.setBackground(new Color(232, 100, 100));
-//							box.getEditor().setItem(editorStr);
 						}
 					} else {
 						editor.setBackground(new Color(255, 255, 255));
@@ -102,11 +102,7 @@ public class FilterConfig {
 		for (int i = 0; i < length; i++) {
 			boxInfo[i] = box.getItemAt(i);
 		}
-		int a = Arrays.binarySearch(boxInfo, targetValue);
-		if (a > 0)
-			return true;
-		else
-			return false;
+		return(Arrays.asList(boxInfo).contains(targetValue));
 	}
 
 	public Border getPaddingBorder(boolean flag) {
