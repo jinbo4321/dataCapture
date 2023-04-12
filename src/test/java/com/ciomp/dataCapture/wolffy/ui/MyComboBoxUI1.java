@@ -18,10 +18,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
 import javax.swing.JTextField;
-import javax.swing.UIManager;
-import javax.swing.plaf.basic.BasicArrowButton;
 import javax.swing.plaf.basic.BasicComboBoxEditor;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicComboPopup;
@@ -174,8 +171,8 @@ public class MyComboBoxUI1 extends BasicComboBoxUI {
         popup.setBorder(BorderFactory.createLineBorder(DEFAULT_COLOR));
         return popup;
     }
-    static class HintTextField extends JTextField
-	{
+    static class HintTextField extends JTextField {
+		private static final long serialVersionUID = 1L;
 		private final char[] myHint;
 
 		public HintTextField(final String hint)

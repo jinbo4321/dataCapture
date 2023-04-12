@@ -39,7 +39,7 @@ public class TestTable {
 	private JButton btnAdd;
 	private JButton btnSave;
 	private JPanel pane;
-	private JComboBox sexBox;
+	private JComboBox<?> sexBox;
 	private JBoxTestCell jc;
 
 	public TestTable() {
@@ -95,7 +95,7 @@ public class TestTable {
 		tcm.getColumn(1).setPreferredWidth(100);
 
 		String[] sex = { "女", "男", "未知" };
-		sexBox = new JComboBox(sex);
+		sexBox = new JComboBox<String>(sex);
 		sexBox.setSelectedIndex(0);
 		TableColumnModel sexT = table.getColumnModel();
 		sexT.getColumn(2).setCellEditor(new DefaultCellEditor(sexBox));
@@ -159,21 +159,22 @@ public class TestTable {
  * 模型
  */
 class Table_Model extends AbstractTableModel {
-	private Vector vector = null;
+	private static final long serialVersionUID = 1L;
+	private Vector<Vector<Object>> vector = null;
 	private String[] titleName = { "编号", "姓名", "性别", "爱好" };
 
 	public Table_Model() {
-		vector = new Vector();
+		vector = new Vector<Vector<Object>>();
 	}
 
 	public Table_Model(int count) {
-		vector = new Vector(count);
+		vector = new Vector<Vector<Object>>(count);
 	}
 
 	public void addRow(Object[] str) {
 
-		Vector v = new Vector(titleName.length);
-		v.add(0, new Integer(vector.size()));
+		Vector<Object> v = new Vector<Object>(titleName.length);
+		v.add(0, Integer.valueOf(vector.size()));
 		for (int i = 1; i <= str.length; i++) {
 			v.add(i, str[i - 1]);
 
@@ -204,8 +205,8 @@ class Table_Model extends AbstractTableModel {
 	 * 使修改的内容生效
 	 */
 	public void setValueAt(Object value, int row, int col) {
-		((Vector) vector.get(row)).remove(col);
-		((Vector) vector.get(row)).add(col, value);
+		((Vector<?>) vector.get(row)).remove(col);
+		((Vector<Object>) vector.get(row)).add(col, value);
 		this.fireTableCellUpdated(row, col);// 通知所有侦听器，已更新 [row, column] 处的单元格值。
 	}
 
@@ -225,13 +226,13 @@ class Table_Model extends AbstractTableModel {
 	 * 返回 col 和 row 位置的单元格值。
 	 */
 	public Object getValueAt(int row, int col) {
-		return ((Vector) vector.get(row)).get(col);
+		return ((Vector<?>) vector.get(row)).get(col);
 	}
 
 	/**
 	 * 针对列中所有的单元格值，返回最具体的超类 返回数据类型
 	 */
-	public Class getColumnClass(int col) {
+	public Class<?> getColumnClass(int col) {
 		return getValueAt(0, col).getClass();
 	}
 
@@ -241,6 +242,7 @@ class Table_Model extends AbstractTableModel {
  * 视图处理
  */
 class TableRender extends DefaultTableCellRenderer {
+	private static final long serialVersionUID = 1L;
 	private int row;
 	private int column;
 	private String value;

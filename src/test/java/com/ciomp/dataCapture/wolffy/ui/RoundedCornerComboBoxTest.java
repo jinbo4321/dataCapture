@@ -12,8 +12,6 @@ import javax.swing.plaf.basic.*;
 public class RoundedCornerComboBoxTest {
 	private static final Color BACKGROUND = Color.BLACK;
 	private static final Color FOREGROUND = Color.WHITE;
-	private static final Color SELECTIONFOREGROUND = Color.ORANGE;
-
 	private JComponent makeUI() {
 //		UIManager.put("ComboBox.foreground", FOREGROUND);
 //		UIManager.put("ComboBox.background", BACKGROUND);
@@ -82,7 +80,8 @@ public class RoundedCornerComboBoxTest {
 			EventQueue.invokeLater(new Runnable() {
 				@Override
 				public void run() {
-					JComboBox combo = (JComboBox) e.getSource();
+					@SuppressWarnings("unchecked")
+					JComboBox<String> combo = (JComboBox<String>) e.getSource();
 					Accessible a = combo.getUI().getAccessibleChild(combo, 0);
 					if (a instanceof BasicComboPopup) {
 						BasicComboPopup pop = (BasicComboPopup) a;
@@ -107,6 +106,7 @@ public class RoundedCornerComboBoxTest {
 	}
 
 	class RoundedCornerBorder extends AbstractBorder {
+		private static final long serialVersionUID = 1L;
 		protected static final int ARC = 12;
 
 		@Override
@@ -148,6 +148,8 @@ public class RoundedCornerComboBoxTest {
 	}
 
 	class RoundedCornerBorder1 extends RoundedCornerBorder {
+		private static final long serialVersionUID = 1L;
+
 		// http://ateraimemo.com/Swing/RoundedComboBox.html
 		@Override
 		public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
@@ -177,6 +179,8 @@ public class RoundedCornerComboBoxTest {
 	}
 
 	class RoundedCornerBorder2 extends RoundedCornerBorder {
+		private static final long serialVersionUID = 1L;
+
 		@Override
 		public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
 			Graphics2D g2 = (Graphics2D) g.create();

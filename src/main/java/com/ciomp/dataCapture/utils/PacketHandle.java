@@ -163,9 +163,9 @@ public class PacketHandle {
 					packetInfoProperty.setInfo(tcpPPacket.description());
 
 					packetProperty.displayColors = new DisplayColors(
-				            new Color(0xB441FF),
-				            new Color(0xC870FF),
-				            new Color(0xA955FF)
+				            new Color(0x39B62B),
+				            new Color(0x8DFF7F),
+				            new Color(0x5DDE4E)
 						);
 
 					packetHeaderProperty.getHeader().add(tcpPPacket);

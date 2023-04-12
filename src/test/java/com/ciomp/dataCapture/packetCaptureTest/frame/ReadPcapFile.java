@@ -1,12 +1,13 @@
 package com.ciomp.dataCapture.packetCaptureTest.frame;
 
-import java.net.InetAddress;
-import jpcap.*;
-import jpcap.packet.EthernetPacket;
+import java.util.Vector;
+
+import jpcap.JpcapCaptor;
+import jpcap.packet.ICMPPacket;
 import jpcap.packet.IPPacket;
+import jpcap.packet.Packet;
+import jpcap.packet.TCPPacket;
 import jpcap.packet.UDPPacket;
-import jpcap.packet.*;
-import java.util.*;
  
 class PacketInfo
 {
@@ -182,7 +183,7 @@ public class ReadPcapFile {
 				}
  
 				packet_info.time = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date((long)(packet.sec * 1000)));
-				packet_info.time = packet_info.time + "." + new Long(packet.usec).toString();
+				packet_info.time = packet_info.time + "." + Long.valueOf(packet.usec).toString();
  
 				//TCP
 				if (6 == ippacket.protocol){

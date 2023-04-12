@@ -21,10 +21,16 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeoutException;
 
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableModel;
 
 import org.pcap4j.core.BpfProgram;
+import org.pcap4j.core.BpfProgram.BpfCompileMode;
 import org.pcap4j.core.NotOpenException;
 import org.pcap4j.core.PacketListener;
 import org.pcap4j.core.PcapDumper;
@@ -77,7 +83,6 @@ public class CaptureServicePcap4j {
 	
 	private File dumperFile;
 	private String dumperFilePath;
-	private int status;	// 1 保存  2 继续不保存  0 初始状态
 	public boolean isCapturing = false;
 	
 	MainFrame frame;
@@ -88,20 +93,27 @@ public class CaptureServicePcap4j {
 		bufList = new LinkedList<>();
 		showList = new ArrayList<>();
 		packetTable = MainFrame.packetTable; // 然后调用updateValue 和 PacketProperty call()
+		initialDumper();
 	}
 
 	public void startCapture(DevicesServicePcap4j devicesService) {
 		this.devicesService = devicesService;
-		WarnDialog warnDialog = new WarnDialog(frame, "未保存数据", "若不保存，已经捕获的分组将丢失！", status);
-		warnDialog.setVisible(true);
-		System.out.println(status);
-		switch(status) {
-		case 1:
-			frame.savePacketData();
-		case 2:
+		if(model.getRowCount()>0) {
+			WarnDialog warnDialog = new WarnDialog(frame, "未保存数据", "<html><body>"+"您是否要保存已捕获的数据？"+"<br>"+"若不保存，已经捕获的分组将丢失！"+"<body></html>");
+			warnDialog.setVisible(true);
+			switch(warnDialog.capStatus) {	// 1 保存  2 继续不保存  0 初始状态
+				case "1":
+					this.savePacketData();	// 保存后执行抓包进程
+					break;
+				case "2":
+					this.doCap();
+					break;
+			}
+			warnDialog.capStatus="0";	// 恢复初始化状态
+		}
+		else {
 			this.doCap();
 		}
-//		status = 0;	// 恢复初始化状态
 	}
 	
 	public void doCap() {
@@ -113,26 +125,6 @@ public class CaptureServicePcap4j {
 		this.dev = devicesService.getSelectDev();
 		int snaplen = 0; // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
 		int timeout = 50;
-			
-		URL pathURL = GetIniInfo.class.getResource("/");
-		// 初始化时先清空临时缓存文件
-		String rootPath = pathURL.getFile();
-		if (rootPath.startsWith("/")) {
-			rootPath = rootPath.substring(1, rootPath.length());
-		}
-		dumperFilePath = rootPath + "resources/temp/tmp.pcapng";
-		dumperFile = new File(dumperFilePath);
-		if (!dumperFile.exists()) {
-			try {
-				dumperFile.createNewFile();
-				FileWriter fileWriter = new FileWriter(dumperFile);
-				fileWriter.write("");
-				fileWriter.flush();
-				fileWriter.close();	// 原文件内容清空完毕
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
 		
 		PcapHandle.Builder phb = new PcapHandle.Builder(devicesService.getSelectDev()).snaplen(snaplen)
 				.promiscuousMode(PromiscuousMode.PROMISCUOUS).timeoutMillis(timeout).bufferSize(1024 * 1024);
@@ -146,14 +138,14 @@ public class CaptureServicePcap4j {
 		executorService = Executors.newCachedThreadPool();
 		executorService.submit(() -> {
 			if (frame.filterComboBox.getSelectedItem() == null) {
-				filterExpression = "";
+				setFilterExpression("");
 			} else {
-				filterExpression = frame.filterComboBox.getSelectedItem().toString();
+				setFilterExpression(frame.filterComboBox.getSelectedItem().toString());
 			}
 			int num = 0;
 			while (true) {
 				try {
-					BpfProgram bpfProgram = handle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE,
+					BpfProgram bpfProgram = handle.compileFilter(getFilterExpression(), BpfProgram.BpfCompileMode.OPTIMIZE,
 							(Inet4Address) InetAddress.getByName("255.255.255.255"));
 					PcapPacket packet = handle.getNextPacketEx();
 					dumper.dump(packet);
@@ -442,6 +434,11 @@ public class CaptureServicePcap4j {
 	}
 
 	private void checkFilter() {
+		try {
+			handle.setFilter("", BpfCompileMode.OPTIMIZE);
+		} catch (PcapNativeException | NotOpenException e) {
+			e.printStackTrace();
+		}
 //        validFilterExpression = Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0) != -1;
 //    	System.out.println(filterExpression);
 	}
@@ -455,7 +452,7 @@ public class CaptureServicePcap4j {
 	}
 
 	public boolean setNewFilterExpression(String exp) {
-		filterExpression = exp;
+		setFilterExpression(exp);
 		checkFilter();
 		if (!validFilterExpression)
 			return false;
@@ -526,6 +523,18 @@ public class CaptureServicePcap4j {
 		bufList.clear();
 		showList.clear();
 		model.setRowCount(0);
+		
+		if (!dumperFile.exists()) {
+			try {
+				dumperFile.createNewFile();
+				FileWriter fileWriter = new FileWriter(dumperFile);
+				fileWriter.write("");
+				fileWriter.flush();
+				fileWriter.close();	// 原文件内容清空完毕
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
 	}
 
 	public DisplayColors getColors(int row) {
@@ -641,5 +650,72 @@ public class CaptureServicePcap4j {
 		} else {
 			return str.substring(0, length);
 		}
+	}
+	
+	// 保存数据
+	public void savePacketData() {
+		FileFilter fileType = new FileFilter() {
+			@Override
+			public boolean accept(File f) {
+				String fileName = f.getName().toLowerCase();
+				if (f.isDirectory())
+					return true;
+				else
+					return (fileName.endsWith(".txt") || fileName.endsWith(".doc") || fileName.endsWith(".ppt"));
+			}
+
+			@Override
+			public String getDescription() {
+				return "file txt (*.txt)";
+			}
+		};
+		
+		JFileChooser fileChooser = new JFileChooser() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void approveSelection() {
+				File f = getSelectedFile();
+				if (f.exists() && getDialogType() == SAVE_DIALOG) {
+					String m = String.format("<html>%s 已经存在。<br>是否进行替换？", f.getAbsolutePath());
+					int rv = JOptionPane.showConfirmDialog(this, m, "另存为", JOptionPane.YES_NO_OPTION);
+					if (rv != JOptionPane.YES_OPTION) {
+						return;
+					}
+				}
+				super.approveSelection();
+			}
+		};
+		fileChooser.setCurrentDirectory(FileSystemView.getFileSystemView().getHomeDirectory()); // current directory);
+		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+		fileChooser.addChoosableFileFilter(fileType);
+		fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
+		fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG")); // win+;是表情❤❤⋙♛❤❤㎎㏄₤₨㎡₯⇱◐◉▱
+		fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter 设置首选项
+		int option = fileChooser.showSaveDialog(this.frame.contentPanel);
+		if ( option == JFileChooser.APPROVE_OPTION) {
+			String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
+			dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+			this.doCap();
+		}
+	}
+	
+	public void initialDumper(){
+		// 初始化时先清空临时缓存文件
+		URL pathURL = GetIniInfo.class.getResource("/");
+		String rootPath = pathURL.getFile();
+		if (rootPath.startsWith("/")) {
+			rootPath = rootPath.substring(1, rootPath.length());
+		}
+		dumperFilePath = rootPath + "resources/temp/tmp.pcapng";
+		dumperFile = new File(dumperFilePath);
+	}
+
+	public String getFilterExpression() {
+		return filterExpression;
+	}
+
+	public void setFilterExpression(String filterExpression) {
+		this.filterExpression = filterExpression;
 	}
 }

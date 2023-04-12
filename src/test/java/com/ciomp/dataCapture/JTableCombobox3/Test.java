@@ -1,7 +1,9 @@
 package com.ciomp.dataCapture.JTableCombobox3;
 
-import java.awt.Dimension;
-import java.util.Vector;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
 import javax.swing.DefaultCellEditor;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -11,9 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.table.TableColumnModel;
-import java.awt.Font;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * 测试类 实现第四列第二行为下拉框，其余行为文本框 第五列一列为下拉框
@@ -58,7 +57,7 @@ public class Test {
 		panel.add(btn);
 
 		String[] str2 = { "rap", "手指舞", "理发", "冲天炮" };
-		JComboBox jbox = new JComboBox(str2);
+		JComboBox<String>  jbox = new JComboBox<String> (str2);
 		jbox.setSelectedIndex(0);
 		TableColumnModel col = table.getColumnModel();
 		col.getColumn(4).setCellEditor(new DefaultCellEditor(jbox));// 设置第5列一列为下拉框

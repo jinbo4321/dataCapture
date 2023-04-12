@@ -125,7 +125,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final Icon coloredTableIcon = resizeIcon("/resources/icons/coloredTable.png", 16, 16);
 	private final Icon monoColorTableIcon = resizeIcon("/resources/icons/monoColorTable.png", 16, 16);
 
-	private JPanel contentPanel;
+	public JPanel contentPanel;
 
 	private final JLabel filterLabel = new JLabel("Filter :",
 			new ImageIcon(
@@ -286,8 +286,6 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * Create the application.
 	 */
 	public MainFrame() {
-		initializeUI(); // 初始化程序
-		packetDisplayStyle = displayFormatSetLabel.getText();
 		packetTableModel = new DefaultTableModel(columnNames, 0) {
 			@Serial
 			private static final long serialVersionUID = 1L;
@@ -307,21 +305,27 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		};
 
-		// 初始化UI
-		initialStatusBar();
-
-		// 设置UI
-		initialButtons();
-
-		// 初始化devices列表
-		initialDevicesTable();
-
-		// 初始化数据列表
+		// 调用Pcap，初始化devices和packet 的 Service
+		devicesService = new DevicesServicePcap4j();
 		captureService = new CaptureServicePcap4j(packetTableModel, this);
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
 //		captureService = new CaptureServiceJnetpcap(packetTableModel);
 //		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
+		
+		 // 初始化程序UI
+		initializeUI();
 
+		// 初始化状态栏
+		initialStatusBar();
+
+		// 初始化按钮状态
+		initialButtons();
+
+		// 初始化devices列表
+		initialDevicesTable();
+		
+		// 初始化数据列表
+		packetDisplayStyle = displayFormatSetLabel.getText();
 		initialPacketCaptureTable();
 
 		// 启动滚动panel
@@ -516,11 +520,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		});
 		filterLayeredPane.add(filterComboBox, BorderLayout.NORTH);
 		filterConfig = new FilterConfig(filterComboBox, captureService);
-		try {
-			filterConfig.initialize();
-		} catch (IOException e1) {
-			e1.printStackTrace();
-		}
 		filterPlaceholderLabel.setVisible(true);
 
 ////		MyRoundJComboBox filterBox = new MyRoundJComboBox(6, 6, 0, 0, 0);
@@ -1143,9 +1142,6 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * 初始化homePage的设备列表表格，并监听事件
 	 */
 	public void initialDevicesTable() {
-		// 调用Pcap，初始化设备信息
-		devicesService = new DevicesServicePcap4j();
-
 		// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
 		DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(),
 				new Object[] { "网络设备", "设备名称", "数据流" }) {
@@ -1447,7 +1443,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		} else if (obj == saveButton || obj == saveItem) {
 			// 保存按钮监听
-			savePacketData();
+			captureService.savePacketData();
 		} else if (obj == saveHexAsTextMenuItem || obj == saveBytesAsTextMenuItem || obj == saveBinAsTextMenuItem) {
 			// 保存按钮监听
 			JFileChooser fileChooser = new JFileChooser();
@@ -1478,36 +1474,39 @@ public class MainFrame extends JFrame implements ActionListener {
 					enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 							zoom_in_button, zoom_out_button);
 
+					// 开始抓包
+					captureService.startCapture(devicesService);
+
 					// 设置UI状态
 					if(captureService.isCapturing) {
 						start_stop_button.setIcon(stopCapturingIcon);
 						start_stop_button.setToolTipText("暂停");
+						
+						// 更新状态栏
+						statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
+						bottomCaptureStatusLabel.setText("数据捕获中···");
+						toolButtonStatusIcon.setIcon(capturingIcon);
+						dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
 					}
-					// 更新状态栏
-					statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
-					bottomCaptureStatusLabel.setText("数据捕获中···");
-					toolButtonStatusIcon.setIcon(capturingIcon);
-					dataCaptureStartStopLabel.setIcon(bottomCaptureStartStatus);
-
-					captureService.startCapture(devicesService);
 
 					// start capture JNetPcap
 //					captureService.startCapture(devicesService.getSelectDev());
 
 				} else {
-					// 更新状态栏
-					bottomCaptureStatusLabel.setText("捕获停止 ");
-					toolButtonStatusIcon.setIcon(bottomCapturePauseStatus);
+					// 停止抓包
+					captureService.stopCapture();
 
-					// 更新UI状态
 					if(!captureService.isCapturing) {
+						// 更新UI状态
 						start_stop_button.setIcon(startCaptureIcon);
 						start_stop_button.setToolTipText("开始");
 						dataCaptureStartStopLabel.setIcon(bottomCaptureStopStatus);
+					
+						// 更新状态栏
+						bottomCaptureStatusLabel.setText("捕获停止 ");
+						toolButtonStatusIcon.setIcon(bottomCapturePauseStatus);
 					}
 
-					// 如果uiStatusCapturing为true，暂停抓包
-					captureService.stopCapture();
 				}
 			}
 		} else if (obj == exitItem) { // 退出程序
@@ -1584,37 +1583,6 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-		}
-	}
-	
-	// 保存数据
-	public void savePacketData() {
-		JFileChooser fileChooser = new JFileChooser() {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public void approveSelection() {
-				File f = getSelectedFile();
-				if (f.exists() && getDialogType() == SAVE_DIALOG) {
-					String m = String.format("<html>%s 已经存在。<br>是否进行替换？", f.getAbsolutePath());
-					int rv = JOptionPane.showConfirmDialog(this, m, "另存为", JOptionPane.YES_NO_OPTION);
-					if (rv != JOptionPane.YES_OPTION) {
-						return;
-					}
-				}
-				super.approveSelection();
-			}
-		};
-		fileChooser.setCurrentDirectory(currentDir);
-		fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-		fileChooser.addChoosableFileFilter(fileType);
-		fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
-		fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG")); // win+;是表情❤❤⋙♛❤❤㎎㏄₤₨㎡₯⇱◐◉▱
-		fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter
-																								// 设置首选项
-		if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION) {
-			String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0];
-			captureService.dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
 		}
 	}
 

@@ -31,9 +31,11 @@ import javax.swing.table.TableCellEditor;
 public class JBoxTestCell extends AbstractCellEditor implements TableCellEditor {
 	private static final long serialVersionUID = 1L;
 	int row;
+	@SuppressWarnings("unused")
 	private JTable table;
 	private JPanel p1;
-	private JComboBox jbox;
+	private JComboBox<String>  jbox;
+	@SuppressWarnings("unused")
 	private Object val = null;
 	private JTextField jt_0 = new JTextField();
 	private JTextField jt_2 = new JTextField();
@@ -43,7 +45,7 @@ public class JBoxTestCell extends AbstractCellEditor implements TableCellEditor 
 
 		p1.setPreferredSize(new Dimension(300, 30));
 		String[] interest1 = { "rap", "手指舞", "理发", "冲天炮" };
-		jbox = new JComboBox(interest1);
+		jbox = new JComboBox<String> (interest1);
 		jbox.setPreferredSize(new Dimension(200, 25));
 		jbox.setSelectedIndex(0);
 		p1.add(jbox, BorderLayout.CENTER);

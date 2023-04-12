@@ -14,21 +14,23 @@ import javax.swing.table.TableCellEditor;
 public class JBoxTestCell extends AbstractCellEditor implements TableCellEditor {
 	private static final long serialVersionUID = 1L;
 	int row;
+	@SuppressWarnings("unused")
 	private JTable table;
 	private JPanel p1;
-	private JComboBox jbxType1;
-	private JComboBox jbxType2;
+	private JComboBox<String>  jbxType1;
+	private JComboBox<String>  jbxType2;
+	@SuppressWarnings("unused")
 	private Object val = null;
 
 	public JBoxTestCell() {
 		p1 = new JPanel(new BorderLayout());
 		p1.setPreferredSize(new Dimension(300, 30));
 		String[] interest1 = { "足球1", "游泳1", "拉丁舞1", "击剑1", "马术1", "读书1", "旅游1" };
-		jbxType1 = new JComboBox(interest1);
+		jbxType1 = new JComboBox<String> (interest1);
 		jbxType1.setPreferredSize(new Dimension(80, 25));
 
 		String[] interest2 = { "足球2", "游泳2", "拉丁舞2", "击剑2", "马术2", "读书2", "旅游2" };
-		jbxType2 = new JComboBox(interest2);
+		jbxType2 = new JComboBox<String> (interest2);
 		jbxType2.setPreferredSize(new Dimension(80, 25));
 		jbxType1.setSelectedIndex(0);
 		jbxType2.setSelectedIndex(0);
@@ -56,7 +58,7 @@ public class JBoxTestCell extends AbstractCellEditor implements TableCellEditor 
 	public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
 		this.table = table;
 		this.row = row;
-		val = value;
+		this.val = value;
 		return this.p1;
 	}
 }
