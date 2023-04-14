@@ -62,34 +62,30 @@ public class FilterConfig {
 		}
 		
 		box.getEditor().setItem(String.valueOf(""));
-
 		box.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyPressed(KeyEvent e) {
 				String editorStr = (String) box.getEditor().getItem();
 				editor = (JTextField) box.getEditor().getEditorComponent();
-				if(!editorStr.equals("")) {
-					if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-						// 利用jnetpcap类库工具检验过滤器是否正确
-						PcapBpfProgram filter = new PcapBpfProgram();
-						System.out.println(Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, editorStr, 1, 0));
-						if (Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, editorStr, 1, 0) != -1) {
-	//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(CORRECT)));
-							editor.setBackground(new Color(200, 255, 200));
-							// 判断输入数据是否已存在历史
-							if (!useArraysBinarySearch(box, editorStr)) {
-								box.addItem(editorStr);
-							}
-							box.getEditor().setItem(editorStr);
-							System.out.println(editorStr);
-							captureService.setFilterExpression(editorStr);
-						} else {
-	//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(ERROR)));
-							editor.setBackground(new Color(232, 100, 100));
+
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					// 利用jnetpcap类库工具检验过滤器是否正确
+					captureService.checkFilter(editorStr);
+					if (captureService.validFilterExpression) {
+//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(CORRECT)));
+						editor.setBackground(new Color(200, 255, 200));
+						// 判断输入数据是否已存在历史
+						if (!useArraysBinarySearch(box, editorStr)) {
+							box.addItem(editorStr);
 						}
+						box.getEditor().setItem(editorStr);
+						captureService.setFilterExpression(editorStr);
 					} else {
-						editor.setBackground(new Color(255, 255, 255));
+//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(ERROR)));
+						editor.setBackground(new Color(232, 100, 100));
 					}
+				} else {
+					editor.setBackground(new Color(255, 255, 255));
 				}
 			}
 		});

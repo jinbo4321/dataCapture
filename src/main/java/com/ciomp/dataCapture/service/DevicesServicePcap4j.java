@@ -40,7 +40,7 @@ public class DevicesServicePcap4j {
 		// 刷新时先关闭和清空
         clearPacketCnt();
         
-		// 获取网卡列表
+        // 获得本机的所有网络接口 NetworkInterface 设备
 		try {
 			alldev = Pcaps.findAllDevs();
 		} catch (PcapNativeException e1) {

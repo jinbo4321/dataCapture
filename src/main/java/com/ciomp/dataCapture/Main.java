@@ -14,6 +14,9 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JWindow;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.plaf.nimbus.NimbusLookAndFeel;
 
 import com.ciomp.dataCapture.ui.MainFrame;
 
@@ -94,7 +97,7 @@ public class Main extends JWindow{
 		setLocationRelativeTo(null); 	
 		setVisible(true); // 显示窗口
 		
-		JFrame mainFrame = new MainFrame(); // 开启主程序框架
+		MainFrame mainFrame = new MainFrame(); // 开启主程序框架
 		
 		int interval = 500;
 		try {
@@ -112,35 +115,38 @@ public class Main extends JWindow{
 			e.printStackTrace();
 		} // 线程休眠
 
-		mainFrame.setVisible(true);
-		dispose(); // 释放窗口
+		mainFrame.setFrameVisible();
+		dispose(); // 释放开始窗口
 	}
 	
 	public static void main(String[]  args) {
-//		try {
-////			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";	// Windows风格
-////			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
-////			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
-//			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
-//			UIManager.setLookAndFeel(lookAndFeel);
-//			
-//		} catch (ClassNotFoundException e) {
-//			e.printStackTrace();	// TODO Auto-generated catch block
-//		} 
-//		  catch (InstantiationException e) {
-//			e.printStackTrace();	// TODO Auto-generated catch block
-//		} 
-//		  catch (IllegalAccessException e) {
-//			e.printStackTrace();	// TODO Auto-generated catch block
-//		} catch (UnsupportedLookAndFeelException e) {
-//			e.printStackTrace();	// TODO Auto-generated catch block
-//		}
+		try {
+//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";	// Windows风格
+//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
+//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
+			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+			UIManager.setLookAndFeel(lookAndFeel);
+
+		} catch (ClassNotFoundException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
+		} 
+		  catch (InstantiationException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
+		} 
+		  catch (IllegalAccessException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
+		} catch (UnsupportedLookAndFeelException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
+		}
 		
-//		try {
-//			UIManager.setLookAndFeel( new NimbusLookAndFeel() );
-//		} catch (UnsupportedLookAndFeelException e) {
-//			e.printStackTrace();	// TODO Auto-generated catch block
-//		}
+		/**
+		// Nimbus 使用 Java 2D 矢量图形来绘制用户界面 (UI)，而不是静态位图，因此可以在任何分辨率下清晰地呈现 UI。
+		try {
+			UIManager.setLookAndFeel( new NimbusLookAndFeel() );
+		} catch (UnsupportedLookAndFeelException e) {
+			e.printStackTrace();	// TODO Auto-generated catch block
+		}
+		*/
 		
 		new Main();
 	}

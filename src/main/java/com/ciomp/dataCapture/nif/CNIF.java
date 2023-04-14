@@ -53,7 +53,7 @@ public class CNIF implements NIF {
 
         try {
             this.handle = this.builder.build();
-            this.dumper = this.handle.dumpOpen(SettingProperty.tempPcapFolder + "/tmp.pcapng");	// 缓存数据
+            this.dumper = this.handle.dumpOpen(SettingProperty.dumperFilePath);	// 缓存数据
             System.out.println(this.dumper.hashCode());
         } catch (NotOpenException e) {
             e.printStackTrace();

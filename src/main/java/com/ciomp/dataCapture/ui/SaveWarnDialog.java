@@ -24,12 +24,14 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
-public class WarnDialog extends JDialog {
+public class SaveWarnDialog extends JDialog {
 	private static final long serialVersionUID = 1L;
 	JFrame frame;
 	JPanel titlePanel = new JPanel();
 	JPanel buttonPanel = new JPanel();
 	public String capStatus = "0";
+	private String saveButtonTest;
+	private String ignoreButtonTest;
 
 	JLabel title;
 	
@@ -39,8 +41,10 @@ public class WarnDialog extends JDialog {
 	private final Component horizontalStrut = Box.createHorizontalStrut(20);
 	private final Component horizontalStrut_1 = Box.createHorizontalStrut(20);
 
-	public WarnDialog(JFrame frame, String titleStr, String tip) {
+	public SaveWarnDialog(JFrame frame, String titleStr, String tip, String saveButtonTest, String ignoreButtonTest) {
 		super(frame, true);
+		this.saveButtonTest =saveButtonTest;
+		this.ignoreButtonTest = ignoreButtonTest;
 		setTitle(titleStr);
 		setForeground(new Color(0, 0, 0));
 		setType(Type.UTILITY);
@@ -52,10 +56,10 @@ public class WarnDialog extends JDialog {
 		getContentPane().setPreferredSize(new Dimension(100, 800));
 		this.frame = frame;
 		title = new JLabel(tip);
-		title.setBounds(65, 10, 209, 43);
+		title.setBounds(55, 0, 258, 60);
 		title.setBackground(UIManager.getColor("ToolBar.dockingForeground"));
-		title.setForeground(new Color(47, 79, 79));
-		title.setFont(new Font("楷体", Font.BOLD, 14));
+		title.setForeground(new Color(36, 36, 36));
+		title.setFont(new Font("宋体", Font.PLAIN, 13));
 		title.setHorizontalTextPosition(SwingConstants.CENTER);
 		title.setHorizontalAlignment(SwingConstants.CENTER);
 		title.setPreferredSize(new Dimension(180, 25));
@@ -69,7 +73,7 @@ public class WarnDialog extends JDialog {
 	}
 
 	private void jbInit() throws Exception {
-		this.setSize(new Dimension(324, 133));
+		this.setSize(new Dimension(339, 140));
 
 		Point point;// 记录父窗体在屏幕的坐标
 		point = frame.getLocation();// 获得主窗体在屏幕的坐标
@@ -90,7 +94,7 @@ public class WarnDialog extends JDialog {
 
 		
 		JLabel lblNewLabel = new JLabel("New label");
-		lblNewLabel.setBounds(10, 8, 45, 45);
+		lblNewLabel.setBounds(10, 8, 35, 35);
 		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/warn.png")).getImage().getScaledInstance(lblNewLabel.getWidth(), lblNewLabel.getHeight(), Image.SCALE_DEFAULT));
 		lblNewLabel.setIcon(icon);
 		titlePanel.add(lblNewLabel);
@@ -101,7 +105,7 @@ public class WarnDialog extends JDialog {
 		save.setBorder(null);
 
 		save.setFont(new Font("楷体", Font.PLAIN, 12));
-		save.setText("保存");
+		save.setText(saveButtonTest);
 		buttonPanel.add(save);
 		horizontalStrut_1.setPreferredSize(new Dimension(15, 0));
 		
@@ -112,7 +116,7 @@ public class WarnDialog extends JDialog {
 		ignore.setPreferredSize(new Dimension(50, 20));
 		ignore.setBorder(null);
 		
-		ignore.setText("不保存");
+		ignore.setText(ignoreButtonTest);
 		ignore.setFont(new Font("楷体", Font.PLAIN, 12));
 		buttonPanel.add(ignore);
 		horizontalStrut.setPreferredSize(new Dimension(15, 0));
@@ -124,7 +128,7 @@ public class WarnDialog extends JDialog {
 		cancel.setBorder(null);
 		cancel.setBackground(Color.LIGHT_GRAY);
 		
-		cancel.setText("取消");
+		cancel.setText("Cancel");
 		cancel.setFont(new Font("楷体", Font.PLAIN, 12));
 		buttonPanel.add(cancel);
 		
