@@ -106,15 +106,17 @@ public class CaptureServicePcap4j {
 			SaveWarnDialog warn = new SaveWarnDialog(mainFrame.frame, "未保存数据",
 					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>",
 					"保存",
-					"不保存");
+					"继续捕获，不保存");
 			warn.setVisible(true);
-			switch (warn.capStatus) { // 1 保存 2 继续不保存 0 初始状态
+			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
 			case "1":
 				this.savePacketData(); // 保存后执行抓包进程
 				break;
 			case "2":
 				doOnlineCap = new DoOnlineCap();
 				doOnlineCap.start();
+				break;
+			case "3":
 				break;
 			}
 			warn.capStatus = "0"; // 恢复初始化状态
@@ -132,7 +134,12 @@ public class CaptureServicePcap4j {
 	 * @param filterExpression 过滤器
 	 */
 	public void dumpToFile(String savePath) {
-		SaveJob saveJob = new SaveJob(dumperFilePath, savePath, filterExpression);
+		try {
+			handle = Pcaps.openOffline(dumperFilePath);
+		} catch (PcapNativeException e) {
+			e.printStackTrace();
+		}
+		SaveJob saveJob = new SaveJob(handle, dumperFilePath, savePath, filterExpression);
 		// 开启保存线程
 		Thread thread = new Thread(saveJob);
 		thread.start();
@@ -342,6 +349,7 @@ public class CaptureServicePcap4j {
 
 	public void checkFilter(String filterExpression) {
 		PcapBpfProgram filter = new PcapBpfProgram();
+		// 利用jnetpcap类库工具检验过滤器是否正确
 		validFilterExpression = !(Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0)==-1);
 	}
 
@@ -376,16 +384,25 @@ public class CaptureServicePcap4j {
 		showList.clear();
 		model.setRowCount(0);
 		// 清空table，同时仅仅清空dumper缓存，对加载的文件不做处理
-		if (!dumperFile.exists()) {
-			try {
-				dumperFile.createNewFile();
-				FileWriter fileWriter = new FileWriter(dumperFile);
-				fileWriter.write("");
-				fileWriter.flush();
-				fileWriter.close(); // 原文件内容清空完毕
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
+//		if (!dumperFile.exists()) {
+//			try {
+//				dumperFile.createNewFile();
+//				FileWriter fileWriter = new FileWriter(dumperFile);
+//				fileWriter.write("");
+//				fileWriter.flush();
+//				fileWriter.close(); // 原文件内容清空完毕
+//			} catch (IOException e) {
+//				e.printStackTrace();
+//			}
+//		}
+		try {
+			handle = Pcaps.openOffline(dumperFilePath);
+			dumper = handle.dumpOpen(dumperFilePath);
+			dumper.flush();
+			dumper.close();
+			
+		} catch (PcapNativeException | NotOpenException e) {
+			e.printStackTrace();
 		}
 	}
 
@@ -502,6 +519,10 @@ public class CaptureServicePcap4j {
 
 	// 保存数据
 	public void savePacketData() {
+		// 如果处于加载文件状态，则保存加载文件的内容；如果处于抓取状态，则保存抓包内容
+        String path;
+		path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
+		
 		// 文件过滤
 		FileFilter fileType = new FileFilter() {
 			@Override
@@ -601,6 +622,14 @@ public class CaptureServicePcap4j {
 	}
 
     public class DoOnlineCap extends Thread {
+    	public DoOnlineCap() {
+			// 设置UI状态
+			mainFrame.start_stop_button.setIcon(mainFrame.stopCapturingIcon);
+			mainFrame.start_stop_button.setToolTipText("暂停");
+			mainFrame.saveButton.setEnabled(false);
+			mainFrame.saveItem.setEnabled(false);
+    	}
+		
         @Override
         public void run() {
         	isCapturing = true;

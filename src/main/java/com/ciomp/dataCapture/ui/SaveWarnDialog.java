@@ -55,8 +55,9 @@ public class SaveWarnDialog extends JDialog {
 		setBackground(SystemColor.info);
 		getContentPane().setPreferredSize(new Dimension(100, 800));
 		this.frame = frame;
+		setUndecorated(true);
 		title = new JLabel(tip);
-		title.setBounds(55, 0, 258, 60);
+		title.setBounds(55, 10, 260, 40);
 		title.setBackground(UIManager.getColor("ToolBar.dockingForeground"));
 		title.setForeground(new Color(36, 36, 36));
 		title.setFont(new Font("宋体", Font.PLAIN, 13));
@@ -73,7 +74,7 @@ public class SaveWarnDialog extends JDialog {
 	}
 
 	private void jbInit() throws Exception {
-		this.setSize(new Dimension(339, 140));
+		this.setSize(new Dimension(339, 93));
 
 		Point point;// 记录父窗体在屏幕的坐标
 		point = frame.getLocation();// 获得主窗体在屏幕的坐标
@@ -94,13 +95,13 @@ public class SaveWarnDialog extends JDialog {
 
 		
 		JLabel lblNewLabel = new JLabel("New label");
-		lblNewLabel.setBounds(10, 8, 35, 35);
+		lblNewLabel.setBounds(15, 10, 35, 35);
 		Icon icon = new ImageIcon(new ImageIcon(this.getClass().getResource("/resources/warn.png")).getImage().getScaledInstance(lblNewLabel.getWidth(), lblNewLabel.getHeight(), Image.SCALE_DEFAULT));
 		lblNewLabel.setIcon(icon);
 		titlePanel.add(lblNewLabel);
 		save.setBorderPainted(false);
 		save.setFocusPainted(false);
-		save.setPreferredSize(new Dimension(45, 20));
+		save.setPreferredSize(new Dimension(50, 22));
 		save.setBackground(Color.LIGHT_GRAY);
 		save.setBorder(null);
 
@@ -110,10 +111,12 @@ public class SaveWarnDialog extends JDialog {
 		horizontalStrut_1.setPreferredSize(new Dimension(15, 0));
 		
 		buttonPanel.add(horizontalStrut_1);
+		ignore.setPreferredSize(new Dimension(100, 22));
+		ignore.setMaximumSize(new Dimension(100, 20));
+		ignore.setMinimumSize(new Dimension(50, 20));
 		ignore.setBorderPainted(false);
 		ignore.setFocusPainted(false);
 		ignore.setBackground(Color.LIGHT_GRAY);
-		ignore.setPreferredSize(new Dimension(50, 20));
 		ignore.setBorder(null);
 		
 		ignore.setText(ignoreButtonTest);
@@ -124,7 +127,7 @@ public class SaveWarnDialog extends JDialog {
 		buttonPanel.add(horizontalStrut);
 		cancel.setBorderPainted(false);
 		cancel.setFocusPainted(false);
-		cancel.setPreferredSize(new Dimension(45, 20));
+		cancel.setPreferredSize(new Dimension(50, 22));
 		cancel.setBorder(null);
 		cancel.setBackground(Color.LIGHT_GRAY);
 		
@@ -152,6 +155,7 @@ public class SaveWarnDialog extends JDialog {
 		});
 		cancel.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				capStatus = "3";
 				dispose();
 			}
 		});

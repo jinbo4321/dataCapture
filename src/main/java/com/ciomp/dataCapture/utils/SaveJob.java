@@ -12,7 +12,6 @@ import org.pcap4j.core.PcapDumper;
 import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNativeException;
 import org.pcap4j.core.PcapPacket;
-import org.pcap4j.core.Pcaps;
 
 public class SaveJob implements Runnable {
     String dumperPath;
@@ -21,11 +20,12 @@ public class SaveJob implements Runnable {
     PcapHandle handle;
     PcapDumper saveDumper;
 
-    public SaveJob(String dumperPath, String savePath, String filterExpression) {
+    public SaveJob(PcapHandle handle, String dumperPath, String savePath, String filterExpression) {
+    	this.handle = handle;
     	this.dumperPath = dumperPath;
         this.savePath = savePath;
+        this.filterExpression = filterExpression;
         try {
-			handle = Pcaps.openOffline(dumperPath);
 			saveDumper = handle.dumpOpen(savePath);
 		} catch (PcapNativeException | NotOpenException e) {
 			e.printStackTrace();
@@ -38,24 +38,23 @@ public class SaveJob implements Runnable {
 
         while (true) {
             try {
+            	System.out.println(filterExpression.equals(null));
+            	System.out.println(filterExpression.equals(""));
+            	System.out.println(filterExpression=="");
                 BpfProgram bpfProgram = handle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
                 PcapPacket packet = handle.getNextPacketEx();
                 if (bpfProgram.applyFilter(packet)) {
                     // 对符合过滤器的包进行处理
                 	saveDumper.dump(packet);
                 }
-            } catch (EOFException e) {
-    			if (saveDumper != null) {
+            } catch (EOFException e) {	// 文件末尾后flush将缓存写入内存并关闭dumper，然后break跳出while循环
     				try {
     					saveDumper.flush();
     					saveDumper.close();
 					} catch (PcapNativeException | NotOpenException e1) {
-						e1.printStackTrace();
 					}
-    			}
-                break;
+    				break;
             } catch (TimeoutException | PcapNativeException | NotOpenException | UnknownHostException ignored) {
-            } finally {
             }
         }
     }

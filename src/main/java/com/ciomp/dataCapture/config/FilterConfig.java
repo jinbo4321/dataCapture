@@ -15,9 +15,6 @@ import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import javax.swing.border.Border;
 
-import org.jnetpcap.Pcap;
-import org.jnetpcap.PcapBpfProgram;
-
 import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 
 public class FilterConfig {
@@ -69,7 +66,6 @@ public class FilterConfig {
 				editor = (JTextField) box.getEditor().getEditorComponent();
 
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-					// 利用jnetpcap类库工具检验过滤器是否正确
 					captureService.checkFilter(editorStr);
 					if (captureService.validFilterExpression) {
 //						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(CORRECT)));
@@ -79,10 +75,13 @@ public class FilterConfig {
 							box.addItem(editorStr);
 						}
 						box.getEditor().setItem(editorStr);
-						captureService.setFilterExpression(editorStr);
+						if(editorStr.equals(""))
+							captureService.setFilterExpression("");
+						else
+							captureService.setFilterExpression(editorStr);
 					} else {
 //						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(ERROR)));
-						editor.setBackground(new Color(232, 100, 100));
+						editor.setBackground(new Color(255, 175, 175));
 					}
 				} else {
 					editor.setBackground(new Color(255, 255, 255));

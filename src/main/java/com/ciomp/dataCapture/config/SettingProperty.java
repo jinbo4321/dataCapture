@@ -1,6 +1,5 @@
 package com.ciomp.dataCapture.config;
 
-import java.io.File;
 import java.net.URL;
 
 public class SettingProperty {

@@ -9,7 +9,8 @@ import javax.swing.*;
  * 弹框询问是否真的需要关闭程序
  */
 public class FrameExitTips extends JFrame {
-    JPanel jPanel;
+	private static final long serialVersionUID = 1L;
+	JPanel jPanel;
     static final String TITLE = "提示";
     static final String CONTENT = "确定要关闭JFrame窗口吗？";
 

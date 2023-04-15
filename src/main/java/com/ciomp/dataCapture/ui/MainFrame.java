@@ -1,15 +1,59 @@
 package com.ciomp.dataCapture.ui;
 
-import com.ciomp.dataCapture.config.FilterConfig;
-import com.ciomp.dataCapture.service.CaptureServicePcap4j;
-import com.ciomp.dataCapture.service.DevicesServicePcap4j;
-import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
-import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
-import org.jfree.data.xy.XYSeries;
-import org.pcap4j.core.NotOpenException;
-import org.pcap4j.core.PcapNativeException;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.ComponentOrientation;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.MediaTracker;
+import java.awt.SystemColor;
+import java.awt.Toolkit;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
+import java.io.File;
+import java.io.Serial;
+import java.net.URL;
+import java.util.List;
+import java.util.Objects;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenuBar;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JSplitPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
+import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
@@ -19,25 +63,28 @@ import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
-import java.awt.*;
-import java.awt.event.*;
-import java.io.File;
-import java.io.Serial;
-import java.net.URL;
-import java.util.List;
-import java.util.Objects;
+
+import org.jfree.data.xy.XYSeries;
+import org.pcap4j.core.NotOpenException;
+import org.pcap4j.core.PcapNativeException;
+
+import com.ciomp.dataCapture.config.FilterConfig;
+import com.ciomp.dataCapture.service.CaptureServicePcap4j;
+import com.ciomp.dataCapture.service.DevicesServicePcap4j;
+import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
+import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
 	
-	public JFrame frame;
+	public JFrame frame = new JFrame();;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
 	private final MyJMenu fileMenu = new MyJMenu("文件(F)");
 	private final MyJMenu settingsMenu = new MyJMenu("设置(S)");
 	private final MyJMenu analysisMenu = new MyJMenu("分析(A)");
 	private final MyJMenu helpMenu = new MyJMenu("帮助(H)");
-	private final MyJMenuItem saveItem = new MyJMenuItem(null, "保存(S)");
+	public final MyJMenuItem saveItem = new MyJMenuItem(null, "保存(S)");
 	private final MyJMenuItem exitItem = new MyJMenuItem(null, "退出(X)");
 	private final MyJMenuItem fileUploadItem = new MyJMenuItem(null, "打开(L)");
 	private final MyJMenuItem helpItem = new MyJMenuItem(null, "帮助(H)");
@@ -61,7 +108,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final Icon resetIcon = new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/reset.png"))).getImage()
 					.getScaledInstance(14, 14, Image.SCALE_SMOOTH));
-	private final Icon stopCapturingIcon = new ImageIcon(
+	public final Icon stopCapturingIcon = new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/stop.png"))).getImage()
 					.getScaledInstance(12, 12, Image.SCALE_SMOOTH));
 	private final Icon bottomCaptureStartStatus = resizeIcon("/resources/icons/bottomCaptureStartStatus.png", 15, 15);
@@ -120,7 +167,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private JLabel toolButtonStatusIcon;
 	private JLabel bottomCaptureStatusLabel;
 
-	private final MyRoundRectButton saveButton = new MyRoundRectButton("",
+	public final MyRoundRectButton saveButton = new MyRoundRectButton("",
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/save.png")))
 							.getImage()));
@@ -132,7 +179,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/devs.png")))
 							.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
-	private final MyRoundRectButton start_stop_button = new MyRoundRectButton("", (ImageIcon) startCaptureIcon);
+	public final MyRoundRectButton start_stop_button = new MyRoundRectButton("", (ImageIcon) startCaptureIcon);
 	private final MyRoundRectButton clearButton = new MyRoundRectButton("",
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/clear.png")))
@@ -239,7 +286,6 @@ public class MainFrame extends JFrame implements ActionListener {
 	 * Create the application.
 	 */
 	public MainFrame() {
-		frame = new JFrame();
 		packetTableModel = new DefaultTableModel(columnNames, 0) {
 			@Serial
 			private static final long serialVersionUID = 1L;
@@ -261,9 +307,9 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		// 调用Pcap，初始化devices和packet 的 Service
 		devicesService = new DevicesServicePcap4j();
-		captureService = new CaptureServicePcap4j(packetTableModel, this);
+		captureService = new CaptureServicePcap4j(packetTableModel, this);	// Pcap4j类库
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
-//		captureService = new CaptureServiceJnetpcap(packetTableModel);
+//		captureService = new CaptureServiceJnetpcap(packetTableModel);		// jnetpcap类库
 //		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
 		
 		 // 初始化程序UI
@@ -301,16 +347,35 @@ public class MainFrame extends JFrame implements ActionListener {
 																	// v_gap)，h_gap、v_gap代表水平间距、垂直间距
 		frame.setIconImage(logoIcon);
 		frame.setTitle("IpsecCapture");
-		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);// 添加框架的关闭事件处理
 		frame.setSize(1090, 700);
 		frame.setLocationRelativeTo(null);
+		
+		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);	// 添加框架的关闭事件处理 EXIT_ON_CLOSE（关闭窗体），DO_NOTHING_ON_CLOSE（不做处理）
 		frame.addWindowListener(new WindowAdapter() {
-            @Override
+			@Override
             public void windowClosing(WindowEvent e) {
-            	SaveWarnDialog warn = new SaveWarnDialog(frame, "未保存数据",
-    					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>",
-    					"保存",
-    					"不保存");
+        		if (packetTableModel.getRowCount() > 0) {
+                	SaveWarnDialog warn = new SaveWarnDialog(frame, "未保存数据",
+        					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>",
+        					"保存",
+        					"直接退出，不保存");
+                	warn.setVisible(true);
+                	
+        			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
+        			case "1":
+        				captureService.savePacketData();
+        				frame.dispose();
+        				break;
+        			case "2":
+        				frame.dispose();
+        				break;
+        			case "3":
+        				break;
+        			}
+        			warn.capStatus = "0"; // 恢复初始化状态
+        		} else {
+    				frame.dispose();
+        		}
             }
         });
 		headerMenuBar.setBorderPainted(false);
@@ -1037,7 +1102,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			@Override
 			public void mouseReleased(MouseEvent e) {
 				toolButtonStatusIcon.setIcon(preIcon);
-				captureService.clearHistory(); // 清空内容
+				captureService.clearHistory(); // 清空table内容和dumper缓存
 				packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
 				packetHexArea.setText(packetHexText);
 				packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
@@ -1408,12 +1473,6 @@ public class MainFrame extends JFrame implements ActionListener {
 
 					// 开始抓包
 					captureService.startCapture(devicesService);
-
-					// 设置UI状态
-					start_stop_button.setIcon(stopCapturingIcon);
-					start_stop_button.setToolTipText("暂停");
-					saveButton.setEnabled(false);
-					saveItem.setEnabled(false);
 					
 					// 更新状态栏
 					statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
@@ -1554,5 +1613,5 @@ public class MainFrame extends JFrame implements ActionListener {
 	
 	public void setFrameVisible() {
 		frame.setVisible(true);
-	}
+	}	
 }
