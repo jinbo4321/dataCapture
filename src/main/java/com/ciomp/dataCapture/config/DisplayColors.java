@@ -15,13 +15,23 @@ public class DisplayColors {
         this.hoverColor = hoverColor;
     }
 
-    public DisplayColors(Color[] colorSet) { this.colorSet = colorSet; }
+    public DisplayColors(Color[] colorSet) { 
+    	this.colorSet = colorSet; 
+    	}
 
-    public Color getSelectColor() { return selectColor; }
+    public Color getSelectColor() { 
+    	return selectColor; 
+    	}
 
-    public Color getUnselectColor() { return unselectColor; }
+    public Color getUnselectColor() { 
+    	return unselectColor; 
+    	}
 
-    public Color getHoverColor() { return hoverColor; }
+    public Color getHoverColor() { 
+    	return hoverColor; 
+    	}
 
-    public Color[] getColorSet() { return colorSet; }
+    public Color[] getColorSet() { 
+    	return colorSet; 
+    	}
 }

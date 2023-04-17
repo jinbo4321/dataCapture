@@ -21,8 +21,6 @@ public class FilterConfig {
 	private JComboBox<String> comboBox;
 	private CaptureServicePcap4j captureService;
 	private JTextField editor;
-	private final boolean ERROR = false;
-	private final boolean CORRECT = true;
 
 	public FilterConfig(JComboBox<String> comboBox, CaptureServicePcap4j captureService) {
 		this.comboBox = comboBox;
@@ -68,7 +66,6 @@ public class FilterConfig {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 					captureService.checkFilter(editorStr);
 					if (captureService.validFilterExpression) {
-//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(CORRECT)));
 						editor.setBackground(new Color(200, 255, 200));
 						// 判断输入数据是否已存在历史
 						if (!useArraysBinarySearch(box, editorStr)) {
@@ -80,7 +77,6 @@ public class FilterConfig {
 						else
 							captureService.setFilterExpression(editorStr);
 					} else {
-//						editor.setBorder(BorderFactory.createCompoundBorder(editor.getBorder(), getPaddingBorder(ERROR)));
 						editor.setBackground(new Color(255, 175, 175));
 					}
 				} else {
