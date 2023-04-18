@@ -67,6 +67,9 @@ public class CaptureServicePcap4j {
 	private String dumperFilePath;	
 	public String openedFilePath=null;	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
 	private String[] hexData;
+	public final int DATA_SAVING = 2;
+	private final int CAPTURING = 1;
+	public final int FRAME_EXITING = 0;
 
 	private PacketProperty currentPacketProperty;
 
@@ -97,6 +100,16 @@ public class CaptureServicePcap4j {
 		new SettingProperty();
 		dumperFilePath = SettingProperty.dumperFilePath;
 		dumperFile = new File(dumperFilePath);
+
+		// 清空dumper缓存，对加载的文件不做处理
+		try {
+			if (dumperFile.exists()) {
+				onlineHandle = Pcaps.openOffline(dumperFilePath);
+				dumper = onlineHandle.dumpOpen(dumperFilePath);
+				dumper.flush();
+				dumper.close();
+			}
+		} catch (NotOpenException | PcapNativeException e) {}
 	}
 
 	public void startCapture(DevicesServicePcap4j devicesService) {
@@ -110,7 +123,7 @@ public class CaptureServicePcap4j {
 			warn.setVisible(true);
 			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
 			case "1":
-				this.savePacketData(); // 保存后执行抓包进程
+				this.savePacketData(CAPTURING); // 保存后执行抓包进程
 				break;
 			case "2":
 				doOnlineCap = new DoOnlineCap();
@@ -544,7 +557,7 @@ public class CaptureServicePcap4j {
 	}
 
 	// 保存数据
-	public void savePacketData() {
+	public void savePacketData(int FLAG) {
 		// 如果处于加载文件状态，则保存加载文件的内容；如果处于抓取状态，则保存抓包内容
         String path;
 		path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
@@ -591,12 +604,54 @@ public class CaptureServicePcap4j {
 		fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter 设置首选项
 		int option = fileChooser.showSaveDialog(this.mainFrame.contentPanel);
 		if (option == JFileChooser.APPROVE_OPTION) {
-			String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
-			dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
-			// 如果触发的是开始按钮，在确定保存后开始执行抓包线程
-			if(isStartButtonTriggered) {
-				doOnlineCap = new DoOnlineCap();
-				doOnlineCap.start();
+			if(FLAG == FRAME_EXITING) {
+				// 终止抓包
+				stopCapture();
+				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
+				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+				// 清空dumper缓存，对加载的文件不做处理
+				clearDumper();
+				
+				Semaphore semaphore = new Semaphore(0);
+				Thread t0 = new Thread(new Runnable() {
+		            @Override
+		            public void run() {
+		            	try {
+							semaphore.acquire();
+							dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+							semaphore.release();
+						} catch (InterruptedException e) {
+							e.printStackTrace();
+						}
+		            }
+		        });
+				Thread t1 = new Thread(new Runnable() {
+		            @Override
+		            public void run() {// 清空dumper缓存，对加载的文件不做处理
+						try {
+							semaphore.acquire();
+							clearDumper();
+							semaphore.release();
+						} catch (InterruptedException e) {
+							e.printStackTrace();
+						}
+		            }
+		        });
+				
+				t0.start();
+				t1.start();
+				
+				// 退出程序
+				mainFrame.frame.dispose();
+			}
+			else {
+				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
+				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+				// 如果触发的是开始按钮，在确定保存后开始执行抓包线程
+				if(isStartButtonTriggered) {
+					doOnlineCap = new DoOnlineCap();
+					doOnlineCap.start();
+				}
 			}
 		}
 	}
@@ -619,32 +674,45 @@ public class CaptureServicePcap4j {
 				doOfflineCap.start();
 			}
 		}
-//		synchronized (this) {
-//			clearHistory();
-//			model.setRowCount(0);
-//			try {
-//				loadFromFile(dumperFilePath);
-//			} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
-//				// 加载错误
-//			}
-//		}
 	}
+	
+	/**
+	 * 终止抓包
+	 * isCapturing = false
+	 * 清空 dumperFile
+	 * 关闭 onlineHandle
+	 * 设置UI状态
+	 * */
 	public void stopCapture() {
 		isCapturing = false;
+
+		if(onlineHandle.isOpen()) {
+			try {
+				onlineHandle.breakLoop();
+				onlineHandle.close();
+				dumper.flush();
+				dumper.close();
+			} catch (PcapNativeException | NotOpenException e) {
+				e.printStackTrace();
+			}
+		}
+		if (!executorService.isShutdown()) {
+			executorService.shutdown();
+		}
+		doOnlineCap.interrupt();
+	}
+	
+	public void clearDumper() {
+		// 清空dumper缓存，对加载的文件不做处理
 		try {
-			// 清空table，同时仅仅清空dumper缓存，对加载的文件不做处理
 			if (dumperFile.exists()) {
 				onlineHandle = Pcaps.openOffline(dumperFilePath);
 				dumper = onlineHandle.dumpOpen(dumperFilePath);
 				dumper.flush();
 				dumper.close();
+				onlineHandle.breakLoop();
+				onlineHandle.close();
 			}
-			onlineHandle.breakLoop();
-			onlineHandle.close();
-			if (!executorService.isShutdown()) {
-				executorService.shutdown();
-			}
-			doOnlineCap.interrupt();
 		} catch (NotOpenException | PcapNativeException e) {
 			e.printStackTrace();
 		}
@@ -657,6 +725,9 @@ public class CaptureServicePcap4j {
 			mainFrame.start_stop_button.setToolTipText("暂停");
 			mainFrame.saveButton.setEnabled(false);
 			mainFrame.saveItem.setEnabled(false);
+			
+			// 清空dumper缓存，对加载的文件不做处理
+			clearDumper();
     	}
 		
         @Override
@@ -691,7 +762,6 @@ public class CaptureServicePcap4j {
     					PcapPacket packet = onlineHandle.getNextPacketEx();
     					// 数据载入缓存文件
     					dumper.dump(packet);
-    					dumper.flush();
     					num++;
     					if (bpfProgram.applyFilter(packet)) {
     						// 对符合过滤器的包进行处理

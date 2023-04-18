@@ -1,8 +1,10 @@
 package com.ciomp.dataCapture.randomTest;
 
 public class ApproximateEntropyTest {
-  private static final int BLOCK_SIZE = 10; // 分块大小
-  private static final double ALPHA = 0.01; // 显著性水平
+  @SuppressWarnings("unused")
+private static final int BLOCK_SIZE = 10; // 分块大小
+  @SuppressWarnings("unused")
+private static final double ALPHA = 0.01; // 显著性水平
 
   public static void main(String[] args) {
       // 假设密文已经被读入到 byte[] ciphertext 中

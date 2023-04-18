@@ -102,11 +102,11 @@ public class MainFrame extends JFrame implements ActionListener {
 			30);
 
 	private final Image logoIcon = getImage();// 程序图标
-	private final Icon startCaptureIcon = new ImageIcon(
-			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/start.png"))).getImage()
-					.getScaledInstance(14, 14, Image.SCALE_SMOOTH));
 	private final Icon resetIcon = new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/reset.png"))).getImage()
+					.getScaledInstance(14, 14, Image.SCALE_SMOOTH));
+	public final Icon startCaptureIcon = new ImageIcon(
+			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/start.png"))).getImage()
 					.getScaledInstance(14, 14, Image.SCALE_SMOOTH));
 	public final Icon stopCapturingIcon = new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/stop.png"))).getImage()
@@ -240,6 +240,8 @@ public class MainFrame extends JFrame implements ActionListener {
 	private String packetDisplayStyle;
 	private final String[] columnNames = { "No.", "Time", "Source", "Destination", "Protocol", "Length", "Info" };
 	private int displayFormat = 0; // packet区域数据展示格式，0 代表Text，1代表Xml
+	public final int DATA_SAVING = 2;
+	public final int FRAME_EXITING = 0;
 
 	private JTextArea packetDetailArea;
 	private JTextArea packetHexArea;
@@ -363,9 +365,7 @@ public class MainFrame extends JFrame implements ActionListener {
                 	
         			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
         			case "1":
-        				captureService.stopCapture();
-        				captureService.savePacketData();
-        				frame.dispose();
+        				captureService.savePacketData(FRAME_EXITING);
         				break;
         			case "2":
         				captureService.stopCapture();
@@ -1014,7 +1014,20 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetTableScrollPane.setBorder(etchedTitledBorder);
 		splitPane_1.setLeftComponent(packetTableScrollPane);
 
-		packetTable = new JTable();
+		packetTable = new JTable() {
+			private static final long serialVersionUID = 1L;
+			private transient TableTouchScreenHandler handler;
+		      @Override public void updateUI() {
+		        removeMouseMotionListener(handler);
+		        removeMouseListener(handler);
+		        getSelectionModel().removeListSelectionListener(handler);
+		        super.updateUI();
+		        handler = new TableTouchScreenHandler(this);
+		        addMouseMotionListener(handler);
+		        addMouseListener(handler);
+		        getSelectionModel().addListSelectionListener(handler);
+		      }
+		    };
 		packetTable.setFillsViewportHeight(true);
 		packetTable.setRowHeight(18);
 		packetTable.setPreferredScrollableViewportSize(new Dimension(0, 0));
@@ -1442,7 +1455,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		} else if (obj == saveButton || obj == saveItem) {
 			// 保存按钮监听
-			captureService.savePacketData();
+			captureService.savePacketData(DATA_SAVING);
 		} else if (obj == saveHexAsTextMenuItem || obj == saveBytesAsTextMenuItem || obj == saveBinAsTextMenuItem) {
 			// 保存按钮监听
 			JFileChooser fileChooser = new JFileChooser();

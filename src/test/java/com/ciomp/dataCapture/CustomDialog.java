@@ -10,13 +10,13 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import java.awt.Window.Type;
 
 /**
  * 自定义Dialog对话框
  */
 class CustomDialog extends JDialog implements ActionListener {
-    String title;
+	private static final long serialVersionUID = 1L;
+	String title;
     String content;
     String ok = "确定";
     String cancel = "取消";

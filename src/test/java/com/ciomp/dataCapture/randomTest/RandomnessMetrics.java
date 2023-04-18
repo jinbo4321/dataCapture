@@ -285,7 +285,6 @@ public class RandomnessMetrics {
 				L = new_L;
 			} else {
 				System.arraycopy(c, 0, t, 0, L + 1);
-				L = L;
 			}
 		}
 
