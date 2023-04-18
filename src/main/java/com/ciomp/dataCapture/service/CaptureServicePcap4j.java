@@ -149,13 +149,10 @@ public class CaptureServicePcap4j {
 	public void dumpToFile(String savePath) {
 		try {
 			onlineHandle = Pcaps.openOffline(dumperFilePath);
+			new SaveJob(dumperFilePath, savePath, filterExpression);
 		} catch (PcapNativeException e) {
 			e.printStackTrace();
 		}
-		SaveJob saveJob = new SaveJob(onlineHandle, dumperFilePath, savePath, filterExpression);
-		// 开启保存线程
-		Thread thread = new Thread(saveJob);
-		thread.start();
 	}
 
 	public void loadFromFile(String path) throws PcapNativeException, InterruptedException, NotOpenException {
@@ -609,37 +606,37 @@ public class CaptureServicePcap4j {
 				stopCapture();
 				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
 				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
-				// 清空dumper缓存，对加载的文件不做处理
-				clearDumper();
-				
-				Semaphore semaphore = new Semaphore(0);
-				Thread t0 = new Thread(new Runnable() {
-		            @Override
-		            public void run() {
-		            	try {
-							semaphore.acquire();
-							dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
-							semaphore.release();
-						} catch (InterruptedException e) {
-							e.printStackTrace();
-						}
-		            }
-		        });
-				Thread t1 = new Thread(new Runnable() {
-		            @Override
-		            public void run() {// 清空dumper缓存，对加载的文件不做处理
-						try {
-							semaphore.acquire();
-							clearDumper();
-							semaphore.release();
-						} catch (InterruptedException e) {
-							e.printStackTrace();
-						}
-		            }
-		        });
-				
-				t0.start();
-				t1.start();
+				clearDumper();	// 清空dumper缓存，对加载的文件不做处理
+
+//				Semaphore semaphore1 = new Semaphore(0);
+//				Semaphore semaphore2 = new Semaphore(0);
+//				Thread t0 = new Thread(new Runnable() {
+//		            @Override
+//		            public void run() {
+//		            	try {
+//							semaphore1.acquire();
+//							dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+//							semaphore2.release();
+//						} catch (InterruptedException e) {
+//							e.printStackTrace();
+//						}
+//		            }
+//		        });
+//				Thread t1 = new Thread(new Runnable() {
+//		            @Override
+//		            public void run() {// 清空dumper缓存，对加载的文件不做处理
+//						try {
+//							semaphore2.acquire();
+//							clearDumper();
+//							semaphore1.release();
+//						} catch (InterruptedException e) {
+//							e.printStackTrace();
+//						}
+//		            }
+//		        });
+//				
+//				t0.start();
+//				t1.start();
 				
 				// 退出程序
 				mainFrame.frame.dispose();
