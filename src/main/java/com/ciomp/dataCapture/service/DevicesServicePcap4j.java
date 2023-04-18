@@ -50,6 +50,7 @@ public class DevicesServicePcap4j {
 		// 初始化数据包计数函数
         packetCounter = new int[alldev.size()];
         activePcapHandle = new ArrayList<>(alldev.size());
+        // 初始化数据项序列
         packetsSeries = new ArrayList<>(alldev.size());
         // 将 XYSeries 添加到 ArrayList 中
         for (int i = 0; i < alldev.size(); i++) {
@@ -130,7 +131,6 @@ public class DevicesServicePcap4j {
         plotService = null;
     }
 
-
     public String[][] getDevicesDescription(){
         String[][] desc = new String[alldev.size()][2];
         for (int i = 0; i < alldev.size(); i++) {
@@ -139,7 +139,6 @@ public class DevicesServicePcap4j {
         }
         return desc;
     }
-
 
     public List<XYSeries> getPacketsSeries() {
         return packetsSeries;

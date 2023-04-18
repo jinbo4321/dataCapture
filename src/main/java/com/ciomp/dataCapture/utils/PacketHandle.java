@@ -3,6 +3,7 @@ package com.ciomp.dataCapture.utils;
 import java.awt.Color;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.ZoneId;
 import java.util.LinkedList;
 
 import org.pcap4j.core.PcapPacket;
@@ -86,7 +87,7 @@ public class PacketHandle {
 		PacketDataProperty packetDataProperty = new PacketDataProperty();
 
 		packetInfoProperty.setLength(packet.getOriginalLength());
-		packetInfoProperty.setTime(packet.getTimestamp().toString());
+		packetInfoProperty.setTime(packet.getTimestamp().atZone(ZoneId.of("Asia/Shanghai")).toString());
 
 		packetDataProperty.setTxt(TypeHandle.BytesToTxt(packet.getRawData()));
 		packetDataProperty.setHex(TypeHandle.BytesToHex(packet.getRawData()));

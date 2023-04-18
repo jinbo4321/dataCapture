@@ -41,6 +41,7 @@ import org.pcap4j.core.Pcaps;
 
 import com.ciomp.dataCapture.config.DisplayColors;
 import com.ciomp.dataCapture.config.SettingProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.ColorProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
@@ -56,8 +57,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 
 public class CaptureServicePcap4j {
 	private final DefaultTableModel model;
-	private final List<PacketProperty> showList;
-	public ArrayList<PacketProperty> packetPropertyArrayList = new ArrayList<>();
+	private final List<DisplayColors> showList;
 	private PcapHandle onlineHandle;
 	private PcapDumper dumper;
 
@@ -344,16 +344,24 @@ public class CaptureServicePcap4j {
 		}
 	}
 
+	/**
+	 * 检验过滤器是否合规
+	 * @param filterExpression 表达式
+	 */
 	public void checkFilter(String filterExpression) {
 		PcapBpfProgram filter = new PcapBpfProgram();
 		// 利用jnetpcap类库工具检验过滤器是否正确
 		validFilterExpression = !(Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0)==-1);
 	}
 
+	/**
+	 * 更新table
+	 * @param packetProperty 数据包
+	 */
 	protected void updateValue(PacketProperty packetProperty) { // packetTable更新数据
+		ColorProperty colorProperty;
 		if (packetProperty != null) {
-			packetPropertyArrayList.add(packetProperty);
-			showList.add(packetProperty);	// PacketTable赋值，PacketInfoProperty为列表字段
+			showList.add(packetProperty.displayColors);	// PacketTable赋值，PacketInfoProperty为列表字段
 			model.addRow(new Object[] { 
 					packetProperty.getInfo().getNo(), 
 					packetProperty.getInfo().getTime(),
@@ -366,10 +374,49 @@ public class CaptureServicePcap4j {
 
 	}
 
+	/**
+	 * 获取单元数据包详情
+	 * @param index 数据表行数
+	 * @param style xml or text
+	 */
 	public StringBuilder getPacketDetail(int index, String style) {
-		this.currentPacketProperty = showList.get(index);
-		initializeHeader(index, style);
-		return packetDetailStr;
+		// 获取单元数据报详细信息，如果当前是本地文件，则获取openedFilePath；如果当前处于抓包状态，则获取dumperFilePath
+		String path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);
+        int num = 0;
+    	try {
+			PcapHandle readDetailHandle = Pcaps.openOffline(path);
+            while (true) {
+                try {
+                	BpfProgram bpfProgram = readDetailHandle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
+                    PcapPacket packet = readDetailHandle.getNextPacketEx();
+                    if (num == index) {
+                        // 对符合过滤器的包进行处理
+                        PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+                		this.currentPacketProperty = packetProperty;
+                		initializeHeader(index, style);
+                		readDetailHandle.breakLoop();
+                		readDetailHandle.close();
+                		return packetDetailStr;
+                    }
+                    num++;
+                }
+                catch (EOFException e) {
+                	try {
+                		readDetailHandle.breakLoop();
+                		readDetailHandle.close();
+					} catch (NotOpenException e1) {
+						e1.printStackTrace();
+					}
+            		return new StringBuilder("");
+                }
+                catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
+            		return new StringBuilder("");
+            	}
+            }
+		}
+    	catch (PcapNativeException e) {
+    		return new StringBuilder("");
+    	}
 	}
 
 	public StringBuilder getPacketHex() {
@@ -377,30 +424,22 @@ public class CaptureServicePcap4j {
 		return packetHexStr;
 	}
 
+	/**
+	 * 清空table、dumper
+	 */
 	public void clearHistory() {
 		showList.clear();
 		model.setRowCount(0);
-		// 清空table，同时仅仅清空dumper缓存，对加载的文件不做处理
-		if (dumperFile.exists()) {
-			try {
-				onlineHandle = Pcaps.openOffline(dumperFilePath);
-				dumper = onlineHandle.dumpOpen(dumperFilePath);
-				dumper.flush();
-				dumper.close();
-				
-			} catch (PcapNativeException | NotOpenException e) {
-				e.printStackTrace();
-			}
-		}
 	}
 
 	public DisplayColors getColors(int row) {
-		return showList.get(row).displayColors;
+		return showList.get(row);
 	}
 
 	/**
 	 * 初始化头文件信息
 	 * 
+	 * @param index 单元行
 	 * @param style 显示样式，默认Text 给 packetDetailStr 赋值，用于packetDetail区域显示
 	 */
 	private void initializeHeader(int index, String style) {
@@ -454,8 +493,7 @@ public class CaptureServicePcap4j {
 			System.out.println(hex[36]);
 			System.out.println(hex[37]);
 			System.out.println(this.currentPacketProperty.getInfo().getProtocol());
-		} catch (ArrayIndexOutOfBoundsException e) {
-		}
+		} catch (ArrayIndexOutOfBoundsException e) {}
 
 		for (int i = 0; i < hex.length; i++) {
 			if ((i + 1) % batchLimit == 0) {
@@ -594,12 +632,15 @@ public class CaptureServicePcap4j {
 	public void stopCapture() {
 		isCapturing = false;
 		try {
-			onlineHandle.breakLoop();
-			onlineHandle.close();
-			if (dumper != null) {
+			// 清空table，同时仅仅清空dumper缓存，对加载的文件不做处理
+			if (dumperFile.exists()) {
+				onlineHandle = Pcaps.openOffline(dumperFilePath);
+				dumper = onlineHandle.dumpOpen(dumperFilePath);
 				dumper.flush();
 				dumper.close();
 			}
+			onlineHandle.breakLoop();
+			onlineHandle.close();
 			if (!executorService.isShutdown()) {
 				executorService.shutdown();
 			}
@@ -650,6 +691,7 @@ public class CaptureServicePcap4j {
     					PcapPacket packet = onlineHandle.getNextPacketEx();
     					// 数据载入缓存文件
     					dumper.dump(packet);
+    					dumper.flush();
     					num++;
     					if (bpfProgram.applyFilter(packet)) {
     						// 对符合过滤器的包进行处理
@@ -723,6 +765,12 @@ public class CaptureServicePcap4j {
 	                    }
 	                }
 	                catch (EOFException e) {
+	                	try {
+							offlineHandle.breakLoop();
+							offlineHandle.close();
+						} catch (NotOpenException e1) {
+							e1.printStackTrace();
+						}
 	                    break;
 	                }
 	                catch (TimeoutException | NotOpenException | UnknownHostException ignored) {}

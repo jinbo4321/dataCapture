@@ -363,10 +363,12 @@ public class MainFrame extends JFrame implements ActionListener {
                 	
         			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
         			case "1":
+        				captureService.stopCapture();
         				captureService.savePacketData();
         				frame.dispose();
         				break;
         			case "2":
+        				captureService.stopCapture();
         				frame.dispose();
         				break;
         			case "3":
