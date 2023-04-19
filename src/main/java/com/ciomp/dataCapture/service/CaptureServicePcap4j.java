@@ -13,8 +13,13 @@ import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
@@ -169,43 +174,6 @@ public class CaptureServicePcap4j {
 				num++;
 				packetInfoProperty.setNo(num);
 				updateValue(packetProperty);
-
-				byte[] data = packet.getRawData();
-				if (data[0] == 0x01 && data[1] == 0x00) {
-					// 解析 SA Payload
-					ArrayList<Integer> transforms = new ArrayList<Integer>();
-					int saPayloadLength = ((data[4] & 0xff) << 8) | (data[5] & 0xff);
-					int payloadType = (data[8] & 0xff);
-					System.out.println("payloadType: " + payloadType);
-					if (payloadType == 33) { // SA Payload
-						int transformLength = ((data[12] & 0xff) << 8) | (data[13] & 0xff);
-						int transformType = (data[14] & 0xff);
-						int transformID = ((data[16] & 0xff) << 8) | (data[17] & 0xff);
-						transforms.add(transformType);
-						// 解析 Transform Attributes
-						int attributeLength = ((data[20] & 0xff) << 8) | (data[21] & 0xff);
-						int attributeType = (data[22] & 0xff);
-						if (attributeType == 2) { // Encryption Algorithm
-							int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
-							System.out.println("Encryption algorithm: " + algorithmID);
-						} else if (attributeType == 3) { // Hash Algorithm
-							int algorithmID = ((data[24] & 0xff) << 8) | (data[25] & 0xff);
-							System.out.println("Hash algorithm: " + algorithmID);
-						}
-					}
-				}
-				String[] hex = TypeHandle.BytesToHex(packet.getRawData());
-				try {
-					if (hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01")
-							&& hex[37].equals("f4")) {
-						System.out.println(hex[59]);
-						System.out.println(hex[34]);
-						System.out.println(hex[35]);
-						System.out.println(hex[36]);
-						System.out.println(hex[37]);
-					}
-				} catch (ArrayIndexOutOfBoundsException e) {
-				}
 			}
 		};
 		staticPcap.loop(-1, listener);
@@ -461,6 +429,21 @@ public class CaptureServicePcap4j {
 		packetDetailStr.append("TimeStamp = ").append(this.currentPacketProperty.getInfo().getTime()).append(" \n");
 		packetDetailStr.append("Frame num = ").append(index + 1).append(" \n");
 		packetDetailStr.append("Data length = ").append(this.currentPacketProperty.getInfo().getLength()).append(" \n");
+		
+		HashMap<String,String> hashMap = currentPacketProperty.getInfo().getHashMap();
+		
+//		Set<String> keyset = hashMap.keySet();
+//        for(Object key:keyset){
+//            System.out.println(key + "----" + hashMap.get(key));
+//        }
+        
+        Set<Entry<String, String>> set = hashMap.entrySet();
+        Iterator<Entry<String, String>> iterator1 = set.iterator();
+        while(iterator1.hasNext()){
+            Object itset = iterator1.next();
+            Map.Entry<String, String> entry = (Map.Entry<String, String>) itset;
+            System.out.println(entry.getKey()+"----"+entry.getValue());
+        }
 
 		JsonMapper mapper = new JsonMapper();
 		try {
@@ -495,15 +478,6 @@ public class CaptureServicePcap4j {
 
 		byte lineLimit = 16; // 每行字符数
 		byte batchLimit = 8; // 每行没批字符数
-
-		try {
-			System.out.println(hex[59]);
-			System.out.println(hex[34]);
-			System.out.println(hex[35]);
-			System.out.println(hex[36]);
-			System.out.println(hex[37]);
-			System.out.println(this.currentPacketProperty.getInfo().getProtocol());
-		} catch (ArrayIndexOutOfBoundsException e) {}
 
 		for (int i = 0; i < hex.length; i++) {
 			if ((i + 1) % batchLimit == 0) {
@@ -681,22 +655,25 @@ public class CaptureServicePcap4j {
 	 * 设置UI状态
 	 * */
 	public void stopCapture() {
-		isCapturing = false;
-
-		if(onlineHandle.isOpen()) {
-			try {
-				onlineHandle.breakLoop();
-				onlineHandle.close();
-				dumper.flush();
-				dumper.close();
-			} catch (PcapNativeException | NotOpenException e) {
-				e.printStackTrace();
+		if(isCapturing) {
+			if(onlineHandle.isOpen()) {
+				try {
+					onlineHandle.breakLoop();
+					onlineHandle.close();
+					if(dumper.isOpen()) {
+						dumper.flush();
+						dumper.close();
+					}
+				} catch (PcapNativeException | NotOpenException e) {
+					e.printStackTrace();
+				}
 			}
+			if (!executorService.isShutdown()) {
+				executorService.shutdown();
+			}
+			doOnlineCap.interrupt();
 		}
-		if (!executorService.isShutdown()) {
-			executorService.shutdown();
-		}
-		doOnlineCap.interrupt();
+		isCapturing = false;
 	}
 	
 	public void clearDumper() {
@@ -748,7 +725,7 @@ public class CaptureServicePcap4j {
     			e1.printStackTrace();
     		}
     		// 用于存储到默认缓冲区
-    		executorService = Executors.newCachedThreadPool();
+    		executorService  = Executors.newCachedThreadPool();
     		executorService.submit(() -> {
     			int num = 0;
     			while (true) {

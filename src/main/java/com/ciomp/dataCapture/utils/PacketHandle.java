@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.LinkedList;
 
 import org.pcap4j.core.PcapPacket;
@@ -154,6 +155,87 @@ public class PacketHandle {
 				                new Color(0x70E0FF),	// unselected color
 				                new Color(0x70C1FF)		// hovered color
 							);
+						HashMap<String,String> hashMap = new HashMap<String,String>();
+						hashMap.put("Initiator Cookie", getSubArr2Str(hex, 42, 8));
+						hashMap.put("Responder Cookie", getSubArr2Str(hex, 50, 8));
+						if(getSubArr2Str(hex, 58, 1).equals("01")) {
+							hashMap.put("Next payload ID", "1");
+							hashMap.put("Next payload Info", "Security Association(1)");
+						}
+						else if(getSubArr2Str(hex, 58, 1).equals("08")) {
+							hashMap.put("Next payload01 ID", "8");
+							hashMap.put("Next payload01 Info", "Hash(1)");
+						}
+						hashMap.put("Major Version", hex[59].substring(0, 1));	// 主要版本
+						hashMap.put("Minor Version", hex[59].substring(1, 2));	// 次要版本
+						hashMap.put("Exchange Type", getSubArr2Str(hex, 60, 1));	// 次要版本
+						/**
+						 *  Exchange Type ―
+							表示所用的交换类型。这表示消息和载荷遵循所用的交换顺序。
+		                         交换类型                   值
+		                         NONE                    0
+		                         Base                    1
+		                         Identity Protection     2
+		                         Authentication Only     3
+		                         Aggressive              4
+		                         Informational           5
+		                         ISAKMP Future Use     6 - 31
+		                         DOI Specific Use     32 - 239
+		                         Private Use         240 - 255
+						 * */
+						hashMap.put("Flags", getSubArr2Str(hex, 61, 1));	// Flags ― 为 ISAKMP 交换设置的各种选项。 
+						hashMap.put("Message ID", getSubArr2Str(hex, 62, 4));	// Flags ― 为 ISAKMP 交换设置的各种选项。  
+						hashMap.put("Length", getSubArr2Str(hex, 66, 4)); // 十六进制
+						if(getSubArr2Str(hex, 58, 1).equals("01")) {
+							hashMap.put("Payload01", "Security Association(1)");
+							hashMap.put("Next payload02 ID", getSubArr2Str(hex, 70, 1));
+							hashMap.put("payload01 length", getSubArr2Str(hex, 72, 2));
+							hashMap.put("payload01 domain of interpretation", getSubArr2Str(hex, 74, 4));
+							hashMap.put("payload01 situation", getSubArr2Str(hex, 78, 4));
+							hashMap.put("payload01", " Proposal");
+							hashMap.put("payload01 - Next Payload", getSubArr2Str(hex, 82, 1));
+							hashMap.put("payload01 - payload reserved", getSubArr2Str(hex, 83, 1));
+							hashMap.put("payload01 - payload length", getSubArr2Str(hex, 84, 2));
+							hashMap.put("payload01 - payload Proposal number", getSubArr2Str(hex, 86, 1));
+							hashMap.put("payload01 - payload Protical ID", getSubArr2Str(hex, 87, 1));
+							hashMap.put("payload01 - payload SPI Size", getSubArr2Str(hex, 88, 1));
+							hashMap.put("payload01 - payload Proposal transforms", getSubArr2Str(hex, 89, 1));
+							hashMap.put("payload01 - payload - payload", "Transforms");
+							hashMap.put("payload01 - payload - Next Payload", getSubArr2Str(hex, 90, 1));
+							hashMap.put("payload01 - payload - payload reserved01", getSubArr2Str(hex, 91, 1));
+							hashMap.put("payload01 - payload - payload length", getSubArr2Str(hex, 92, 2));	// 十六进制
+							hashMap.put("payload01 - payload - payload Transform Num", getSubArr2Str(hex, 94, 1));
+							hashMap.put("payload01 - payload - payload Transform ID", getSubArr2Str(hex, 95, 1));
+							hashMap.put("payload01 - payload - payload reserved02", getSubArr2Str(hex, 96, 2));
+							hashMap.put("payload01 - payload - payload IKE Attribute life-type", getSubArr2Str(hex, 98, 4));	// life type
+							hashMap.put("payload01 - payload - payload IKE Attribute life-duration", getSubArr2Str(hex, 106, 4));	// life duration
+							String encrypType = getSubArr2Str(hex,110, 4);
+							String encrypName = "";
+							if(encrypType.equals("80010005")) {
+								encrypName = "3DES-CBC";
+							}
+							else if(encrypType.equals("80010001")) {
+								encrypName = "IDEA-CBC";
+							}
+							else if(encrypType.equals("80010002")) {
+								encrypName = "DES-CBC";
+							}
+							else if(encrypType.equals("80010007")) {
+								encrypName = "AES-CBC";
+							}
+							else if(encrypType.equals("8001007F")) {
+								encrypName = "SM4-CBC (DEPRECATED)";
+							}
+							else if(encrypType.equals("80010080")) {
+								encrypName = "SM1-CBC";
+							}
+							else if(encrypType.equals("80010081")) {
+								encrypName = "SM4-CBC";
+							}
+							hashMap.put("payload01 - payload - payload IKE Attribute Encryption-Algorithm", encrypName);
+							
+						}
+						packetInfoProperty.setHashMap(hashMap);
 					}
 				} else if (packet.contains(TcpPacket.class)) {
 					TcpPPacket tcpPPacket = new TcpPPacket();
@@ -388,5 +470,18 @@ public class PacketHandle {
 		// 计算短ipv6地址
 
 		return null;
+	}
+	
+	public static String getSubArr2Str(String[] strs, int offset, int count ) {
+		String str = "";
+		try {
+			for(int i=offset; i<offset+count; i++) {
+				str = str + strs[i];
+			}
+		}
+		catch (IndexOutOfBoundsException e) {
+			e.printStackTrace();
+		}
+		return str;
 	}
 }

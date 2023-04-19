@@ -1,5 +1,7 @@
 package com.ciomp.dataCapture.pcap4jExtractor;
 
+import java.util.HashMap;
+
 public class PacketInfoProperty implements ModelAccessor{
 	String name;
     private long no; // 程序中自增
@@ -9,6 +11,7 @@ public class PacketInfoProperty implements ModelAccessor{
     private String protocol;
     private int length;
     private String info;
+    private HashMap<String,String> hashMap = new HashMap<String,String>();
     
     public Object getName() {
         return name;
@@ -98,5 +101,14 @@ public class PacketInfoProperty implements ModelAccessor{
 		// TODO Auto-generated method stub
 		return null;
 	}
+
+	@Override
+	public HashMap<String, String> getHashMap() {
+		// TODO Auto-generated method stub
+		return hashMap;
+	}
+    public void setHashMap(HashMap<String,String> hashMap) {
+        this.hashMap = hashMap;
+    }
 
 }
