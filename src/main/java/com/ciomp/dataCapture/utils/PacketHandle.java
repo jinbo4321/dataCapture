@@ -6,6 +6,8 @@ import java.net.UnknownHostException;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.pcap4j.core.PcapPacket;
 import org.pcap4j.packet.ArpPacket;
@@ -155,20 +157,20 @@ public class PacketHandle {
 				                new Color(0x70E0FF),	// unselected color
 				                new Color(0x70C1FF)		// hovered color
 							);
-						HashMap<String,String> hashMap = new HashMap<String,String>();
-						hashMap.put("Initiator Cookie", getSubArr2Str(hex, 42, 8));
-						hashMap.put("Responder Cookie", getSubArr2Str(hex, 50, 8));
+						List<String[]> infoList = new ArrayList<>();
+						infoList.add(new String[]{"Initiator Cookie", getSubArr2Str(hex, 42, 8)});
+						infoList.add(new String[]{"Responder Cookie", getSubArr2Str(hex, 50, 8)});
 						if(getSubArr2Str(hex, 58, 1).equals("01")) {
-							hashMap.put("Next payload ID", "1");
-							hashMap.put("Next payload Info", "Security Association(1)");
+							infoList.add(new String[]{"Next payload ID", "1"});
+							infoList.add(new String[]{"Next payload Info", "Security Association(1)"});
 						}
 						else if(getSubArr2Str(hex, 58, 1).equals("08")) {
-							hashMap.put("Next payload01 ID", "8");
-							hashMap.put("Next payload01 Info", "Hash(1)");
+							infoList.add(new String[]{"Next payload01 ID", "8"});
+							infoList.add(new String[]{"Next payload01 Info", "Hash(1)"});
 						}
-						hashMap.put("Major Version", hex[59].substring(0, 1));	// 主要版本
-						hashMap.put("Minor Version", hex[59].substring(1, 2));	// 次要版本
-						hashMap.put("Exchange Type", getSubArr2Str(hex, 60, 1));	// 次要版本
+						infoList.add(new String[]{"Major Version", hex[59].substring(0, 1)});	// 主要版本
+						infoList.add(new String[]{"Minor Version", hex[59].substring(1, 2)});	// 次要版本
+						infoList.add(new String[]{"Exchange Type", getSubArr2Str(hex, 60, 1)});	// 次要版本
 						/**
 						 *  Exchange Type ―
 							表示所用的交换类型。这表示消息和载荷遵循所用的交换顺序。
@@ -183,32 +185,33 @@ public class PacketHandle {
 		                         DOI Specific Use     32 - 239
 		                         Private Use         240 - 255
 						 * */
-						hashMap.put("Flags", getSubArr2Str(hex, 61, 1));	// Flags ― 为 ISAKMP 交换设置的各种选项。 
-						hashMap.put("Message ID", getSubArr2Str(hex, 62, 4));	// Flags ― 为 ISAKMP 交换设置的各种选项。  
-						hashMap.put("Length", getSubArr2Str(hex, 66, 4)); // 十六进制
+						infoList.add(new String[]{"Flags", getSubArr2Str(hex, 61, 1)});	// Flags ― 为 ISAKMP 交换设置的各种选项。 
+						infoList.add(new String[]{"Message ID", getSubArr2Str(hex, 62, 4)});	// Flags ― 为 ISAKMP 交换设置的各种选项。  
+						infoList.add(new String[]{"Length", getSubArr2Str(hex, 66, 4)}); // 十六进制
 						if(getSubArr2Str(hex, 58, 1).equals("01")) {
-							hashMap.put("Payload01", "Security Association(1)");
-							hashMap.put("Next payload02 ID", getSubArr2Str(hex, 70, 1));
-							hashMap.put("payload01 length", getSubArr2Str(hex, 72, 2));
-							hashMap.put("payload01 domain of interpretation", getSubArr2Str(hex, 74, 4));
-							hashMap.put("payload01 situation", getSubArr2Str(hex, 78, 4));
-							hashMap.put("payload01", " Proposal");
-							hashMap.put("payload01 - Next Payload", getSubArr2Str(hex, 82, 1));
-							hashMap.put("payload01 - payload reserved", getSubArr2Str(hex, 83, 1));
-							hashMap.put("payload01 - payload length", getSubArr2Str(hex, 84, 2));
-							hashMap.put("payload01 - payload Proposal number", getSubArr2Str(hex, 86, 1));
-							hashMap.put("payload01 - payload Protical ID", getSubArr2Str(hex, 87, 1));
-							hashMap.put("payload01 - payload SPI Size", getSubArr2Str(hex, 88, 1));
-							hashMap.put("payload01 - payload Proposal transforms", getSubArr2Str(hex, 89, 1));
-							hashMap.put("payload01 - payload - payload", "Transforms");
-							hashMap.put("payload01 - payload - Next Payload", getSubArr2Str(hex, 90, 1));
-							hashMap.put("payload01 - payload - payload reserved01", getSubArr2Str(hex, 91, 1));
-							hashMap.put("payload01 - payload - payload length", getSubArr2Str(hex, 92, 2));	// 十六进制
-							hashMap.put("payload01 - payload - payload Transform Num", getSubArr2Str(hex, 94, 1));
-							hashMap.put("payload01 - payload - payload Transform ID", getSubArr2Str(hex, 95, 1));
-							hashMap.put("payload01 - payload - payload reserved02", getSubArr2Str(hex, 96, 2));
-							hashMap.put("payload01 - payload - payload IKE Attribute life-type", getSubArr2Str(hex, 98, 4));	// life type
-							hashMap.put("payload01 - payload - payload IKE Attribute life-duration", getSubArr2Str(hex, 106, 4));	// life duration
+							infoList.add(new String[]{"Payload01", "Security Association(1)"});
+							infoList.add(new String[]{"Next payload02 ID", getSubArr2Str(hex, 70, 1)});
+							infoList.add(new String[]{"payload01 length", getSubArr2Str(hex, 72, 2)});
+							infoList.add(new String[]{"payload01 domain of interpretation", getSubArr2Str(hex, 74, 4)});
+							infoList.add(new String[]{"payload01 situation", getSubArr2Str(hex, 78, 4)});
+							infoList.add(new String[]{"payload01", " Proposal"});
+							infoList.add(new String[]{"payload01 - Next Payload", getSubArr2Str(hex, 82, 1)});
+							infoList.add(new String[]{"payload01 - payload reserved", getSubArr2Str(hex, 83, 1)});
+							infoList.add(new String[]{"payload01 - payload length", getSubArr2Str(hex, 84, 2)});
+							infoList.add(new String[]{"payload01 - payload Proposal number", getSubArr2Str(hex, 86, 1)});
+							infoList.add(new String[]{"payload01 - payload Protical ID", getSubArr2Str(hex, 87, 1)});
+							infoList.add(new String[]{"payload01 - payload SPI Size", getSubArr2Str(hex, 88, 1)});
+							infoList.add(new String[]{"payload01 - payload Proposal transforms", getSubArr2Str(hex, 89, 1)});
+							infoList.add(new String[]{"payload01 - payload - payload", "Transforms"});
+							infoList.add(new String[]{"payload01 - payload - Next Payload", getSubArr2Str(hex, 90, 1)});
+							infoList.add(new String[]{"payload01 - payload - payload reserved01", getSubArr2Str(hex, 91, 1)});
+							infoList.add(new String[]{"payload01 - payload - payload length", getSubArr2Str(hex, 92, 2)});	// 十六进制
+							infoList.add(new String[]{"payload01 - payload - payload Transform Num", getSubArr2Str(hex, 94, 1)});
+							infoList.add(new String[]{"payload01 - payload - payload Transform ID", getSubArr2Str(hex, 95, 1)});
+							infoList.add(new String[]{"payload01 - payload - payload reserved02", getSubArr2Str(hex, 96, 2)});
+							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-type", getSubArr2Str(hex, 98, 4)});	// life type
+							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-duration", getSubArr2Str(hex, 106, 4)});	// life duration
+							// 加密算法
 							String encrypType = getSubArr2Str(hex,110, 4);
 							String encrypName = "";
 							if(encrypType.equals("80010005")) {
@@ -223,7 +226,7 @@ public class PacketHandle {
 							else if(encrypType.equals("80010007")) {
 								encrypName = "AES-CBC";
 							}
-							else if(encrypType.equals("8001007F")) {
+							else if(encrypType.equals("8001007f")) {
 								encrypName = "SM4-CBC (DEPRECATED)";
 							}
 							else if(encrypType.equals("80010080")) {
@@ -232,10 +235,46 @@ public class PacketHandle {
 							else if(encrypType.equals("80010081")) {
 								encrypName = "SM4-CBC";
 							}
-							hashMap.put("payload01 - payload - payload IKE Attribute Encryption-Algorithm", encrypName);
+							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Encryption-Algorithm", encrypName});
+							// 哈希算法
+							/**
+							 * 
+		#define HMAC_MD5        1
+		#define HMAC_SHA        2
+		#define HMAC_TIGER      3
+		#define HMAC_SHA2_256   4
+		#define HMAC_SHA2_384   5
+		#define HMAC_SHA2_512   6
+		#define HMAC_SM3        20
+							 * 
+							 * */
+							String hashType = getSubArr2Str(hex,114, 4);
+							String hashName = "";
+							if(encrypType.equals("80020001")) {
+								hashName = "MD5";
+							}
+							else if(encrypType.equals("80020002")) {
+								hashName = "SHA";
+							}
+							else if(encrypType.equals("80020003")) {
+								hashName = "TIGER";
+							}
+							else if(encrypType.equals("80020004")) {
+								hashName = "SHA2_256";
+							}
+							else if(encrypType.equals("80020005")) {
+								hashName = "SHA2_384";
+							}
+							else if(encrypType.equals("80020006")) {
+								hashName = "SHA2_512";
+							}
+							else if(encrypType.equals("80020014")) {
+								hashName = "SM3";
+							}
+							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName});
 							
 						}
-						packetInfoProperty.setHashMap(hashMap);
+						packetInfoProperty.setInfoList(infoList);
 					}
 				} else if (packet.contains(TcpPacket.class)) {
 					TcpPPacket tcpPPacket = new TcpPPacket();

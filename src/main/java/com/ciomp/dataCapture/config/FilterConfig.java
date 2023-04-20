@@ -55,7 +55,7 @@ public class FilterConfig {
 		} catch (NullPointerException e) {
 			e.printStackTrace();
 		}
-		
+
 		box.getEditor().setItem(String.valueOf(""));
 		box.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
 			@Override
@@ -72,7 +72,7 @@ public class FilterConfig {
 							box.addItem(editorStr);
 						}
 						box.getEditor().setItem(editorStr);
-						if(editorStr.equals(""))
+						if (editorStr.equals(""))
 							captureService.setFilterExpression("");
 						else
 							captureService.setFilterExpression(editorStr);
@@ -93,7 +93,7 @@ public class FilterConfig {
 		for (int i = 0; i < length; i++) {
 			boxInfo[i] = box.getItemAt(i);
 		}
-		return(Arrays.asList(boxInfo).contains(targetValue));
+		return (Arrays.asList(boxInfo).contains(targetValue));
 	}
 
 	public Border getPaddingBorder(boolean flag) {

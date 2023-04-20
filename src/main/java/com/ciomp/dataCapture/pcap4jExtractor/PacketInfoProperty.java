@@ -1,6 +1,8 @@
 package com.ciomp.dataCapture.pcap4jExtractor;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
 
 public class PacketInfoProperty implements ModelAccessor{
 	String name;
@@ -11,7 +13,7 @@ public class PacketInfoProperty implements ModelAccessor{
     private String protocol;
     private int length;
     private String info;
-    private HashMap<String,String> hashMap = new HashMap<String,String>();
+    private List<String[]> infoList = new ArrayList<>();
     
     public Object getName() {
         return name;
@@ -103,12 +105,12 @@ public class PacketInfoProperty implements ModelAccessor{
 	}
 
 	@Override
-	public HashMap<String, String> getHashMap() {
+	public List<String[]> getInfoList() {
 		// TODO Auto-generated method stub
-		return hashMap;
+		return infoList;
 	}
-    public void setHashMap(HashMap<String,String> hashMap) {
-        this.hashMap = hashMap;
-    }
 
+    public void setInfoList(List<String[]> infoList) {
+        this.infoList = infoList;
+    }
 }

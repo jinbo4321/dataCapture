@@ -429,21 +429,6 @@ public class CaptureServicePcap4j {
 		packetDetailStr.append("TimeStamp = ").append(this.currentPacketProperty.getInfo().getTime()).append(" \n");
 		packetDetailStr.append("Frame num = ").append(index + 1).append(" \n");
 		packetDetailStr.append("Data length = ").append(this.currentPacketProperty.getInfo().getLength()).append(" \n");
-		
-		HashMap<String,String> hashMap = currentPacketProperty.getInfo().getHashMap();
-		
-//		Set<String> keyset = hashMap.keySet();
-//        for(Object key:keyset){
-//            System.out.println(key + "----" + hashMap.get(key));
-//        }
-        
-        Set<Entry<String, String>> set = hashMap.entrySet();
-        Iterator<Entry<String, String>> iterator1 = set.iterator();
-        while(iterator1.hasNext()){
-            Object itset = iterator1.next();
-            Map.Entry<String, String> entry = (Map.Entry<String, String>) itset;
-            System.out.println(entry.getKey()+"----"+entry.getValue());
-        }
 
 		JsonMapper mapper = new JsonMapper();
 		try {
@@ -461,6 +446,15 @@ public class CaptureServicePcap4j {
 					});
 				}
 			});
+			packetDetailStr.append("---------- Panket Info ----------\n");	
+			List<String[]> infoList = currentPacketProperty.getInfo().getInfoList();
+	        Iterator<String[]> iterator = infoList.iterator();
+	        while(iterator.hasNext()){
+	            String[] array = iterator.next();
+	        	packetDetailStr.append(" \t").append(array[0]).append(" : ");	
+	        	packetDetailStr.append(" \t").append(array[1]).append("\n");	
+	            System.out.println(array[0]+"----"+array[1]);
+	        }
 		} catch (JsonProcessingException e) {
 			e.printStackTrace();
 		}
