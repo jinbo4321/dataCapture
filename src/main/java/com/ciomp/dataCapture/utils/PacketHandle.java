@@ -250,25 +250,25 @@ public class PacketHandle {
 							 * */
 							String hashType = getSubArr2Str(hex,114, 4);
 							String hashName = "";
-							if(encrypType.equals("80020001")) {
+							if(hashType.equals("80020001")) {
 								hashName = "MD5";
 							}
-							else if(encrypType.equals("80020002")) {
+							else if(hashType.equals("80020002")) {
 								hashName = "SHA";
 							}
-							else if(encrypType.equals("80020003")) {
+							else if(hashType.equals("80020003")) {
 								hashName = "TIGER";
 							}
-							else if(encrypType.equals("80020004")) {
+							else if(hashType.equals("80020004")) {
 								hashName = "SHA2_256";
 							}
-							else if(encrypType.equals("80020005")) {
+							else if(hashType.equals("80020005")) {
 								hashName = "SHA2_384";
 							}
-							else if(encrypType.equals("80020006")) {
+							else if(hashType.equals("80020006")) {
 								hashName = "SHA2_512";
 							}
-							else if(encrypType.equals("80020014")) {
+							else if(hashType.equals("80020014")) {
 								hashName = "SM3";
 							}
 							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName});
