@@ -297,9 +297,8 @@ public class CaptureServicePcap4j {
 						String[] hexData = packetProperty.getData().getHex();
 						// 从第42位后开始，前42位为包头，再截取8位，该8位与前包存在重复
 						for (int i = 50; i < hexData.length; i++) {
-							finalBw.write(hexData[i] + " ");
+							finalBw.write(hexData[i]);
 						}
-						finalBw.newLine();
 					}
 				} catch (IOException e) {
 					e.printStackTrace();
