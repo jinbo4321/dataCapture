@@ -108,6 +108,8 @@ public class PacketHandle {
 				);
 
 			packetHeaderProperty.getHeader().add(ethernetPPacket);
+			
+			String[] hex = packetDataProperty.getHex();
 
 			if (packet.contains(ArpPacket.class)) {
 				ArpPPacket arpPPacket = new ArpPPacket();
@@ -132,6 +134,10 @@ public class PacketHandle {
 				packetInfoProperty.setInfo(ipv4PPacket.description());
 
 				packetHeaderProperty.getHeader().add(ipv4PPacket);
+				
+				if(getSubArr2Str(hex, 23, 1).equals("32")) {
+					packetInfoProperty.setProtocol("ESP");	// ESP包
+				}
 
 				if (packet.contains(UdpPacket.class)) {
 					UdpPPacket udpPPacket = new UdpPPacket();
@@ -148,7 +154,6 @@ public class PacketHandle {
 						);
 					
 					packetHeaderProperty.getHeader().add(udpPPacket);
-					String[] hex = packetDataProperty.getHex();
 					if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
 						packetInfoProperty.setProtocol("ISAKMP");
 						packetProperty.displayColors = new DisplayColors(

@@ -76,7 +76,7 @@ import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 
 public class MainFrame extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 1L;
-	
+
 	public JFrame frame = new JFrame();;
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
@@ -116,7 +116,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final Icon capturingIcon = resizeIcon("/resources/icons/capturing.gif", 20, 20);
 	private final Icon bottomCapturePauseStatus = new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCapturePauseStatus.png")))
-			.getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
+					.getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH));
 	private final Icon scroll2endIcon = new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2end.png")))
 					.getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH));
@@ -153,7 +153,8 @@ public class MainFrame extends JFrame implements ActionListener {
 			SwingConstants.LEFT);
 	private final JLabel dataCaptureStartStopLabel = new JLabel(new ImageIcon(new ImageIcon(
 			Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomCaptureStopStatus.png")))
-			.getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)), SwingConstants.LEFT);
+					.getImage().getScaledInstance(15, 15, Image.SCALE_SMOOTH)),
+			SwingConstants.LEFT);
 	private final JLabel bottomFramePullLabel = new JLabel(new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/bottomFramePull.png")))
 					.getImage().getScaledInstance(12, 12, Image.SCALE_SMOOTH)),
@@ -189,6 +190,10 @@ public class MainFrame extends JFrame implements ActionListener {
 	private final MyRoundRectButton coloredTableButton = new MyRoundRectButton("", new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/coloredTable.png")))
 					.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+	private final MyRoundRectButton moreFilterButton = new MyRoundRectButton("",
+			new ImageIcon(
+					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/plus.png")))
+							.getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH)));
 	private final JButton scrollEndButton = new MyRoundRectButton("", new ImageIcon(
 			new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/scroll2top.png")))
 					.getImage().getScaledInstance(10, 10, Image.SCALE_SMOOTH)));
@@ -201,10 +206,13 @@ public class MainFrame extends JFrame implements ActionListener {
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_in.png")))
 							.getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
+	private JButton moreFIlterCancelButton;
+	private JButton moreFIlterOKButton;
 
 	private JPanel homePagePanel;
 	private JPanel dataCapturePanel;
 	private final JPanel welcomePanel = new JPanel();
+	private JPanel moreFilterPanel;
 
 	public JComboBox<String> filterComboBox;
 	public JComboBox<String> deviceTypeComboBox;
@@ -245,6 +253,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	private JTextArea packetDetailArea;
 	private JTextArea packetHexArea;
+	private MyRoundJTextField moreFilterField;
 
 	private final DefaultTableModel packetTableModel;
 
@@ -259,6 +268,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	private boolean isColoredPacketTable = true;
 	private boolean isStyleSetPopup = false;
 	private boolean isScrolled2Top = false;
+	private boolean ismoreFilterPanelVisible = false;
 
 	private JScrollPane packetTableScrollPane;
 	private JScrollPane devicesTableScrollPane;
@@ -309,12 +319,12 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		// 调用Pcap，初始化devices和packet 的 Service
 		devicesService = new DevicesServicePcap4j();
-		captureService = new CaptureServicePcap4j(packetTableModel, this);	// Pcap4j类库
+		captureService = new CaptureServicePcap4j(packetTableModel, this); // Pcap4j类库
 		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
 //		captureService = new CaptureServiceJnetpcap(packetTableModel);		// jnetpcap类库
 //		coloredPacketTableRenderer = new PacketTableRenderer(captureService);
-		
-		 // 初始化程序UI
+
+		// 初始化程序UI
 		initializeUI();
 
 		// 初始化状态栏
@@ -325,7 +335,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		// 初始化devices列表
 		initialDevicesTable();
-		
+
 		// 初始化数据列表
 		packetDisplayStyle = displayFormatSetLabel.getText();
 		initialPacketCaptureTable();
@@ -351,35 +361,35 @@ public class MainFrame extends JFrame implements ActionListener {
 		frame.setTitle("IpsecCapture");
 		frame.setSize(1090, 700);
 		frame.setLocationRelativeTo(null);
-		
-		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);	// 添加框架的关闭事件处理 EXIT_ON_CLOSE（关闭窗体），DO_NOTHING_ON_CLOSE（不做处理）
+
+		frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // 添加框架的关闭事件处理
+																	// EXIT_ON_CLOSE（关闭窗体），DO_NOTHING_ON_CLOSE（不做处理）
 		frame.addWindowListener(new WindowAdapter() {
 			@Override
-            public void windowClosing(WindowEvent e) {
-        		if (packetTableModel.getRowCount() > 0) {
-                	SaveWarnDialog warn = new SaveWarnDialog(frame, "未保存数据",
-        					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>",
-        					"保存",
-        					"直接退出，不保存");
-                	warn.setVisible(true);
-                	
-        			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
-        			case "1":
-        				captureService.savePacketData(FRAME_EXITING);
-        				break;
-        			case "2":
-        				captureService.stopCapture();
-        				frame.dispose();
-        				break;
-        			case "3":
-        				break;
-        			}
-        			warn.capStatus = "0"; // 恢复初始化状态
-        		} else {
-    				frame.dispose();
-        		}
-            }
-        });
+			public void windowClosing(WindowEvent e) {
+				if (packetTableModel.getRowCount() > 0) {
+					SaveWarnDialog warn = new SaveWarnDialog(frame, "未保存数据",
+							"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>", "保存",
+							"直接退出，不保存");
+					warn.setVisible(true);
+
+					switch (warn.capStatus) { // 1 保存 2 继续不保存 3 取消 0 初始状态
+					case "1":
+						captureService.savePacketData(FRAME_EXITING);
+						break;
+					case "2":
+						captureService.stopCapture();
+						frame.dispose();
+						break;
+					case "3":
+						break;
+					}
+					warn.capStatus = "0"; // 恢复初始化状态
+				} else {
+					frame.dispose();
+				}
+			}
+		});
 		headerMenuBar.setBorderPainted(false);
 		headerMenuBar.setPreferredSize(new Dimension(0, 30));
 		headerMenuBar.setBorder(null);
@@ -450,12 +460,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		helpItem.setBorder(null);
 		helpItem.setActionCommand("帮助(H)");
 		helpMenu.add(helpItem);
-
-		contentPanelLayout = new CardLayout(0, 0);
-		contentPanel = new JPanel(contentPanelLayout);
-		contentPanel.setOpaque(false);
-		contentPanel.setSize(new Dimension(0, 18));
-		contentPanel.setBackground(SystemColor.window);
 
 		JPanel toolPanel_1 = new JPanel();
 		toolPanel_1.setBackground(SystemColor.window);
@@ -578,11 +582,20 @@ public class MainFrame extends JFrame implements ActionListener {
 		exportEspListButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(exportEspListButton);
 
+		// panel_19 为网格划分，有几个组件则划分几个网格
 		JPanel panel_19 = new JPanel();
 		panel_19.setOpaque(false);
-		panel_19.setPreferredSize(new Dimension(125, 25));
+		panel_19.setPreferredSize(new Dimension(150, 25));
 		toolPanel_1_panel.add(panel_19, BorderLayout.EAST);
-		panel_19.setLayout(new GridLayout(0, 5, 0, 0));
+		panel_19.setLayout(new GridLayout(0, 6, 0, 0));
+		moreFilterButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+			}
+		});
+
+		moreFilterButton.setPreferredSize(new Dimension(25, 25));
+		moreFilterButton.setMinimumSize(new Dimension(25, 25));
+		panel_19.add(moreFilterButton);
 
 		coloredTableButton.setToolTipText("彩色表格");
 		coloredTableButton.setBorder(null);
@@ -622,7 +635,44 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_19.add(resetButton);
 
 		frame.getContentPane().add(toolPanel_1, BorderLayout.NORTH);
-		frame.getContentPane().add(contentPanel, BorderLayout.CENTER);
+
+		JPanel panel_22 = new JPanel();
+		frame.getContentPane().add(panel_22, BorderLayout.CENTER);
+		panel_22.setLayout(new BorderLayout(0, 0));
+
+		moreFilterPanel = new JPanel();
+		panel_22.add(moreFilterPanel, BorderLayout.NORTH);
+		moreFilterPanel.setPreferredSize(new Dimension(10, 25));
+		moreFilterPanel.setVisible(false);
+		moreFilterPanel.setLayout(null);
+
+		JLabel moreFilterLabel = new JLabel("自定义过滤器");
+		moreFilterLabel.setFont(new Font("新宋体", Font.PLAIN, 12));
+		moreFilterLabel.setBounds(20, 5, 80, 15);
+		moreFilterPanel.add(moreFilterLabel);
+
+		moreFilterField = new MyRoundJTextField(2, 2, 0, 0, 0);
+		moreFilterField.setColumns(10);
+		moreFilterField.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
+		moreFilterField.setBackground(Color.WHITE);
+		moreFilterField.setBounds(120, 2, 180, 21);
+		moreFilterPanel.add(moreFilterField);
+		
+		moreFIlterOKButton = new JButton("确认");
+		moreFIlterOKButton.setBounds(316, 1, 93, 23);
+		moreFilterPanel.add(moreFIlterOKButton);
+		
+		moreFIlterCancelButton = new JButton("取消");
+		moreFIlterCancelButton.setActionCommand("");
+		moreFIlterCancelButton.setBounds(419, 1, 93, 23);
+		moreFilterPanel.add(moreFIlterCancelButton);
+
+		contentPanelLayout = new CardLayout(0, 0);
+		contentPanel = new JPanel(contentPanelLayout);
+		panel_22.add(contentPanel, BorderLayout.CENTER);
+		contentPanel.setOpaque(false);
+		contentPanel.setSize(new Dimension(0, 18));
+		contentPanel.setBackground(SystemColor.window);
 
 		homePagePanel = new JPanel();
 		homePagePanel.setName("homePagePanel");
@@ -633,15 +683,16 @@ public class MainFrame extends JFrame implements ActionListener {
 		JPanel homeNorthPanel = new JPanel();
 		homeNorthPanel.setBackground(SystemColor.window);
 		homeNorthPanel.setBorder(null);
-		homeNorthPanel.setPreferredSize(new Dimension(10, 100));
+		homeNorthPanel.setPreferredSize(new Dimension(10, 120));
 		homePagePanel.add(homeNorthPanel, BorderLayout.NORTH);
-		homeNorthPanel.setLayout(new GridLayout(2, 1, 0, 0));
+		homeNorthPanel.setLayout(new BorderLayout(0, 0));
+
 		welcomePanel.setBackground(SystemColor.window);
 		welcomePanel.setFont(new Font("华文中宋", Font.PLAIN, 14));
 		welcomePanel.setAlignmentY(Component.TOP_ALIGNMENT);
 		welcomePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 		welcomePanel.setInheritsPopupMenu(true);
-		homeNorthPanel.add(welcomePanel);
+		homeNorthPanel.add(welcomePanel, BorderLayout.CENTER);
 		FlowLayout fl_welcomePanel = new FlowLayout(FlowLayout.LEFT, 0, 10);
 		fl_welcomePanel.setAlignOnBaseline(true);
 		welcomePanel.setLayout(fl_welcomePanel);
@@ -665,7 +716,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 		JPanel logoPane = new JPanel();
 		logoPane.setBackground(SystemColor.window);
-		homeNorthPanel.add(logoPane);
+		homeNorthPanel.add(logoPane, BorderLayout.SOUTH);
 		logoPane.setLayout(new BorderLayout(0, 0));
 		ipsecCaptureLabel.setForeground(new Color(136, 138, 155));
 		ipsecCaptureLabel.setBackground(SystemColor.window);
@@ -778,6 +829,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_5.add(verticalGlue_1, BorderLayout.NORTH);
 
 		JPanel panel_6 = new JPanel();
+		panel_6.setPreferredSize(new Dimension(10, 120));
 		panel_6.setOpaque(false);
 		panel_4.add(panel_6, BorderLayout.SOUTH);
 		panel_6.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
@@ -790,15 +842,12 @@ public class MainFrame extends JFrame implements ActionListener {
 		JPanel panel_21 = new JPanel();
 		panel_21.setBorder(null);
 		panel_21.setOpaque(false);
-		panel_21.setPreferredSize(new Dimension(150, 150));
+		panel_21.setPreferredSize(new Dimension(110, 110));
 		panel_21.setLayout(null);
 		ClockPaint clockPaint = new ClockPaint();
-		clockPaint.setBounds(0, 0, 150, 150);
+		clockPaint.setBounds(0, 0, 110, 110);
 		panel_21.add(clockPaint);
 		panel_6.add(panel_21);
-		new Timer(1000, e -> {
-			panel_21.repaint(); // 时钟重绘 lambda
-		}).start();
 
 		JPanel panel_7 = new JPanel();
 		panel_7.setBorder(null);
@@ -1017,17 +1066,19 @@ public class MainFrame extends JFrame implements ActionListener {
 		packetTable = new JTable() {
 			private static final long serialVersionUID = 1L;
 			private transient TableTouchScreenHandler handler;
-		      @Override public void updateUI() {
-		        removeMouseMotionListener(handler);
-		        removeMouseListener(handler);
-		        getSelectionModel().removeListSelectionListener(handler);
-		        super.updateUI();
-		        handler = new TableTouchScreenHandler(this);
-		        addMouseMotionListener(handler);
-		        addMouseListener(handler);
-		        getSelectionModel().addListSelectionListener(handler);
-		      }
-		    };
+
+			@Override
+			public void updateUI() {
+				removeMouseMotionListener(handler);
+				removeMouseListener(handler);
+				getSelectionModel().removeListSelectionListener(handler);
+				super.updateUI();
+				handler = new TableTouchScreenHandler(this);
+				addMouseMotionListener(handler);
+				addMouseListener(handler);
+				getSelectionModel().addListSelectionListener(handler);
+			}
+		};
 		packetTable.setFillsViewportHeight(true);
 		packetTable.setRowHeight(18);
 		packetTable.setPreferredScrollableViewportSize(new Dimension(0, 0));
@@ -1081,11 +1132,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		saveBinAsTextMenuItem.setFont(new Font("微软雅黑", Font.PLAIN, 10));
 		saveBinAsTextMenuItem.setText("保存二进制文本");
 		popupMenu.add(saveBinAsTextMenuItem);
-
-		frame.setJMenuBar(headerMenuBar);
-	}
-
-	private void glue(JPanel panel_5) {
 		Component horizontalGlue = Box.createHorizontalGlue();
 		horizontalGlue.setPreferredSize(new Dimension(60, 0));
 		panel_5.add(horizontalGlue, BorderLayout.WEST);
@@ -1093,6 +1139,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		Component horizontalGlue_3 = Box.createHorizontalGlue();
 		horizontalGlue_3.setPreferredSize(new Dimension(60, 0));
 		panel_5.add(horizontalGlue_3, BorderLayout.EAST);
+		new Timer(1000, e -> {
+			panel_21.repaint(); // 时钟重绘 lambda
+		}).start();
+
+		frame.setJMenuBar(headerMenuBar);
+	}
+
+	private void glue(JPanel panel_5) {
 	}
 
 	/**
@@ -1135,6 +1189,8 @@ public class MainFrame extends JFrame implements ActionListener {
 		zoom_in_button.addActionListener(this); // packet数据表格字体放大
 		resetButton.addActionListener(this); // 重置按钮
 		exportEspListButton.addActionListener(this);
+		moreFilterButton.addActionListener(this);
+		moreFIlterCancelButton.addActionListener(this);
 
 		helpItem.addActionListener(this); // 帮助菜单项事件
 		exitItem.addActionListener(this); // 退出事件菜单项
@@ -1428,7 +1484,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG"));
 			fileChooser.addChoosableFileFilter(fileType); // setFileFilter
 //			fileChooser.setFileFilter(null); // 设置首选项
-			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null);	// viewTypeDetails 展示列表详细
+			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
 			if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION) {
 				// enable button
 				clearButton.setEnabled(true);
@@ -1444,7 +1500,7 @@ public class MainFrame extends JFrame implements ActionListener {
 				contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
 				// Pcap4j 打开
 				try {
-					captureService.openedFilePath = fileChooser.getSelectedFile().getPath();	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)
+					captureService.openedFilePath = fileChooser.getSelectedFile().getPath(); // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)
 					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
 				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
 					JOptionPane.showConfirmDialog(this, e1.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
@@ -1488,7 +1544,7 @@ public class MainFrame extends JFrame implements ActionListener {
 
 					// 开始抓包
 					captureService.startCapture(devicesService);
-					
+
 					// 更新状态栏
 					statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
 					bottomCaptureStatusLabel.setText("数据捕获中···");
@@ -1508,7 +1564,7 @@ public class MainFrame extends JFrame implements ActionListener {
 					dataCaptureStartStopLabel.setIcon(bottomCaptureStopStatus);
 					saveButton.setEnabled(true);
 					saveItem.setEnabled(true);
-				
+
 					// 更新状态栏
 					bottomCaptureStatusLabel.setText("捕获停止 ");
 					toolButtonStatusIcon.setIcon(bottomCapturePauseStatus);
@@ -1533,6 +1589,21 @@ public class MainFrame extends JFrame implements ActionListener {
 			packetDetailArea.setText(packetDetailText);
 		} else if (obj == exportEspListButton || obj == extractESPDataMenuItem) {
 			loadProgress();
+		} else if (obj == moreFilterButton) {
+			if (!ismoreFilterPanelVisible) {
+				moreFilterPanel.setVisible(true);
+				ismoreFilterPanelVisible = true;
+			} else {
+				moreFilterPanel.setVisible(false);
+				ismoreFilterPanelVisible = false;
+			}
+		} else if (obj == moreFIlterCancelButton) {
+			if (ismoreFilterPanelVisible) {
+				moreFilterPanel.setVisible(false);
+				ismoreFilterPanelVisible = false;
+			}
+		} else if (obj == moreFIlterOKButton) {
+			
 		}
 	}
 
@@ -1625,8 +1696,8 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		}
 	}
-	
+
 	public void setFrameVisible() {
 		frame.setVisible(true);
-	}	
+	}
 }
