@@ -13,29 +13,29 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    	<maven.compiler.source>11</maven.compiler.source>
+		<maven.compiler.source>11</maven.compiler.source>
 		<maven.compiler.target>11</maven.compiler.target>
 		<java.version>18</java.version>
 	</properties>
-	
-	
- 	<repositories>
-        <repository>
-            <id>localrepository</id>
-            <url>file://${basedir}/lib</url>
-        </repository>
-    </repositories>
-    
-    <build>
-	    <resources>
-	        <resource>
-	            <directory>src/main/resources</directory>
-	            <includes>
-	                <include>**/*.*</include>  
-	            </includes>
-	        </resource>
-	    </resources>
-	    <pluginManagement>
+
+
+	<repositories>
+		<repository>
+			<id>localrepository</id>
+			<url>file://${basedir}/lib</url>
+		</repository>
+	</repositories>
+
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<includes>
+					<include>**/*.*</include>
+				</includes>
+			</resource>
+		</resources>
+		<pluginManagement>
 			<plugins>
 				<plugin>
 					<groupId>org.springframework.boot</groupId>
@@ -46,8 +46,8 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
- 	</build>
- 	
+	</build>
+
 
 
 	<dependencies>
@@ -62,21 +62,21 @@
 			<artifactId>jnetpcap</artifactId>
 			<version>1.4.r1425-1g</version>
 		</dependency>
-        <dependency>
-            <groupId>org.pcap4j</groupId>
-            <artifactId>pcap4j-core</artifactId>
-            <version>2.0.0-alpha.6</version>
-        </dependency>
-        <dependency>
-            <groupId>org.pcap4j</groupId>
-            <artifactId>pcap4j-packetfactory-static</artifactId>
-            <version>2.0.0-alpha.6</version>
-        </dependency>
-        <dependency>
-            <groupId>org.pcap4j</groupId>
-            <artifactId>pcap4j-packetfactory-propertiesbased</artifactId>
-            <version>2.0.0-alpha.6</version>
-        </dependency>
+		<dependency>
+			<groupId>org.pcap4j</groupId>
+			<artifactId>pcap4j-core</artifactId>
+			<version>2.0.0-alpha.6</version>
+		</dependency>
+		<dependency>
+			<groupId>org.pcap4j</groupId>
+			<artifactId>pcap4j-packetfactory-static</artifactId>
+			<version>2.0.0-alpha.6</version>
+		</dependency>
+		<dependency>
+			<groupId>org.pcap4j</groupId>
+			<artifactId>pcap4j-packetfactory-propertiesbased</artifactId>
+			<version>2.0.0-alpha.6</version>
+		</dependency>
 		<dependency>
 			<groupId>com.formdev</groupId>
 			<artifactId>flatlaf</artifactId>
@@ -98,56 +98,61 @@
 			<version>2.0.235-1</version>
 		</dependency>
 		<dependency>
-	  		<groupId>jpcap</groupId>
-	  		<artifactId>jpcap</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${project.basedir}/lib/dependencyOffline/jpcap.jar</systemPath> 
+			<groupId>jpcap</groupId>
+			<artifactId>jpcap</artifactId>
+			<version>1.0.0</version>
+			<scope>system</scope>
+			<systemPath>${project.basedir}/lib/dependencyOffline/jpcap.jar</systemPath>
 		</dependency>
 		<dependency>
-	  		<groupId>substance</groupId>
-	  		<artifactId>substance</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${pom.basedir}/lib/Style/substance.jar</systemPath>
+			<groupId>substance</groupId>
+			<artifactId>substance</artifactId>
+			<version>1.0.0</version>
+			<scope>system</scope>
+			<systemPath>${pom.basedir}/lib/Style/substance.jar</systemPath>
 		</dependency>
 		<dependency>
-	  		<groupId>trident</groupId>
-	  		<artifactId>trident</artifactId>
-	  		<version>1.0.0</version>
-	  		<scope>system</scope>
-	  		<systemPath>${project.basedir}/lib/Style/trident.jar</systemPath>
+			<groupId>trident</groupId>
+			<artifactId>trident</artifactId>
+			<version>1.0.0</version>
+			<scope>system</scope>
+			<systemPath>${project.basedir}/lib/Style/trident.jar</systemPath>
 		</dependency>
 		<dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-nop</artifactId>
-            <version>1.7.30</version>
-        </dependency>
-        
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-annotations</artifactId>
-            <version>2.11.0.rc1</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>2.11.0.rc1</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-core</artifactId>
-            <version>2.11.0.rc1</version>
-        </dependency>   
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
-            <version>1.2.3</version>
-        </dependency>
-        <dependency> 
-        	<groupId>org.dom4j</groupId> 
-        	<artifactId>dom4j</artifactId> 
-        	<version>2.0.0</version>
-        </dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>1.7.30</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+			<version>2.11.0.rc1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>2.11.0.rc1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-core</artifactId>
+			<version>2.11.0.rc1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>fastjson</artifactId>
+			<version>1.2.3</version>
+		</dependency>
+		<dependency>
+			<groupId>org.dom4j</groupId>
+			<artifactId>dom4j</artifactId>
+			<version>2.0.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-math3</artifactId>
+			<version>3.6.1</version>
+		</dependency>
 	</dependencies>
 </project>

@@ -4,9 +4,8 @@ import java.awt.Color;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.time.ZoneId;
-import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.pcap4j.core.PcapPacket;
@@ -19,17 +18,17 @@ import org.pcap4j.packet.TcpPacket;
 import org.pcap4j.packet.UdpPacket;
 
 import com.ciomp.dataCapture.config.DisplayColors;
+import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
+import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.ArpPPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.EthernetPPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.Ipv4PPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.Ipv6PPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.TcpPPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.UdpPPacket;
-import com.ciomp.dataCapture.pcap4jExtractor.PPacket;
-import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
-import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
-import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
-import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
 
 public class PacketHandle {
 	

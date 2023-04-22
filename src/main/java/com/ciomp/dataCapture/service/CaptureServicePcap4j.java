@@ -13,13 +13,9 @@ import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
@@ -212,7 +208,7 @@ public class CaptureServicePcap4j {
 					break;
 				case "bin":
 					// 存为二进制
-					String[] binResult = TypeHandle.hexString2binaryString(hexData);
+					String[] binResult = TypeHandle.hexToBin(hexData);
 					for (String s : binResult) {
 						out.write(s + " ");
 					}
