@@ -12,13 +12,13 @@ import static java.lang.Math.sqrt;
 import static org.apache.commons.math3.special.Erf.erfc;
 
 /**
- * Create by huzhebin on 2019/1/8
+ * 离散傅里叶检测
  */
 public class DiscreteFourierTransformTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("DiscreteFourierTransformTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int n = bits.size();
         double[] r = new double[n];
@@ -46,8 +46,9 @@ public class DiscreteFourierTransformTest {
 
         double V = (N_1 - N_0) / sqrt(0.95 * 0.05 * n / 2);
         double P = erfc(abs(V) / sqrt(2));
+        double Q = erfc(V / sqrt(2)) / 2;
 
-        return P;
+        return new double[]{P, Q};
     }
 
 }

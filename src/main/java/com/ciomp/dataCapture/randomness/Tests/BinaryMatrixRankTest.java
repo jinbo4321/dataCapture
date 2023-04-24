@@ -5,26 +5,29 @@ import java.util.List;
 
 import static java.lang.Math.min;
 
+/**
+ * 矩阵秩检测
+ * */
 public class BinaryMatrixRankTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("BinaryMatrixRankTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
-        int M = 32;
-        int Q = 32;
+        int R = 32;
+        int L = 32;
         int n = bits.size();
-        int N = n / (M * Q);
-        int n_disc = n % (M * Q);
+        int N = n / (R * L);
+        int n_disc = n % (R * L);
         int Fm = 0, Fm1 = 0, Fr = 0;
         int[][] matrix = new int[32][32];
-        double V, P;
+        double V, P, Q;
 
         int r;
         Iterator<Integer> it = bits.iterator();
         for (int i = 0; i < N; i++) {
-            for (int j = 0; j < M; j++) {
-                for (int k = 0; k < Q; k++) {
+            for (int j = 0; j < R; j++) {
+                for (int k = 0; k < L; k++) {
                     if (!(it.next()==0)) {
                         matrix[j][k] = 1;
                     } else {
@@ -32,10 +35,10 @@ public class BinaryMatrixRankTest {
                     }
                 }
             }
-            r = Utils.rank(matrix, M);
+            r = Utils.rank(matrix, R);
 
-            if (r == min(M, Q)) Fm++;
-            else if (r == (min(M, Q) - 1)) Fm1++;
+            if (r == min(R, L)) Fm++;
+            else if (r == (min(R, L) - 1)) Fm1++;
             else Fr++;
         }
         V = ((Fm - 0.2888 * N) * (Fm - 0.2888 * N)) / (0.2888 * N) +
@@ -43,7 +46,8 @@ public class BinaryMatrixRankTest {
                 (Fr - 0.1336 * N) * (Fr - 0.1336 * N)) / (0.1336 * N);
 
         P = Utils.igamc(1, V / 2.0);
+        Q = P;
 
-        return P;
+        return new double[]{P, Q};
     }
 }

@@ -3,8 +3,11 @@ package com.ciomp.dataCapture.randomness.Tests;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * 扑克检测
+ * */
 public class PokerTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() < 8) {
             System.out.println("PokerTest:args wrong");
         }
@@ -14,6 +17,7 @@ public class PokerTest {
         int N = n / m;
         double V = 0;
         double P;
+        double Q;
         int tmp;
 
         Iterator<Integer> it = bits.iterator();
@@ -35,6 +39,7 @@ public class PokerTest {
         V /= N;
         V -= N;
         P = Utils.igamc(((1 << m) - 1) >> 1, V / 2);
-        return P;
+        Q = P;
+        return new double[]{P,Q};
     }
 }

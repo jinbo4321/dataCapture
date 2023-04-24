@@ -45,6 +45,7 @@ public class PacketHandle {
 		#define ENC_SM4_CBC_DEPRECATED  127
 		#define ENC_SM1_CBC             128
 		#define ENC_SM4_CBC             129
+		#define SANGFOR_DES             111
 		static const value_string ike_attr_enc_algo[] = {
 		  { 0,                          "RESERVED" },
 		  { ENC_DES_CBC,                "DES-CBC" },
@@ -216,6 +217,21 @@ public class PacketHandle {
 							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-type", getSubArr2Str(hex, 98, 4)});	// life type
 							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-duration", getSubArr2Str(hex, 106, 4)});	// life duration
 							// 加密算法
+							/**
+								// 加密算法 定义编号
+							 	#define ENC_DES_CBC             1
+								#define ENC_IDEA_CBC            2
+								#define ENC_BLOWFISH_CBC        3
+								#define ENC_RC5_R16_B64_CBC     4
+								#define ENC_3DES_CBC            5
+								#define ENC_CAST_CBC            6
+								#define ENC_AES_CBC             7
+								#define ENC_CAMELLIA_CBC        8
+								#define ENC_SM4_CBC_DEPRECATED  127
+								#define ENC_SM1_CBC             128
+								#define ENC_SM4_CBC             129
+								#define SANGFOR_DES             111
+							 * */
 							String encrypType = getSubArr2Str(hex,110, 4);
 							String encrypName = "";
 							if(encrypType.equals("80010005")) {
@@ -239,17 +255,20 @@ public class PacketHandle {
 							else if(encrypType.equals("80010081")) {
 								encrypName = "SM4-CBC";
 							}
+							else if(encrypType.equals("8001006f")) {
+								encrypName = "SANGFOR_DES";
+							}
 							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Encryption-Algorithm", encrypName});
 							// 哈希算法
 							/**
-							 * 
-		#define HMAC_MD5        1
-		#define HMAC_SHA        2
-		#define HMAC_TIGER      3
-		#define HMAC_SHA2_256   4
-		#define HMAC_SHA2_384   5
-		#define HMAC_SHA2_512   6
-		#define HMAC_SM3        20
+							 	// hash 定义编号
+								#define HMAC_MD5        1
+								#define HMAC_SHA        2
+								#define HMAC_TIGER      3
+								#define HMAC_SHA2_256   4
+								#define HMAC_SHA2_384   5
+								#define HMAC_SHA2_512   6
+								#define HMAC_SM3        20
 							 * 
 							 * */
 							String hashType = getSubArr2Str(hex,114, 4);

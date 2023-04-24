@@ -5,13 +5,17 @@ import java.util.List;
 
 import static java.lang.Math.pow;
 
+/**
+ * 序列检测
+ * */
 public class SerialTest {
     static double serial_test_P2;
+    static double serial_test_Q2;
 
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() < 5) {
             System.out.println("SerialTest:args wrong");
-            return -1;
+            return new double[]{-1,-1};
         }
         int m = 5;
         int[] patterns1 = new int[1 << m];
@@ -21,6 +25,7 @@ public class SerialTest {
         double Phi1 = 0, Phi2 = 0, Phi3 = 0;
         double DPhi2, D2Phi2;
         double P1, P2;
+        double Q1;
         int mask1 = (1 << m) - 1;
         int mask2 = (1 << (m - 1)) - 1;
         int mask3 = (1 << (m - 2)) - 1;
@@ -71,11 +76,13 @@ public class SerialTest {
             bits.remove(bits.size() - 1);
         }
         serial_test_P2 = P2;
+        serial_test_Q2 = P2;
+        Q1 = P1;
 
-        return P1;
+        return new double[]{P1,Q1};
     }
 
-    public static double run2(List<Integer> bits) {
-        return serial_test_P2;
+    public static double[] run2(List<Integer> bits) {
+        return new double[]{serial_test_P2, serial_test_Q2};
     }
 }

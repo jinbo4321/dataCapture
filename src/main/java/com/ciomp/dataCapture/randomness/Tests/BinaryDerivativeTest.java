@@ -7,17 +7,22 @@ import static java.lang.Math.abs;
 import static java.lang.Math.sqrt;
 import static org.apache.commons.math3.special.Erf.erfc;
 
+/**
+ * 二元推导
+ * */
 public class BinaryDerivativeTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() < 7) {
             System.out.println("BinaryDerivativeTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int k = 7;
         int n = bits.size();
         int S = 0;
         double V;
+        double V_;
         double P;
+        double Q;
         List<Integer> _bits = new ArrayList<>(bits);
 
         for (int i = 0; i < k; i++) {
@@ -30,7 +35,9 @@ public class BinaryDerivativeTest {
             if (!(bits.get(i)==0)) S++;
             else S--;
         V = abs(S) / sqrt(n - k);
+        V_ = S / sqrt(n - k);
         P = erfc(V / sqrt(2));
-        return P;
+        Q = erfc(V_ / sqrt(2)) / 2;
+        return new double[]{P, Q};
     }
 }

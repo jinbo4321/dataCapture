@@ -6,6 +6,9 @@ import java.util.List;
 import static java.lang.Math.*;
 import static org.apache.commons.math3.special.Erf.erfc;
 
+/**
+ * Maurer通用统计检测方法
+ * */
 public class MaurersUniversalTest {
     private static double Mut_factor_C(int L, int K) {
         double v;
@@ -15,10 +18,10 @@ public class MaurersUniversalTest {
         return v;
     }
 
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("MaurersUniversalTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int L = 7;
         int Q = 1280;
@@ -30,7 +33,8 @@ public class MaurersUniversalTest {
         int n_disc = n % L;
         double sum = 0.0;
         double V = 0;
-        double P;
+        double P_value;
+        double Q_value;
         double sigma;
         final double[] expected_value = {0, 0, 0, 0, 0, 0, 5.2177052, 6.1962507, 7.1836656,
                 8.1764248, 9.1723243, 10.170032, 11.168765,
@@ -59,8 +63,9 @@ public class MaurersUniversalTest {
 
         sigma = sqrt(variance[L] / K) * Mut_factor_C(L, K);
         V = (sum / K - expected_value[L]) / sigma;
-        P = erfc(abs(V) / sqrt(2.0));
+        P_value = erfc(abs(V) / sqrt(2.0));
+        Q_value = erfc(V / sqrt(2.0)) / 2;
 
-        return P;
+        return new double[]{P_value, Q_value};
     }
 }

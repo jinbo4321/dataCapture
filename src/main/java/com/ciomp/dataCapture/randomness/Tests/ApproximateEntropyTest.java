@@ -5,11 +5,14 @@ import java.util.List;
 
 import static java.lang.Math.log;
 
+/**
+ * 近似熵检测
+ * */
 public class ApproximateEntropyTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("ApproximateEntropyTest:error");
-            return -1;
+            return new double[]{-1, -1};
         }
         int m = 5;
         int n = bits.size();
@@ -21,6 +24,7 @@ public class ApproximateEntropyTest {
         double ApEn;
         double V;
         double P;
+        double Q;
         Iterator<Integer> it;
 
         // round1
@@ -86,6 +90,8 @@ public class ApproximateEntropyTest {
         V = 2.0 * n * (log(2) - ApEn);
         P = Utils.igamc((1 << m) / 2.0, V / 2.0);
 
-        return P;
+        Q = P;
+        
+        return new double[]{P, Q};
     }
 }

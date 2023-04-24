@@ -2,11 +2,14 @@ package com.ciomp.dataCapture.randomness.Tests;
 
 import java.util.List;
 
+/**
+ * 游程分布
+ * */
 public class RunsDistributionTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() < 100) {
             System.out.println("RunsDistributionTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int n = bits.size();
         int k = 0;
@@ -15,6 +18,7 @@ public class RunsDistributionTest {
         double[] g = new double[50];
         double V = 0;
         double P;
+        double Q;
         Integer cur = bits.get(0);
         int cnt = 0;
 
@@ -46,6 +50,7 @@ public class RunsDistributionTest {
             V += (g[i] - e[i]) * (g[i] - e[i]) / e[i];
         }
         P = Utils.igamc(k - 1, V / 2.0);
-        return P;
+        Q = P;
+        return new double[]{P, Q};
     }
 }

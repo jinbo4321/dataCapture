@@ -242,4 +242,21 @@ public class Utils {
         return newData;
 
     }
+
+    // 计算通过率
+    public static double rate_of_pass(int sampleCount, double threshold) {
+    	int s = sampleCount;
+    	double t = threshold;
+        return s * (1 - t - 3 * sqrt(t * (1 - t) / s));
+    }
+    
+    // 统计二元序列样本集中各样本的 Q_value 在个子区间的实际数量F
+    public static int count_Q_in_KEven(double[][] Q_value_arr, double min, double max) {
+    	int count = 0;
+    	for(int i=0; i<Q_value_arr.length; i++) {
+    		if(Q_value_arr[i][1]<=max && Q_value_arr[i][1]>=min)
+    			count++;
+    	}
+        return count;
+    }
 }

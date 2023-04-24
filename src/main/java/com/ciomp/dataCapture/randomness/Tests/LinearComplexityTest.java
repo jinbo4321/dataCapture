@@ -5,11 +5,14 @@ import java.util.List;
 
 import static java.lang.Math.pow;
 
+/**
+ * 线性复杂度检测
+ * */
 public class LinearComplexityTest {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("LinearComplexityTest:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int m = 500;
 
@@ -20,6 +23,7 @@ public class LinearComplexityTest {
         double[] pi = {0.010417, 0.03125, 0.12500, 0.5000, 0.25000, 0.06250, 0.020833};
         double V = 0.0;
         double P;
+        double Q;
 
         Integer[] arr;
         int complexity;
@@ -46,7 +50,9 @@ public class LinearComplexityTest {
             V += pow(v[i] - N * pi[i], 2.0) / (N * pi[i]);
         }
         P = Utils.igamc(3.0, V / 2.0);
+        
+        Q = P;
 
-        return P;
+        return new double[]{P, Q};
     }
 }

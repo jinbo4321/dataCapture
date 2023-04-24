@@ -3,11 +3,14 @@ package com.ciomp.dataCapture.randomness.Tests;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * 块内频数
+ * */
 public class FrequencyTestWithinABlock {
-    public static double run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits) {
         if (bits.size() == 0) {
             System.out.println("FrequencyTestWithinABlock:args wrong");
-            return -1;
+            return new double[]{-1, -1};
         }
         int m = Math.min(bits.size(), 128);
         int n = bits.size();
@@ -15,6 +18,7 @@ public class FrequencyTestWithinABlock {
         double Pi;
         double V = 0;
         double P;
+        double Q;
 
         Iterator<Integer> it = bits.iterator();
 
@@ -30,6 +34,7 @@ public class FrequencyTestWithinABlock {
         }
         V *= 4.0 * m;
         P = Utils.igamc(N / 2.0, V / 2.0);
-        return P;
+        Q = P;
+        return new double[]{P, Q};
     }
 }
