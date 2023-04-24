@@ -4,18 +4,14 @@ import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Image;
-import java.awt.MediaTracker;
 import java.awt.Point;
 import java.awt.SystemColor;
-import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -49,6 +45,7 @@ import com.ciomp.dataCapture.randomness.Tests.RunsDistributionTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsTest;
 import com.ciomp.dataCapture.randomness.Tests.SerialTest;
 import com.ciomp.dataCapture.randomness.Tests.testForTheLongestRunOfOnesInABlock;
+import javax.swing.UIManager;
 
 public class RandomnessDialog extends JDialog {
 	private static final long serialVersionUID = 1L;
@@ -125,10 +122,15 @@ public class RandomnessDialog extends JDialog {
 	private final JRadioButton rdbtnNewRadioButton_1_3 = new JRadioButton("10 Autocorrelation");
 	private final JRadioButton rdbtnBinaryDerivative = new JRadioButton("09 Binary Derivative");
 	private final JProgressBar progressBar = new JProgressBar();
-	private final JButton btnNewButton_1 = new JButton("选择文件");
+	private final JButton fileChooseButton = new JButton("选择文件");
+
+	private JButton stopButton;
+	private JButton startButton;
+	private JButton closeButton;
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
+		setType(Type.POPUP);
 		setUndecorated(true);
 		textField_1.setText("0.01");
 		textField_1.setBounds(82, 53, 94, 21);
@@ -138,7 +140,7 @@ public class RandomnessDialog extends JDialog {
 		setTitle("随机性检测");
 		setForeground(new Color(0, 0, 0));
 		setFont(new Font("Georgia", Font.BOLD, 14));
-		getContentPane().setBackground(new Color(235, 237, 239));
+		getContentPane().setBackground(new Color(192, 192, 192));
 		setBackground(SystemColor.info);
 		getContentPane().setPreferredSize(new Dimension(100, 800));
 		this.frame = frame;
@@ -167,7 +169,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(lblNewLabel1);
 		
 		textField = new JTextField();
-		textField.setBackground(new Color(150, 150, 150));
+		textField.setBackground(new Color(220, 220, 220));
 		textField.setEditable(false);
 		textField.setBounds(82, 18, 241, 25);
 		getContentPane().add(textField);
@@ -205,6 +207,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(lblNewLabel5);
 		
 		JRadioButton rdbtnNewRadioButton = new JRadioButton("01 Monobit Frequency");
+		rdbtnNewRadioButton.setOpaque(false);
 		rdbtnNewRadioButton.setBounds(6, 132, 150, 23);
 		getContentPane().add(rdbtnNewRadioButton);
 		lblNewLabel_1_1_1_1_1.setBorder(new LineBorder(new Color(0, 0, 0)));
@@ -339,48 +342,63 @@ public class RandomnessDialog extends JDialog {
 		textField_t08.setBounds(296, 330, 94, 21);
 		
 		getContentPane().add(textField_t08);
+		rdbtnBlockFrequency.setOpaque(false);
 		rdbtnBlockFrequency.setBounds(6, 155, 150, 23);
 		
 		getContentPane().add(rdbtnBlockFrequency);
+		rdbtnNewRadioButton_1_1.setOpaque(false);
 		rdbtnNewRadioButton_1_1.setBounds(6, 203, 150, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_1);
+		rdbtnPokerTest.setOpaque(false);
 		rdbtnPokerTest.setBounds(6, 180, 121, 23);
 		
 		getContentPane().add(rdbtnPokerTest);
+		rdbtnNewRadioButton_1_1_1.setOpaque(false);
 		rdbtnNewRadioButton_1_1_1.setBounds(6, 299, 163, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_1_1);
+		rdbtnNewRadioButton_2_1.setOpaque(false);
 		rdbtnNewRadioButton_2_1.setBounds(6, 276, 150, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_2_1);
+		rdbtnNewRadioButton_1_2.setOpaque(false);
 		rdbtnNewRadioButton_1_2.setBounds(6, 251, 97, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_2);
+		rdbtnSerialTest.setOpaque(false);
 		rdbtnSerialTest.setBounds(6, 228, 139, 23);
 		
 		getContentPane().add(rdbtnSerialTest);
+		rdbtnNewRadioButton_1_1_1_1.setOpaque(false);
 		rdbtnNewRadioButton_1_1_1_1.setBounds(6, 496, 212, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_1_1_1);
+		rdbtnNewRadioButton_2_1_1.setOpaque(false);
 		rdbtnNewRadioButton_2_1_1.setBounds(6, 473, 150, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_2_1_1);
+		rdbtnNewRadioButton_1_2_1.setOpaque(false);
 		rdbtnNewRadioButton_1_2_1.setBounds(6, 448, 150, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_2_1);
+		rdbtnNewRadioButton_3_1.setOpaque(false);
 		rdbtnNewRadioButton_3_1.setBounds(6, 425, 163, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_3_1);
+		rdbtnNewRadioButton_1_1_2.setOpaque(false);
 		rdbtnNewRadioButton_1_1_2.setBounds(6, 400, 139, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_1_2);
+		rdbtnNewRadioButton_2_2.setOpaque(false);
 		rdbtnNewRadioButton_2_2.setBounds(6, 377, 156, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_2_2);
+		rdbtnNewRadioButton_1_3.setOpaque(false);
 		rdbtnNewRadioButton_1_3.setBounds(6, 352, 139, 23);
 		
 		getContentPane().add(rdbtnNewRadioButton_1_3);
+		rdbtnBinaryDerivative.setOpaque(false);
 		rdbtnBinaryDerivative.setBounds(6, 329, 150, 23);
 		
 		getContentPane().add(rdbtnBinaryDerivative);
@@ -401,20 +419,21 @@ public class RandomnessDialog extends JDialog {
 	    });
 	    getContentPane().add(progressBar);
 		
-		JButton btnNewButton = new JButton("开始检测");
-		btnNewButton.setBounds(10, 535, 93, 23);
-		getContentPane().add(btnNewButton);
-		btnNewButton.addActionListener(new ActionListener() {
+		startButton = new JButton("开始检测");
+		startButton.setBounds(10, 535, 93, 23);
+		getContentPane().add(startButton);
+		startButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				progressBar.setValue(0);
 				isInterrupted = false;
 				testRun = new TestRun();
 				new TestRun().start();
 			}
 		});
 
-		btnNewButton_1.setBounds(331, 19, 93, 23);
-		getContentPane().add(btnNewButton_1);
-		btnNewButton_1.addActionListener(new ActionListener() {
+		fileChooseButton.setBounds(331, 19, 93, 23);
+		getContentPane().add(fileChooseButton);
+		fileChooseButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				// 选择文件
 				setAlwaysOnTop(false);
@@ -429,18 +448,20 @@ public class RandomnessDialog extends JDialog {
 			}
 		});
 		
-		JButton btnNewButton_2 = new JButton("停止");
-		btnNewButton_2.addActionListener(new ActionListener() {
+		stopButton = new JButton("停止");
+		stopButton.setBackground(new Color(0xAE_FF_32_00, true));
+		stopButton.setBounds(114, 535, 93, 23);
+		getContentPane().add(stopButton);
+		stopButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				isInterrupted = true;
 				progressBar.setString("停止！");
+				progressBar.setValue(0);
+	    		startButton.setEnabled(true);
 			}
 		});
-		btnNewButton_2.setBackground(new Color(0xAE_FF_32_00, true));
-		btnNewButton_2.setBounds(114, 535, 93, 23);
-		getContentPane().add(btnNewButton_2);
 		
-		JButton closeButton = new JButton("关闭");
+		closeButton = new JButton("关闭");
 		closeButton.setBackground(new Color(0, 0, 0, 0));
 		closeButton.setBounds(172, 654, 93, 23);
 		getContentPane().add(closeButton);
@@ -463,7 +484,7 @@ public class RandomnessDialog extends JDialog {
 	}
 
     /**
-            * 从十六进制到二进制的转换，在Java中保持8位
+     * 从十六进制到二进制的转换，在Java中保持8位
      * */
     private String hexToBin (String hex){
         int i = Integer.parseInt(hex, 16);
@@ -477,6 +498,9 @@ public class RandomnessDialog extends JDialog {
     public class TestRun extends Thread{
     	@Override
     	public void run(){
+    		startButton.setEnabled(false);
+			stopButton.setEnabled(true);
+    		
 			threshold = Double.valueOf(textField_1.getText());	// 显著水平
 			binFileName = fileDir + "\\bin.dat";	// 二进制文件路径
 			testTimes = Integer.valueOf(textField_2.getText());	// 检验次数  样本数量
@@ -548,7 +572,7 @@ public class RandomnessDialog extends JDialog {
 				        	if(rsd[k] >= threshold) {
 								rs[k]++;
 				        	}
-							progressBar.setString("");
+							progressBar.setString(String.valueOf((i*16+k+1)*100/(testTimes*16)) + "%");
 				        	progressBar.setValue(i*16+k+1);
 				        }
 				        System.out.println("----------------------------------------");
@@ -556,26 +580,30 @@ public class RandomnessDialog extends JDialog {
 					else
 						break;
 				}
+				if(!isInterrupted) {
+					progressBar.setString("检测完成！");
+					stopButton.setEnabled(false);
+		    		startButton.setEnabled(true);
+					textField_t00.setText(String.valueOf(rs[0]));
+					textField_t01.setText(String.valueOf(rs[1]));
+					textField_t02.setText(String.valueOf(rs[2]));
+					textField_t03.setText(String.valueOf(rs[3]));
+					textField_t04.setText(String.valueOf(rs[4]));
+					textField_t05.setText(String.valueOf(rs[5]));
+					textField_t06.setText(String.valueOf(rs[6]));
+					textField_t07.setText(String.valueOf(rs[7]));
+					textField_t08.setText(String.valueOf(rs[8]));
+					textField_t09.setText(String.valueOf(rs[9]));
+					textField_t10.setText(String.valueOf(rs[10]));
+					textField_t11.setText(String.valueOf(rs[11]));
+					textField_t12.setText(String.valueOf(rs[12]));
+					textField_t13.setText(String.valueOf(rs[13]));
+					textField_t14.setText(String.valueOf(rs[14]));
+					textField_t15.setText(String.valueOf(rs[15]));
+				}
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
-			progressBar.setString("检测完成！");
-			textField_t00.setText(String.valueOf(rs[0]));
-			textField_t01.setText(String.valueOf(rs[1]));
-			textField_t02.setText(String.valueOf(rs[2]));
-			textField_t03.setText(String.valueOf(rs[3]));
-			textField_t04.setText(String.valueOf(rs[4]));
-			textField_t05.setText(String.valueOf(rs[5]));
-			textField_t06.setText(String.valueOf(rs[6]));
-			textField_t07.setText(String.valueOf(rs[7]));
-			textField_t08.setText(String.valueOf(rs[8]));
-			textField_t09.setText(String.valueOf(rs[9]));
-			textField_t10.setText(String.valueOf(rs[10]));
-			textField_t11.setText(String.valueOf(rs[11]));
-			textField_t12.setText(String.valueOf(rs[12]));
-			textField_t13.setText(String.valueOf(rs[13]));
-			textField_t14.setText(String.valueOf(rs[14]));
-			textField_t15.setText(String.valueOf(rs[15]));
     	}
     }
 }
