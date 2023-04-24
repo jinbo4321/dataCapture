@@ -47,6 +47,7 @@ import com.ciomp.dataCapture.pcap4jExtractor.PacketDataProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketHeaderProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketInfoProperty;
 import com.ciomp.dataCapture.pcap4jExtractor.PacketProperty;
+import com.ciomp.dataCapture.ui.ESPFileLoadProgress;
 import com.ciomp.dataCapture.ui.MainFrame;
 import com.ciomp.dataCapture.ui.SaveWarnDialog;
 import com.ciomp.dataCapture.utils.PacketHandle;
@@ -66,8 +67,8 @@ public class CaptureServicePcap4j {
 	private String dev;
 	public String filterExpression = "";
 	public String moreFilterExpression = "";
-	private String dumperFilePath;	
-	public String openedFilePath=null;	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
+	private String dumperFilePath;
+	public String openedFilePath = null; // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
 	private String[] hexData;
 	public final int DATA_SAVING = 2;
 	private final int CAPTURING = 1;
@@ -83,13 +84,13 @@ public class CaptureServicePcap4j {
 	private PacketListener listener;
 
 	private File dumperFile;
-	
+
 	public boolean validFilterExpression;
 	public boolean isCapturing = false;
 	private boolean isStartButtonTriggered = false;
 
 	MainFrame mainFrame;
-	
+
 	Semaphore semaphore = new Semaphore(2);
 	public DoOfflineCap doOfflineCap;
 	public DoOnlineCap doOnlineCap;
@@ -111,7 +112,8 @@ public class CaptureServicePcap4j {
 				dumper.flush();
 				dumper.close();
 			}
-		} catch (NotOpenException | PcapNativeException e) {}
+		} catch (NotOpenException | PcapNativeException e) {
+		}
 	}
 
 	public void startCapture(DevicesServicePcap4j devicesService) {
@@ -119,11 +121,9 @@ public class CaptureServicePcap4j {
 		this.devicesService = devicesService;
 		if (model.getRowCount() > 0) {
 			SaveWarnDialog warn = new SaveWarnDialog(mainFrame.frame, "未保存数据",
-					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>",
-					"保存",
-					"继续捕获，不保存");
+					"<html><body>" + "您是否要保存已捕获的数据？" + "<br>" + "若不保存，已经捕获的分组将丢失！" + "<body></html>", "保存", "继续捕获，不保存");
 			warn.setVisible(true);
-			switch (warn.capStatus) { 	// 1 保存 2 继续不保存 3 取消 0 初始状态
+			switch (warn.capStatus) { // 1 保存 2 继续不保存 3 取消 0 初始状态
 			case "1":
 				this.savePacketData(CAPTURING); // 保存后执行抓包进程
 				break;
@@ -144,8 +144,9 @@ public class CaptureServicePcap4j {
 
 	/**
 	 * 将抓包信息转储
-	 * @param dumperFilePath 缓存文件路径
-	 * @param savePath 保存路径
+	 * 
+	 * @param dumperFilePath   缓存文件路径
+	 * @param savePath         保存路径
 	 * @param filterExpression 过滤器
 	 */
 	public void dumpToFile(String savePath) {
@@ -179,8 +180,9 @@ public class CaptureServicePcap4j {
 
 	/**
 	 * 将十六进制信息转储为Text
+	 * 
 	 * @param savePath 保存路径
-	 * @param flag 存储标识
+	 * @param flag     存储标识
 	 */
 	public void saveHexAsText(String savePath, String flag) {
 
@@ -194,26 +196,26 @@ public class CaptureServicePcap4j {
 
 			hexData = this.currentPacketProperty.getData().getHex(); // 获取数据
 			switch (flag) {
-				case "hex":
-					// 存为十六进制
-					for (String hexDatum : hexData) {
-						out.write(hexDatum + " ");
-					}
-					break;
-				case "bytes":
-					// 存为字节
-					byte[] bytes = TypeHandle.HexToBytes(hexData);
-					for (byte aByte : bytes) {
-						out.write(aByte + " ");
-					}
-					break;
-				case "bin":
-					// 存为二进制
-					String[] binResult = TypeHandle.hexToBin(hexData);
-					for (String s : binResult) {
-						out.write(s + " ");
-					}
-					break;
+			case "hex":
+				// 存为十六进制
+				for (String hexDatum : hexData) {
+					out.write(hexDatum + " ");
+				}
+				break;
+			case "bytes":
+				// 存为字节
+				byte[] bytes = TypeHandle.HexToBytes(hexData);
+				for (byte aByte : bytes) {
+					out.write(aByte + " ");
+				}
+				break;
+			case "bin":
+				// 存为二进制
+				String[] binResult = TypeHandle.hexToBin(hexData);
+				for (String s : binResult) {
+					out.write(s + " ");
+				}
+				break;
 			}
 
 			out.flush(); // 把缓存区内容压入文件
@@ -225,129 +227,104 @@ public class CaptureServicePcap4j {
 
 	/**
 	 * 提取ESP包数据存储为.dat
+	 * 
 	 * @param fileDir  文件路径
 	 * @param fileName 保存目录
 	 */
-	public void saveEspAsDat(String fileDir, String fileName)
-			throws PcapNativeException, InterruptedException, NotOpenException {
+	public void saveEspAsDat(String fileDir, String fileName, ESPFileLoadProgress espFileLoadProgress){
 		String fileNameWithoutSuffix = fileName.substring(0, fileName.lastIndexOf("."));
-		PcapHandle staticPcap = Pcaps.openOffline(fileDir + "\\" + fileName); // 打开离线ESP包文件
-		clearHistory();
-		FileOutputStream fos = null;
-		OutputStreamWriter osw = null;
-		BufferedWriter bw = null;
 		try {
-			Files.createDirectories(Path.of(fileDir + "\\" + fileNameWithoutSuffix));
-			File file = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + fileNameWithoutSuffix + ".dat");
-			if (!file.createNewFile()) {
-				// 若文件已经存在，则无需创建，清空文件内容
-				FileWriter fileWriter = new FileWriter(file);
-				fileWriter.write("");
-				fileWriter.flush();
-				fileWriter.close();
+			PcapHandle staticPcap = Pcaps.openOffline(fileDir + "\\" + fileName); // 打开离线ESP包文件，容易出现文件名不识别异常PcapNativeException
+			espFileLoadProgress.fileLoadProgress.setString("文件写入中..."); // 设置显示文字
+			clearHistory();
+			FileOutputStream fos = null;
+			OutputStreamWriter osw = null;
+			BufferedWriter bw = null;
+			try {
+				Files.createDirectories(Path.of(fileDir + "\\" + fileNameWithoutSuffix));
+				File file = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + fileNameWithoutSuffix + ".dat");
+				if (!file.createNewFile()) {
+					// 若文件已经存在，则无需创建，清空文件内容
+					FileWriter fileWriter = new FileWriter(file);
+					fileWriter.write("");
+					fileWriter.flush();
+					fileWriter.close();
+				}
+				fos = new FileOutputStream(file, true);
+				osw = new OutputStreamWriter(fos);
+				bw = new BufferedWriter(osw);
+			} catch (IOException e1) {
+				e1.printStackTrace();
 			}
-			fos = new FileOutputStream(file, true);
-			osw = new OutputStreamWriter(fos);
-			bw = new BufferedWriter(osw);
-		} catch (IOException e1) {
-			e1.printStackTrace();
-		}
-		BufferedWriter finalBw = bw;
-		listener = new PacketListener() {
-			int num = 0; // packet table序号
+			BufferedWriter finalBw = bw;
+			listener = new PacketListener() {
+				int num = 0; // packet table序号
 
-			@Override
-			public void gotPacket(PcapPacket packet) { // handle loop获取到的packet
-				PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-				PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-
-				/*
-				 * 每条数据报写入一个文件
-				 */
-//				if(num<=1000 && num%2!=0) {
-//	    			File writeName = new File(fileDir + "\\" + fileNameWithoutSuffix + "\\" + (num/2) + ".dat");
-//	    		    if(!writeName.exists()) {
-//	    		        try {
-//							writeName.createNewFile();
-//							FileWriter writer;
-//							writer = new FileWriter(writeName);
-//							BufferedWriter out = new BufferedWriter(writer);
-//							
-//							String[] hexData = packetProperty.getData().getHex();
-//				    	    for(int i=0;  i<hexData.length; i++) {
-//				        	    out.write(hexData[i] + " ");
-//				    	    }
-//							
-//							out.close();
-//						} catch (IOException e) {
-//							e.printStackTrace();
-//						} // 创建新文件,有同名的文件的话直接覆盖
-//	    		    }
-//				}
-
-				/*
-				 * 所有数据报写入一个文件
-				 */
-				try {
-					// 接下一行存储，数据不覆盖
-					if (num % 2 != 0 && packetInfoProperty.getProtocol().equalsIgnoreCase("esp")) {
-						String[] hexData = packetProperty.getData().getHex();
-						// 从第42位后开始，前42位为包头，再截取8位，该8位与前包存在重复
-//						for (int i = 50; i < hexData.length; i++) {
-//							finalBw.write(hexData[i] + " ");
-//						}
-//						finalBw.newLine();
-						
-						for (int i = 50; i < hexData.length; i++) {
-							finalBw.write(hexData[i] + " ");
+				@Override
+				public void gotPacket(PcapPacket packet) { // handle loop获取到的packet
+					PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+					PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+					// 所有数据报写入一个文件
+					try {
+						// 接下一行存储，数据不覆盖
+						if (num % 2 != 0 && packetInfoProperty.getProtocol().equalsIgnoreCase("esp")) {
+							String[] hexData = packetProperty.getData().getHex();
+							// 从第42位后开始，前42位为包头，再截取8位，该8位与前包存在重复
+							for (int i = 50; i < hexData.length; i++) {
+								finalBw.write(hexData[i] + " ");
+							}
 						}
-					}
-				} catch (IOException e) {
-					e.printStackTrace();
-				} // 创建新文件,有同名的文件的话直接覆盖
+					} catch (IOException e) {
+						e.printStackTrace();
+					} // 创建新文件,有同名的文件的话直接覆盖
 
-				num++;
-				packetInfoProperty.setNo(num);
-				updateValue(packetProperty);
+					num++;
+					packetInfoProperty.setNo(num);
+					updateValue(packetProperty);
+				}
+			};
+			staticPcap.loop(-1, listener);
+			staticPcap.close();
+			try {
+				bw.flush();
+				bw.close();
+				osw.close();
+				fos.close();
+				espFileLoadProgress.fileLoadProgress.setIndeterminate(false);
+				espFileLoadProgress.fileLoadProgress.setString("写入完成！");
+			} catch (IOException e) {
+				e.printStackTrace();
 			}
-		};
-		staticPcap.loop(-1, listener);
-		staticPcap.close();
-		try {
-			bw.flush();
-			bw.close();
-			osw.close();
-			fos.close();
-		} catch (IOException e) {
-			e.printStackTrace();
+		} catch (PcapNativeException | InterruptedException | NotOpenException e) {
+			JOptionPane.showConfirmDialog(this.mainFrame, e.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
+		} finally {
+			espFileLoadProgress.dispose();
 		}
 	}
 
 	/**
 	 * 检验过滤器是否合规
+	 * 
 	 * @param filterExpression 表达式
 	 */
 	public void checkFilter(String filterExpression) {
 		PcapBpfProgram filter = new PcapBpfProgram();
 		// 利用jnetpcap类库工具检验过滤器是否正确
-		validFilterExpression = !(Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0)==-1);
+		validFilterExpression = !(Pcap.compileNoPcap(Pcap.DEFAULT_SNAPLEN, 1, filter, filterExpression, 1, 0) == -1);
 	}
 
 	/**
 	 * 更新table
+	 * 
 	 * @param packetProperty 数据包
 	 */
 	protected void updateValue(PacketProperty packetProperty) { // packetTable更新数据
 		ColorProperty colorProperty;
 		if (packetProperty != null) {
-			showList.add(packetProperty.displayColors);	// PacketTable赋值，PacketInfoProperty为列表字段
-			model.addRow(new Object[] { 
-					packetProperty.getInfo().getNo(), 
-					packetProperty.getInfo().getTime(),
-					packetProperty.getInfo().getSrc(), 
-					packetProperty.getInfo().getDst(),
-					packetProperty.getInfo().getProtocol(), 
-					packetProperty.getInfo().getLength(),
+			showList.add(packetProperty.displayColors); // PacketTable赋值，PacketInfoProperty为列表字段
+			model.addRow(new Object[] { packetProperty.getInfo().getNo(), packetProperty.getInfo().getTime(),
+					packetProperty.getInfo().getSrc(), packetProperty.getInfo().getDst(),
+					packetProperty.getInfo().getProtocol(), packetProperty.getInfo().getLength(),
 					packetProperty.getInfo().getInfo() });
 		}
 
@@ -355,47 +332,47 @@ public class CaptureServicePcap4j {
 
 	/**
 	 * 获取单元数据包详情
+	 * 
 	 * @param index 数据表行数
 	 * @param style xml or text
 	 */
 	public StringBuilder getPacketDetail(int index, String style) {
 		// 获取单元数据报详细信息，如果当前是本地文件，则获取openedFilePath；如果当前处于抓包状态，则获取dumperFilePath
 		String path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);
-        int num = 0;
-    	try {
+		int num = 0;
+		try {
 			PcapHandle readDetailHandle = Pcaps.openOffline(path);
-            while (true) {
-                try {
-                	BpfProgram bpfProgram = readDetailHandle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
-                    PcapPacket packet = readDetailHandle.getNextPacketEx();
-                    if (num == index) {
-                        // 对符合过滤器的包进行处理
-                        PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-                		this.currentPacketProperty = packetProperty;
-                		initializeHeader(index, style);
-                		readDetailHandle.breakLoop();
-                		readDetailHandle.close();
-                		return packetDetailStr;
-                    }
-                    num++;
-                }
-                catch (EOFException e) {
-                	try {
-                		readDetailHandle.breakLoop();
-                		readDetailHandle.close();
+			while (true) {
+				try {
+					BpfProgram bpfProgram = readDetailHandle.compileFilter(filterExpression,
+							BpfProgram.BpfCompileMode.OPTIMIZE,
+							(Inet4Address) InetAddress.getByName("255.255.255.255"));
+					PcapPacket packet = readDetailHandle.getNextPacketEx();
+					if (num == index) {
+						// 对符合过滤器的包进行处理
+						PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+						this.currentPacketProperty = packetProperty;
+						initializeHeader(index, style);
+						readDetailHandle.breakLoop();
+						readDetailHandle.close();
+						return packetDetailStr;
+					}
+					num++;
+				} catch (EOFException e) {
+					try {
+						readDetailHandle.breakLoop();
+						readDetailHandle.close();
 					} catch (NotOpenException e1) {
 						e1.printStackTrace();
 					}
-            		return new StringBuilder("");
-                }
-                catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
-            		return new StringBuilder("");
-            	}
-            }
+					return new StringBuilder("");
+				} catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
+					return new StringBuilder("");
+				}
+			}
+		} catch (PcapNativeException e) {
+			return new StringBuilder("");
 		}
-    	catch (PcapNativeException e) {
-    		return new StringBuilder("");
-    	}
 	}
 
 	public StringBuilder getPacketHex() {
@@ -448,15 +425,15 @@ public class CaptureServicePcap4j {
 					});
 				}
 			});
-			packetDetailStr.append("---------- Panket Info ----------\n");	
+			packetDetailStr.append("---------- Panket Info ----------\n");
 			List<String[]> infoList = currentPacketProperty.getInfo().getInfoList();
-	        Iterator<String[]> iterator = infoList.iterator();
-	        while(iterator.hasNext()){
-	            String[] array = iterator.next();
-	        	packetDetailStr.append(" \t").append(array[0]).append(" : ");	
-	        	packetDetailStr.append(" \t").append(array[1]).append("\n");	
-	            System.out.println(array[0]+"----"+array[1]);
-	        }
+			Iterator<String[]> iterator = infoList.iterator();
+			while (iterator.hasNext()) {
+				String[] array = iterator.next();
+				packetDetailStr.append(" \t").append(array[0]).append(" : ");
+				packetDetailStr.append(" \t").append(array[1]).append("\n");
+				System.out.println(array[0] + "----" + array[1]);
+			}
 		} catch (JsonProcessingException e) {
 			e.printStackTrace();
 		}
@@ -502,12 +479,12 @@ public class CaptureServicePcap4j {
 		}
 	}
 
-	//空白字符替换为空格
+	// 空白字符替换为空格
 	public static String parseString(String content) {
 		return content.replaceAll("(\f|\r|\\x0B|\r\n|\n|\n\r|\t)", " ");
 	}
 
-	//自动补位空格
+	// 自动补位空格
 	public static String formatStr(String str, int length) {
 		if (str == null) {
 			str = "";
@@ -526,9 +503,9 @@ public class CaptureServicePcap4j {
 	// 保存数据
 	public void savePacketData(int FLAG) {
 		// 如果处于加载文件状态，则保存加载文件的内容；如果处于抓取状态，则保存抓包内容
-        String path;
-		path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);	// openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
-		
+		String path;
+		path = Objects.requireNonNullElse(openedFilePath, dumperFilePath); // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)，可利用Objects.requireNonNullElseGet区分是否处于打开文件状态
+
 		// 文件过滤
 		FileFilter fileType = new FileFilter() {
 			@Override
@@ -545,7 +522,7 @@ public class CaptureServicePcap4j {
 				return "file txt (*.txt)";
 			}
 		};
-		
+
 		// 选择文件
 		JFileChooser fileChooser = new JFileChooser() {
 			private static final long serialVersionUID = 1L;
@@ -571,12 +548,12 @@ public class CaptureServicePcap4j {
 		fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter 设置首选项
 		int option = fileChooser.showSaveDialog(this.mainFrame.contentPanel);
 		if (option == JFileChooser.APPROVE_OPTION) {
-			if(FLAG == FRAME_EXITING) {
+			if (FLAG == FRAME_EXITING) {
 				// 终止抓包
 				stopCapture();
 				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
 				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
-				clearDumper();	// 清空dumper缓存，对加载的文件不做处理
+				clearDumper(); // 清空dumper缓存，对加载的文件不做处理
 
 //				Semaphore semaphore1 = new Semaphore(0);
 //				Semaphore semaphore2 = new Semaphore(0);
@@ -607,15 +584,14 @@ public class CaptureServicePcap4j {
 //				
 //				t0.start();
 //				t1.start();
-				
+
 				// 退出程序
 				mainFrame.frame.dispose();
-			}
-			else {
+			} else {
 				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
 				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
 				// 如果触发的是开始按钮，在确定保存后开始执行抓包线程
-				if(isStartButtonTriggered) {
+				if (isStartButtonTriggered) {
 					doOnlineCap = new DoOnlineCap();
 					doOnlineCap.start();
 				}
@@ -631,10 +607,10 @@ public class CaptureServicePcap4j {
 		this.moreFilterExpression = moreFilterExpression;
 		beforeDoOfflineCap();
 	}
-	
+
 	public void beforeDoOfflineCap() {
-		if(!(doOfflineCap==null)) {
-			if(!doOfflineCap.isInterrupted()) {
+		if (!(doOfflineCap == null)) {
+			if (!doOfflineCap.isInterrupted()) {
 				doOfflineCap.interrupt();
 				doOfflineCap = new DoOfflineCap();
 				doOfflineCap.start();
@@ -644,21 +620,17 @@ public class CaptureServicePcap4j {
 			doOfflineCap.start();
 		}
 	}
-	
+
 	/**
-	 * 终止抓包
-	 * isCapturing = false
-	 * 清空 dumperFile
-	 * 关闭 onlineHandle
-	 * 设置UI状态
-	 * */
+	 * 终止抓包 isCapturing = false 清空 dumperFile 关闭 onlineHandle 设置UI状态
+	 */
 	public void stopCapture() {
-		if(isCapturing) {
-			if(onlineHandle.isOpen()) {
+		if (isCapturing) {
+			if (onlineHandle.isOpen()) {
 				try {
 					onlineHandle.breakLoop();
 					onlineHandle.close();
-					if(dumper.isOpen()) {
+					if (dumper.isOpen()) {
 						dumper.flush();
 						dumper.close();
 					}
@@ -673,7 +645,7 @@ public class CaptureServicePcap4j {
 		}
 		isCapturing = false;
 	}
-	
+
 	public void clearDumper() {
 		// 清空dumper缓存，对加载的文件不做处理
 		try {
@@ -690,161 +662,165 @@ public class CaptureServicePcap4j {
 		}
 	}
 
-    public class DoOnlineCap extends Thread {
-    	public DoOnlineCap() {
+	public class DoOnlineCap extends Thread {
+		public DoOnlineCap() {
 			// 设置UI状态
 			mainFrame.start_stop_button.setIcon(mainFrame.stopCapturingIcon);
 			mainFrame.start_stop_button.setToolTipText("暂停");
 			mainFrame.saveButton.setEnabled(false);
 			mainFrame.saveItem.setEnabled(false);
-			
+
 			// 清空dumper缓存，对加载的文件不做处理
 			clearDumper();
-    	}
-		
-        @Override
-        public void run() {
-        	isCapturing = true;
-        	openedFilePath = null; // 初始化加载的文件路径，恢复默认的 dumperFilePath
-    		// 清空列表、缓存  重新开始抓包
-    		clearHistory();
+		}
 
-    		devName = devicesService.getSelectDevName();
-    		dev = devicesService.getSelectDev();
-    		int snaplen = 0; // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
-    		int timeout = 50;
+		@Override
+		public void run() {
+			isCapturing = true;
+			openedFilePath = null; // 初始化加载的文件路径，恢复默认的 dumperFilePath
+			// 清空列表、缓存 重新开始抓包
+			clearHistory();
 
-    		PcapHandle.Builder ph_builder = new PcapHandle.Builder(devicesService.getSelectDev()).snaplen(snaplen)
-    				.promiscuousMode(PromiscuousMode.PROMISCUOUS).timeoutMillis(timeout).bufferSize(1024 * 1024);
-    		try {
-    			onlineHandle = ph_builder.build();
-    			dumper = onlineHandle.dumpOpen(dumperFilePath);
-    		} catch (PcapNativeException | NotOpenException e1) {
-    			e1.printStackTrace();
-    		}
-    		// 用于存储到默认缓冲区
-    		executorService  = Executors.newCachedThreadPool();
-    		executorService.submit(() -> {
-    			int num = 0;
-    			while (true) {
-    				try {
-    					BpfProgram bpfProgram = onlineHandle.compileFilter(filterExpression,
-    							BpfProgram.BpfCompileMode.OPTIMIZE,
-    							(Inet4Address) InetAddress.getByName("255.255.255.255"));
-    					PcapPacket packet = onlineHandle.getNextPacketEx();
-    					// 数据载入缓存文件
-    					dumper.dump(packet);
-    					num++;
-    					if (bpfProgram.applyFilter(packet)) {
-    						// 对符合过滤器的包进行处理
-    						PacketProperty packetProperty = PacketHandle.Pipeline(packet); //处理 packet 数据
-    						PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-    						packetInfoProperty.setNo(num);
-    						updateValue(packetProperty);
-    					}
-    				} catch (PcapNativeException | UnknownHostException | TimeoutException | EOFException ignored) { // EOF: END OF FILE的缩写，表示流的末尾
-    				} catch (NotOpenException e) {
-    					break;
-    				}
-    			}
-    		});
+			devName = devicesService.getSelectDevName();
+			dev = devicesService.getSelectDev();
+			int snaplen = 0; // 64 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节
+			int timeout = 50;
 
-    		/*
-    		 * 利用new Thread() 和 linstener实时监听抓包 checkFilter(); int snaplen = 0; // 64 *
-    		 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节 int
-    		 * timeout = 50; PcapHandle.Builder phb = new PcapHandle.Builder(devName)
-    		 * .snaplen(snaplen) .promiscuousMode(PromiscuousMode.PROMISCUOUS)
-    		 * .timeoutMillis(timeout) .bufferSize(1 * 1024 * 1024); handle = phb.build();
-    		 * System.out.println(MainFrame.captureFilterField.getText());
-    		 * handle.setFilter(MainFrame.captureFilterField.getText(),
-    		 * BpfCompileMode.OPTIMIZE);//MainFrame.captureFilterField.getText() 过滤条件 //
-    		 * 开启循环抓包线程 Thread thread = new Thread(() -> { try { handle.loop(-1, listener);
-    		 * } catch (PcapNativeException | InterruptedException | NotOpenException e) {
-    		 * // 抛出中断异常，不做处理 } }); thread.start();
-    		 */
-
-    		/*
-    		 * 利用ExecutorService 和 listener实时监听抓包 ExecutorService executorService =
-    		 * Executors.newCachedThreadPool(); int snaplen = 0; // 64 *
-    		 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节 int
-    		 * timeout = 500; PcapHandle.Builder phbuilder = new PcapHandle.Builder(devName)
-    		 * .snaplen(snaplen) .promiscuousMode(PromiscuousMode.PROMISCUOUS)
-    		 * .timeoutMillis(timeout) .bufferSize(1 * 1024 * 1024); handle =
-    		 * phbuilder.build(); // handle.compileFilter(devName, null, null); // 检测过滤器
-    		 * executorService.submit(() -> { try { String filter = "";// 过滤条件
-    		 * handle.setFilter(filter, BpfCompileMode.OPTIMIZE); handle.loop(-1, listener);
-    		 * } catch (PcapNativeException | InterruptedException | NotOpenException e) {
-    		 * // 抛出中断异常，不做处理 } });
-    		 */
-        }
-    }
-
-    public class DoOfflineCap extends Thread {
-        String path;
-    	public DoOfflineCap() {
-    		path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);
-    	}
-        @Override
-        public void run() {
-    		// 清空列表
-        	showList.clear();
-        	model.setRowCount(0);
-    		// 筛选dumper
-            int num = 0;
-        	try {
-				PcapHandle offlineHandle = Pcaps.openOffline(path);
-				if(moreFilterExpression.equals("")) {
-		            while (true) {
-		                try {
-		                	BpfProgram bpfProgram = offlineHandle.compileFilter(filterExpression, BpfProgram.BpfCompileMode.OPTIMIZE, (Inet4Address) InetAddress.getByName("255.255.255.255"));
-		                    PcapPacket packet = offlineHandle.getNextPacketEx();
-		                    num++;
-		                    if (bpfProgram.applyFilter(packet)) {
-		                        // 对符合过滤器的包进行处理
-		                        PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-		                        PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-		                        packetInfoProperty.setNo(num);
-		                        updateValue(packetProperty);
-		                    }
-		                }
-		                catch (EOFException e) {
-		                	try {
-								offlineHandle.breakLoop();
-								offlineHandle.close();
-							} catch (NotOpenException e1) {
-								e1.printStackTrace();
-							}
-		                    break;
-		                }
-		                catch (TimeoutException | NotOpenException | UnknownHostException ignored) {}
-		            }
-				}
-				else
-					while (true) {
-		                try {
-		                    PcapPacket packet = offlineHandle.getNextPacketEx();
-		                    num++;
-	                        // 对符合过滤器的包进行处理
-	                        PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-	                        PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
-	                        packetInfoProperty.setNo(num);
-	                        if(packetInfoProperty.getProtocol().equalsIgnoreCase(moreFilterExpression)) {	// equalsIgnoreCase对比忽略大小写
-		                        updateValue(packetProperty);
-	                        }
-		                }
-		                catch (EOFException e) {
-		                	try {
-								offlineHandle.breakLoop();
-								offlineHandle.close();
-							} catch (NotOpenException e1) {
-								e1.printStackTrace();
-							}
-		                    break;
-		                }
-		                catch (TimeoutException | NotOpenException ignored) {}
-		            }
+			PcapHandle.Builder ph_builder = new PcapHandle.Builder(devicesService.getSelectDev()).snaplen(snaplen)
+					.promiscuousMode(PromiscuousMode.PROMISCUOUS).timeoutMillis(timeout).bufferSize(1024 * 1024);
+			try {
+				onlineHandle = ph_builder.build();
+				dumper = onlineHandle.dumpOpen(dumperFilePath);
+			} catch (PcapNativeException | NotOpenException e1) {
+				e1.printStackTrace();
 			}
-        	catch (PcapNativeException e) {}
-        }
-    }
+			// 用于存储到默认缓冲区
+			executorService = Executors.newCachedThreadPool();
+			executorService.submit(() -> {
+				int num = 0;
+				while (true) {
+					try {
+						BpfProgram bpfProgram = onlineHandle.compileFilter(filterExpression,
+								BpfProgram.BpfCompileMode.OPTIMIZE,
+								(Inet4Address) InetAddress.getByName("255.255.255.255"));
+						PcapPacket packet = onlineHandle.getNextPacketEx();
+						// 数据载入缓存文件
+						dumper.dump(packet);
+						num++;
+						if (bpfProgram.applyFilter(packet)) {
+							// 对符合过滤器的包进行处理
+							PacketProperty packetProperty = PacketHandle.Pipeline(packet); // 处理 packet 数据
+							PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+							packetInfoProperty.setNo(num);
+							updateValue(packetProperty);
+						}
+					} catch (PcapNativeException | UnknownHostException | TimeoutException | EOFException ignored) { // EOF:
+																														// END
+																														// OF
+																														// FILE的缩写，表示流的末尾
+					} catch (NotOpenException e) {
+						break;
+					}
+				}
+			});
+
+			/*
+			 * 利用new Thread() 和 linstener实时监听抓包 checkFilter(); int snaplen = 0; // 64 *
+			 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节 int
+			 * timeout = 50; PcapHandle.Builder phb = new PcapHandle.Builder(devName)
+			 * .snaplen(snaplen) .promiscuousMode(PromiscuousMode.PROMISCUOUS)
+			 * .timeoutMillis(timeout) .bufferSize(1 * 1024 * 1024); handle = phb.build();
+			 * System.out.println(MainFrame.captureFilterField.getText());
+			 * handle.setFilter(MainFrame.captureFilterField.getText(),
+			 * BpfCompileMode.OPTIMIZE);//MainFrame.captureFilterField.getText() 过滤条件 //
+			 * 开启循环抓包线程 Thread thread = new Thread(() -> { try { handle.loop(-1, listener);
+			 * } catch (PcapNativeException | InterruptedException | NotOpenException e) {
+			 * // 抛出中断异常，不做处理 } }); thread.start();
+			 */
+
+			/*
+			 * 利用ExecutorService 和 listener实时监听抓包 ExecutorService executorService =
+			 * Executors.newCachedThreadPool(); int snaplen = 0; // 64 *
+			 * 1024，snaplen表示从一个包中截取的字节数，0表示包不截断，抓完整的数据包，默认的话 tcpdump 只显示部分数据包，默认68字节 int
+			 * timeout = 500; PcapHandle.Builder phbuilder = new PcapHandle.Builder(devName)
+			 * .snaplen(snaplen) .promiscuousMode(PromiscuousMode.PROMISCUOUS)
+			 * .timeoutMillis(timeout) .bufferSize(1 * 1024 * 1024); handle =
+			 * phbuilder.build(); // handle.compileFilter(devName, null, null); // 检测过滤器
+			 * executorService.submit(() -> { try { String filter = "";// 过滤条件
+			 * handle.setFilter(filter, BpfCompileMode.OPTIMIZE); handle.loop(-1, listener);
+			 * } catch (PcapNativeException | InterruptedException | NotOpenException e) {
+			 * // 抛出中断异常，不做处理 } });
+			 */
+		}
+	}
+
+	public class DoOfflineCap extends Thread {
+		String path;
+
+		public DoOfflineCap() {
+			path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);
+		}
+
+		@Override
+		public void run() {
+			// 清空列表
+			showList.clear();
+			model.setRowCount(0);
+			// 筛选dumper
+			int num = 0;
+			try {
+				PcapHandle offlineHandle = Pcaps.openOffline(path);
+				if (moreFilterExpression.equals("")) {
+					while (true) {
+						try {
+							BpfProgram bpfProgram = offlineHandle.compileFilter(filterExpression,
+									BpfProgram.BpfCompileMode.OPTIMIZE,
+									(Inet4Address) InetAddress.getByName("255.255.255.255"));
+							PcapPacket packet = offlineHandle.getNextPacketEx();
+							num++;
+							if (bpfProgram.applyFilter(packet)) {
+								// 对符合过滤器的包进行处理
+								PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+								PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+								packetInfoProperty.setNo(num);
+								updateValue(packetProperty);
+							}
+						} catch (EOFException e) {
+							try {
+								offlineHandle.breakLoop();
+								offlineHandle.close();
+							} catch (NotOpenException e1) {
+								e1.printStackTrace();
+							}
+							break;
+						} catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
+						}
+					}
+				} else
+					while (true) {
+						try {
+							PcapPacket packet = offlineHandle.getNextPacketEx();
+							num++;
+							// 对符合过滤器的包进行处理
+							PacketProperty packetProperty = PacketHandle.Pipeline(packet);
+							PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+							packetInfoProperty.setNo(num);
+							if (packetInfoProperty.getProtocol().equalsIgnoreCase(moreFilterExpression)) { // equalsIgnoreCase对比忽略大小写
+								updateValue(packetProperty);
+							}
+						} catch (EOFException e) {
+							try {
+								offlineHandle.breakLoop();
+								offlineHandle.close();
+							} catch (NotOpenException e1) {
+								e1.printStackTrace();
+							}
+							break;
+						} catch (TimeoutException | NotOpenException ignored) {
+						}
+					}
+			} catch (PcapNativeException e) {
+			}
+		}
+	}
 }

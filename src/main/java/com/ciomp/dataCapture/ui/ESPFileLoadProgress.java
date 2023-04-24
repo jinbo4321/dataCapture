@@ -17,7 +17,7 @@ public class ESPFileLoadProgress extends JDialog {
 	private static final long serialVersionUID = 1L;
 	String userInputIpDataSize;
 	String tip;
-	JProgressBar fileSplitProgress;
+	public JProgressBar fileLoadProgress;
 
 	public ESPFileLoadProgress(JFrame frame) {
 		super(frame, true);
@@ -42,13 +42,13 @@ public class ESPFileLoadProgress extends JDialog {
 		Container contentPane = getContentPane();
 		contentPane.setLayout(new BorderLayout());
 		
-		fileSplitProgress = new JProgressBar(1, 2);
-		fileSplitProgress.setFont(new Font("楷体", Font.BOLD, 12));
-		fileSplitProgress.setStringPainted(true);
-		fileSplitProgress.setPreferredSize(new Dimension(270, 30));
-		fileSplitProgress.setString("文件写入中···"); // 设置显示文字
-		fileSplitProgress.setBackground(Color.white); // 设置背景色
-		fileSplitProgress.setIndeterminate(true);
-		contentPane.add(fileSplitProgress, BorderLayout.CENTER);
+		fileLoadProgress = new JProgressBar(1, 2);
+		fileLoadProgress.setFont(new Font("楷体", Font.BOLD, 12));
+		fileLoadProgress.setStringPainted(true);
+		fileLoadProgress.setPreferredSize(new Dimension(270, 30));
+		fileLoadProgress.setString("准备加载文件！"); // 设置显示文字
+		fileLoadProgress.setBackground(Color.white); // 设置背景色
+		fileLoadProgress.setIndeterminate(true);
+		contentPane.add(fileLoadProgress, BorderLayout.CENTER);
 	}
 }

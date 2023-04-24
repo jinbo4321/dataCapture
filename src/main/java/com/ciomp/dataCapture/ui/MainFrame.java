@@ -1655,13 +1655,8 @@ public class MainFrame extends JFrame implements ActionListener {
 			fileChooser.setCurrentDirectory(currentDir);
 			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
-			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG")); // win
-																													// +
-																													// ;
-																													// 是表情❤❤❤❤
-																													// ㎎㏄₤₨㎡₯⇱◐◉▱∰∰√
-			fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter
-																									// 设置首选项
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG")); // win + ; 是表情❤❤❤❤㎎㏄₤₨㎡₯⇱◐◉▱∰∰√
+			fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter 设置首选项
 			if (fileChooser.showSaveDialog(contentPanel) == JFileChooser.APPROVE_OPTION) {
 				fileDir = fileChooser.getSelectedFile().getParent();
 				fileName = fileChooser.getSelectedFile().getName();
@@ -1670,7 +1665,6 @@ public class MainFrame extends JFrame implements ActionListener {
 						zoom_in_button, zoom_out_button); // 启用 button
 
 				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(frame); // 开启进度
-
 				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress); // 开启数据加载
 				fileLoadThread.start();
 				espFileLoadProgress.setVisible(true); // 显示窗口
@@ -1702,16 +1696,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		}
 
 		public void run() {
-			try {
-				captureService.saveEspAsDat(fileDir, fileName); // 提取ESP数据存储为.dat
-				espFileLoadProgress.fileSplitProgress.setIndeterminate(false);
-				espFileLoadProgress.fileSplitProgress.setString("写入完成！");
-				Thread.sleep(1000);
-			} catch (PcapNativeException | InterruptedException | NotOpenException e) {
-				e.printStackTrace();
-			} finally {
-				espFileLoadProgress.dispose();
-			}
+			captureService.saveEspAsDat(fileDir, fileName, espFileLoadProgress); // 提取ESP数据存储为.dat
 		}
 	}
 
