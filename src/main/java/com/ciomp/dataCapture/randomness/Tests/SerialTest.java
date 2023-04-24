@@ -12,12 +12,12 @@ public class SerialTest {
     static double serial_test_P2;
     static double serial_test_Q2;
 
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() < 5) {
             System.out.println("SerialTest:args wrong");
             return new double[]{-1,-1};
         }
-        int m = 5;
+        int m = param_m;
         int[] patterns1 = new int[1 << m];
         int[] patterns2 = new int[1 << (m - 1)];
         int[] patterns3 = new int[1 << (m - 2)];
@@ -82,7 +82,7 @@ public class SerialTest {
         return new double[]{P1,Q1};
     }
 
-    public static double[] run2(List<Integer> bits) {
+    public static double[] run2(List<Integer> bits, int param_m) {
         return new double[]{serial_test_P2, serial_test_Q2};
     }
 }

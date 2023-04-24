@@ -7,12 +7,12 @@ import java.util.List;
  * 块内频数
  * */
 public class FrequencyTestWithinABlock {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() == 0) {
             System.out.println("FrequencyTestWithinABlock:args wrong");
             return new double[]{-1, -1};
         }
-        int m = Math.min(bits.size(), 128);
+        int m = Math.min(bits.size(), param_m);
         int n = bits.size();
         int N = n / m;
         double Pi;

@@ -11,12 +11,12 @@ import static java.lang.Math.max;
 public class LongestRunOfOnesInABlock {
     static final double pi[] = {0.0882, 0.2092, 0.2483, 0.1933, 0.1208, 0.0675, 0.0727};
 
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() < 10000) {
             System.out.println("testForTheLongestRunOfOnesInABlock:args wrong");
             return new double[]{-1, -1};
         }
-        int m = 10000;
+        int m = param_m;
         int n = bits.size();
         int N = n / m;
         int n_disc = n % m;

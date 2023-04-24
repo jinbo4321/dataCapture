@@ -7,11 +7,11 @@ import java.util.List;
  * 扑克检测
  * */
 public class PokerTest {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() < 8) {
             System.out.println("PokerTest:args wrong");
         }
-        int m = 8;
+        int m = param_m;
         int[] patterns = new int[1 << m];
         int n = bits.size();
         int N = n / m;

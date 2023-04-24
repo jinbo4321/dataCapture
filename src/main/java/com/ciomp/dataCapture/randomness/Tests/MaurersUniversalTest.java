@@ -18,13 +18,13 @@ public class MaurersUniversalTest {
         return v;
     }
 
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_L, int param_Q) {
         if (bits.size() == 0) {
             System.out.println("MaurersUniversalTest:args wrong");
             return new double[]{-1, -1};
         }
-        int L = 7;
-        int Q = 1280;
+        int L = param_L;
+        int Q = param_Q;
 
         int[] T = new int[1 << L];
         int mask = (1 << L) - 1;

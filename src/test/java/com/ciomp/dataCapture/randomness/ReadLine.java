@@ -65,20 +65,20 @@ public class ReadLine {
 		int j = 1000000;
 		for(int i=0;i<=10;i++) {
 	        System.out.println(MonobitFrequencyTest.run(hexListBool.subList(i*j, (i+1)*j)));	// 单比特频率测试
-	        System.out.println(FrequencyTestWithinABlock.run(hexListBool.subList(i*j, (i+1)*j))); // 块内频率测试, 频数检验（F-检验）
-	        System.out.println(PokerTest.run(hexListBool.subList(i*j, (i+1)*j))); // 扑克检验（P-检验）
-	        System.out.println(SerialTest.run(hexListBool.subList(i*j, (i+1)*j))); // 跟随性检验
-	        System.out.println(SerialTest.run2(hexListBool.subList(i*j, (i+1)*j))); // 跟随性检验
+	        System.out.println(FrequencyTestWithinABlock.run(hexListBool.subList(i*j, (i+1)*j), 10000)); // 块内频率测试, 频数检验（F-检验）
+	        System.out.println(PokerTest.run(hexListBool.subList(i*j, (i+1)*j), 8)); // 扑克检验（P-检验）
+	        System.out.println(SerialTest.run(hexListBool.subList(i*j, (i+1)*j), 5)); // 跟随性检验
+	        System.out.println(SerialTest.run2(hexListBool.subList(i*j, (i+1)*j), 5)); // 跟随性检验
 	        System.out.println(RunsTest.run(hexListBool.subList(i*j, (i+1)*j))); // 分布相关，概率无关, 游程检验（R-检验）
 	        System.out.println(RunsDistributionTest.run(hexListBool.subList(i*j, (i+1)*j))); // 运行分布测试
-	        System.out.println(LongestRunOfOnesInABlock.run(hexListBool.subList(i*j, (i+1)*j))); // 测试block中最长的运行时间
-	        System.out.println(BinaryDerivativeTest.run(hexListBool.subList(i*j, (i+1)*j))); // 分布相关，概率无关
-	        System.out.println(AutocorrelationTest.run(hexListBool.subList(i*j, (i+1)*j))); // 自相关检验
+	        System.out.println(LongestRunOfOnesInABlock.run(hexListBool.subList(i*j, (i+1)*j), 10000)); // 测试block中最长的运行时间
+	        System.out.println(BinaryDerivativeTest.run(hexListBool.subList(i*j, (i+1)*j), 7)); // 分布相关，概率无关
+	        System.out.println(AutocorrelationTest.run(hexListBool.subList(i*j, (i+1)*j), 16)); // 自相关检验
 	        System.out.println(BinaryMatrixRankTest.run(hexListBool.subList(i*j, (i+1)*j))); // 二元矩阵秩检验, 分布强相关，概率弱相关
 	        System.out.println(CumulativeTest.run(hexListBool.subList(i*j, (i+1)*j))); // 累积测试
-	        System.out.println(ApproximateEntropyTest.run(hexListBool.subList(i*j, (i+1)*j))); // 近似熵检验
-	        System.out.println(LinearComplexityTest.run(hexListBool.subList(i*j, (i+1)*j))); // 分布相关，概率无关
-	        System.out.println(MaurersUniversalTest.run(hexListBool.subList(i*j, (i+1)*j))); // Maurers Universal Test
+	        System.out.println(ApproximateEntropyTest.run(hexListBool.subList(i*j, (i+1)*j), 5)); // 近似熵检验
+	        System.out.println(LinearComplexityTest.run(hexListBool.subList(i*j, (i+1)*j), 500)); // 分布相关，概率无关
+	        System.out.println(MaurersUniversalTest.run(hexListBool.subList(i*j, (i+1)*j), 7, 1280)); // Maurers Universal Test
 	        System.out.println(DiscreteFourierTransformTest.run(hexListBool.subList(i*j, (i+1)*j)));	// 离散傅里叶变换检验
 	        System.out.println("----------------------------------------");
 		}

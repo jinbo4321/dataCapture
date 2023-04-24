@@ -11,12 +11,12 @@ import static org.apache.commons.math3.special.Erf.erfc;
  * 二元推导
  * */
 public class BinaryDerivativeTest {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_k) {
         if (bits.size() < 7) {
             System.out.println("BinaryDerivativeTest:args wrong");
             return new double[]{-1, -1};
         }
-        int k = 7;
+        int k = param_k;
         int n = bits.size();
         int S = 0;
         double V;

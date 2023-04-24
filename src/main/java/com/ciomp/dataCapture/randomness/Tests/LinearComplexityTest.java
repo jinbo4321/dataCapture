@@ -9,12 +9,12 @@ import static java.lang.Math.pow;
  * 线性复杂度检测
  * */
 public class LinearComplexityTest {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() == 0) {
             System.out.println("LinearComplexityTest:args wrong");
             return new double[]{-1, -1};
         }
-        int m = 500;
+        int m = param_m;
 
         int n = bits.size();
         int N = n / m;

@@ -10,12 +10,12 @@ import static org.apache.commons.math3.special.Erf.erfc;
  * 自相关检测
  * */
 public class AutocorrelationTest {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_d) {
         if (bits.size() < 16) {
             System.out.println("AutocorrelationTest:args wrong");
             return new double[]{-1, -1};
         }
-        int d = 16;
+        int d = param_d;
         int n = bits.size();
         int Ad = 0;
         double V;

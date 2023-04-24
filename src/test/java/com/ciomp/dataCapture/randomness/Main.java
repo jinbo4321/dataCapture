@@ -44,20 +44,20 @@ public class Main {
 	        writerTest.flush();
 	        writerTest.close();
 	        System.out.println(MonobitFrequencyTest.run(bits));	// 单比特频率测试
-	        System.out.println(FrequencyTestWithinABlock.run(bits)); // 块内频率测试, 频数检验（F-检验）
-	        System.out.println(PokerTest.run(bits)); // 扑克检验（P-检验）
-	        System.out.println(SerialTest.run(bits)); // 跟随性检验
-	        System.out.println(SerialTest.run2(bits)); // 跟随性检验
+	        System.out.println(FrequencyTestWithinABlock.run(bits,10000)); // 块内频率测试, 频数检验（F-检验）
+	        System.out.println(PokerTest.run(bits,8)); // 扑克检验（P-检验）
+	        System.out.println(SerialTest.run(bits,5)); // 跟随性检验
+	        System.out.println(SerialTest.run2(bits,5)); // 跟随性检验
 	        System.out.println(RunsTest.run(bits)); // 分布相关，概率无关, 游程检验（R-检验）
 	        System.out.println(RunsDistributionTest.run(bits)); // 运行分布测试
-	        System.out.println(LongestRunOfOnesInABlock.run(bits)); // 测试block中最长的运行时间
-	        System.out.println(BinaryDerivativeTest.run(bits)); // 分布相关，概率无关
-	        System.out.println(AutocorrelationTest.run(bits)); // 自相关检验
+	        System.out.println(LongestRunOfOnesInABlock.run(bits,10000)); // 测试block中最长的运行时间
+	        System.out.println(BinaryDerivativeTest.run(bits,7)); // 分布相关，概率无关
+	        System.out.println(AutocorrelationTest.run(bits,16)); // 自相关检验
 	        System.out.println(BinaryMatrixRankTest.run(bits)); // 二元矩阵秩检验, 分布强相关，概率弱相关
 	        System.out.println(CumulativeTest.run(bits)); // 累积测试
-	        System.out.println(ApproximateEntropyTest.run(bits)); // 近似熵检验
-	        System.out.println(LinearComplexityTest.run(bits)); // 分布相关，概率无关
-	        System.out.println(MaurersUniversalTest.run(bits)); // Maurers Universal Test
+	        System.out.println(ApproximateEntropyTest.run(bits,5)); // 近似熵检验
+	        System.out.println(LinearComplexityTest.run(bits,500)); // 分布相关，概率无关
+	        System.out.println(MaurersUniversalTest.run(bits,7,1280)); // Maurers Universal Test
 	        System.out.println(DiscreteFourierTransformTest.run(bits));	// 离散傅里叶变换检验
 	        System.out.println(num1 + "  " + num0);
 		} catch (IOException e) {

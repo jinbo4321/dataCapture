@@ -9,12 +9,12 @@ import static java.lang.Math.log;
  * 近似熵检测
  * */
 public class ApproximateEntropyTest {
-    public static double[] run(List<Integer> bits) {
+    public static double[] run(List<Integer> bits, int param_m) {
         if (bits.size() == 0) {
             System.out.println("ApproximateEntropyTest:error");
             return new double[]{-1, -1};
         }
-        int m = 5;
+        int m = param_m;
         int n = bits.size();
         int[] pattern;
         int mask;
