@@ -10,8 +10,6 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JProgressBar;
 
-import com.ciomp.dataCapture.service.CaptureServicePcap4j;
-
 /**
  * 生成连接信息输入的对话框 让用户输入连接服务器的IP和端口
  */
@@ -32,8 +30,8 @@ public class ESPFileLoadProgress extends JDialog {
 			e.printStackTrace();
 		}
 		// 设置运行位置，使对话框居中
-//		this.setLocationRelativeTo(frame);
-		this.setLocation(frame.getLocation().x + frame.getWidth()/2 - this.getWidth()/2, frame.getLocation().y + frame.getHeight()/4);	
+		this.setLocationRelativeTo(frame);
+		this.setLocation(frame.getLocation().x + frame.getWidth()/2 - this.getWidth()/2, frame.getLocation().y + frame.getHeight()/4);
 		this.setResizable(false);
 	}
 

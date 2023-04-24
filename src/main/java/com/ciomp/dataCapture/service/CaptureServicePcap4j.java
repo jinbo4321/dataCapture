@@ -299,7 +299,7 @@ public class CaptureServicePcap4j {
 //						finalBw.newLine();
 						
 						for (int i = 50; i < hexData.length; i++) {
-							finalBw.write(hexData[i]);
+							finalBw.write(hexData[i] + " ");
 						}
 					}
 				} catch (IOException e) {

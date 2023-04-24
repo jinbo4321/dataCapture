@@ -1669,7 +1669,7 @@ public class MainFrame extends JFrame implements ActionListener {
 				enable(devicesButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 						zoom_in_button, zoom_out_button); // 启用 button
 
-				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this); // 开启进度
+				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(frame); // 开启进度
 
 				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress); // 开启数据加载
 				fileLoadThread.start();

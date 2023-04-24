@@ -30,8 +30,8 @@ public class ReadLine {
 	static int num1=0;
 	static void read() throws IOException {
 		// 文件内容：Hello World|Hello Zimug
-		String readFileName = "D:/test/ipsec/dataCap.dat";
-		String binFileName = "D:/test/ipsec/dataCap_bin.dat";
+		String readFileName = "D:/test/0316-2/0316-2.dat";
+		String binFileName = "D:/test/0316-2/0316-2-bin.dat";
 		String tempStr = null;
 		boolean tempBool;
 		int num = 0;
