@@ -16,10 +16,12 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
 import javax.swing.BoundedRangeModel;
 import javax.swing.DefaultBoundedRangeModel;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
@@ -131,11 +133,11 @@ public class RandomnessDialog extends JDialog {
 
 	private JButton stopButton;
 	private JButton startButton;
-	private JButton closeButton;
+	private MyRoundRectButton closeButton;
 	private JTextField textField_5;
 	private final JLabel lblNewLabel5_1 = new JLabel("均匀子区间");
 	private final JTextField textField_6 = new JTextField();
-	private final JLabel lblNewLabel_1_1_1_1_1_1 = new JLabel("Q样本分布均匀性");
+	private final JLabel lblNewLabel_even = new JLabel("Q样本分布均匀性");
 	private final JTextField textField_tt00 = new JTextField();
 	private final JTextField textField_tt01 = new JTextField();
 	private final JTextField textField_tt02 = new JTextField();
@@ -193,7 +195,7 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel__param09 = new JLabel("L");
 	private final JLabel lblNewLabel__param07 = new JLabel("m");
 	private final JLabel lblNewLabel__param08 = new JLabel("m");
-	private final JLabel lblNewLabel_t01_1_1_1_1_3_1 = new JLabel("Q");
+	private final JLabel lblNewLabel__param10 = new JLabel("Q");
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
@@ -220,7 +222,7 @@ public class RandomnessDialog extends JDialog {
 	}
 
 	private void jbInit() throws Exception {
-		this.setSize(new Dimension(678, 647));
+		this.setSize(new Dimension(678, 628));
 
 		Point point;// 记录父窗体在屏幕的坐标
 		point = frame.getLocation();// 获得主窗体在屏幕的坐标
@@ -475,7 +477,7 @@ public class RandomnessDialog extends JDialog {
 		progressBar.setModel(model);
 		progressBar.setStringPainted(true);
 		progressBar.setForeground(Color.BLUE);
-		progressBar.setBounds(10, 616, 452, 20);
+		progressBar.setBounds(10, 601, 480, 20);
 		progressBar.setBackground(Color.CYAN.brighter());
 		progressBar.setUI(new BasicProgressBarUI() {
 			@Override
@@ -491,7 +493,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(progressBar);
 
 		startButton = new JButton("开始检测");
-		startButton.setBounds(10, 583, 93, 23);
+		startButton.setBounds(10, 568, 93, 23);
 		getContentPane().add(startButton);
 		startButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -507,12 +509,10 @@ public class RandomnessDialog extends JDialog {
 		fileChooseButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				// 选择文件
-				setAlwaysOnTop(false);
 				JFileChooser fileChooser = new JFileChooser();
 				fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 				fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
 				if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
-					setAlwaysOnTop(true);
 					filepath = fileChooser.getSelectedFile().getAbsolutePath(); // 获取文件路径
 					fileDir = fileChooser.getSelectedFile().getParent(); // 获取文件名
 				}
@@ -521,7 +521,7 @@ public class RandomnessDialog extends JDialog {
 
 		stopButton = new JButton("停止");
 		stopButton.setBackground(new Color(0xAE_FF_32_00, true));
-		stopButton.setBounds(114, 583, 93, 23);
+		stopButton.setBounds(114, 568, 93, 23);
 		getContentPane().add(stopButton);
 		stopButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -532,8 +532,13 @@ public class RandomnessDialog extends JDialog {
 			}
 		});
 
-		closeButton = new JButton("关闭");
-		closeButton.setBounds(516, 616, 65, 23);
+		closeButton = new MyRoundRectButton("",
+				new ImageIcon(
+						new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/randomness_close.png")))
+								.getImage()));
+		closeButton.setBounds(645, 5, 30, 30);
+		closeButton.setOpaque(false);
+		closeButton.setToolTipText("关闭");
 		getContentPane().add(closeButton);
 
 		JLabel lblt = new JLabel("显著性水平_T");
@@ -553,12 +558,12 @@ public class RandomnessDialog extends JDialog {
 		textField_6.setBounds(309, 109, 94, 21);
 
 		getContentPane().add(textField_6);
-		lblNewLabel_1_1_1_1_1_1.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel_1_1_1_1_1_1.setForeground(Color.RED);
-		lblNewLabel_1_1_1_1_1_1.setBorder(new LineBorder(new Color(0, 0, 0)));
-		lblNewLabel_1_1_1_1_1_1.setBounds(381, 144, 109, 25);
+		lblNewLabel_even.setHorizontalAlignment(SwingConstants.CENTER);
+		lblNewLabel_even.setForeground(Color.RED);
+		lblNewLabel_even.setBorder(new LineBorder(new Color(0, 0, 0)));
+		lblNewLabel_even.setBounds(381, 144, 109, 25);
 
-		getContentPane().add(lblNewLabel_1_1_1_1_1_1);
+		getContentPane().add(lblNewLabel_even);
 		textField_tt00.setEditable(false);
 		textField_tt00.setColumns(10);
 		textField_tt00.setBounds(381, 175, 52, 21);
@@ -740,112 +745,111 @@ public class RandomnessDialog extends JDialog {
 		testParam.setHorizontalAlignment(SwingConstants.CENTER);
 		testParam.setForeground(Color.RED);
 		testParam.setBorder(new LineBorder(new Color(0, 0, 0)));
-		testParam.setBounds(506, 144, 109, 25);
+		testParam.setBounds(506, 144, 100, 25);
 
 		getContentPane().add(testParam);
 		textField_param00.setText("10000");
 		textField_param00.setColumns(10);
-		textField_param00.setBounds(539, 201, 52, 21);
+		textField_param00.setBounds(506, 201, 39, 21);
 
 		getContentPane().add(textField_param00);
 		textField_param01.setText("8");
 		textField_param01.setColumns(10);
-		textField_param01.setBounds(539, 226, 52, 21);
+		textField_param01.setBounds(506, 226, 39, 21);
 
 		getContentPane().add(textField_param01);
 		textField_param02.setText("5");
 		textField_param02.setColumns(10);
-		textField_param02.setBounds(539, 251, 52, 21);
+		textField_param02.setBounds(506, 251, 39, 21);
 
 		getContentPane().add(textField_param02);
 		textField_param03.setText("5");
 		textField_param03.setColumns(10);
-		textField_param03.setBounds(539, 275, 52, 21);
+		textField_param03.setBounds(506, 275, 39, 21);
 
 		getContentPane().add(textField_param03);
 		textField_param04.setText("10000");
 		textField_param04.setColumns(10);
-		textField_param04.setBounds(539, 347, 52, 21);
+		textField_param04.setBounds(506, 347, 39, 21);
 
 		getContentPane().add(textField_param04);
 		textField_param05.setText("7");
 		textField_param05.setColumns(10);
-		textField_param05.setBounds(539, 372, 52, 21);
+		textField_param05.setBounds(506, 372, 39, 21);
 
 		getContentPane().add(textField_param05);
 		textField_param06.setText("16");
 		textField_param06.setColumns(10);
-		textField_param06.setBounds(539, 397, 52, 21);
+		textField_param06.setBounds(506, 397, 39, 21);
 
 		getContentPane().add(textField_param06);
 		textField_param07.setText("5");
 		textField_param07.setColumns(10);
-		textField_param07.setBounds(539, 471, 52, 21);
+		textField_param07.setBounds(506, 471, 39, 21);
 
 		getContentPane().add(textField_param07);
 		textField_param08.setText("500");
 		textField_param08.setColumns(10);
-		textField_param08.setBounds(539, 495, 52, 21);
+		textField_param08.setBounds(506, 495, 39, 21);
 
 		getContentPane().add(textField_param08);
 		textField_param09.setText("7");
 		textField_param09.setColumns(10);
-		textField_param09.setBounds(539, 520, 52, 21);
+		textField_param09.setBounds(506, 520, 39, 21);
 
 		getContentPane().add(textField_param09);
 		textField_param10.setText("1280");
 		textField_param10.setColumns(10);
-		textField_param10.setBounds(614, 520, 52, 21);
+		textField_param10.setBounds(567, 520, 39, 21);
 
 		getContentPane().add(textField_param10);
 		lblNewLabel__param00.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param00.setBounds(506, 204, 23, 15);
+		lblNewLabel__param00.setBounds(489, 204, 23, 15);
 
 		getContentPane().add(lblNewLabel__param00);
 		lblNewLabel__param01.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param01.setBounds(506, 229, 23, 15);
+		lblNewLabel__param01.setBounds(489, 229, 23, 15);
 
 		getContentPane().add(lblNewLabel__param01);
 		lblNewLabel__param03.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param03.setBounds(506, 278, 23, 15);
+		lblNewLabel__param03.setBounds(489, 278, 23, 15);
 
 		getContentPane().add(lblNewLabel__param03);
 		lblNewLabel__param02.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param02.setBounds(506, 253, 23, 15);
+		lblNewLabel__param02.setBounds(489, 253, 23, 15);
 
 		getContentPane().add(lblNewLabel__param02);
 		lblNewLabel__param04.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param04.setBounds(506, 350, 23, 15);
+		lblNewLabel__param04.setBounds(489, 350, 23, 15);
 
 		getContentPane().add(lblNewLabel__param04);
 		lblNewLabel__param05.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param05.setBounds(506, 375, 23, 15);
+		lblNewLabel__param05.setBounds(489, 375, 23, 15);
 
 		getContentPane().add(lblNewLabel__param05);
 		lblNewLabel__param06.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param06.setBounds(506, 400, 23, 15);
+		lblNewLabel__param06.setBounds(489, 400, 23, 15);
 
 		getContentPane().add(lblNewLabel__param06);
 		lblNewLabel__param09.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param09.setBounds(506, 524, 23, 15);
+		lblNewLabel__param09.setBounds(489, 524, 23, 15);
 
 		getContentPane().add(lblNewLabel__param09);
 		lblNewLabel__param07.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param07.setBounds(506, 474, 23, 15);
+		lblNewLabel__param07.setBounds(489, 474, 23, 15);
 
 		getContentPane().add(lblNewLabel__param07);
 		lblNewLabel__param08.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel__param08.setBounds(506, 499, 23, 15);
+		lblNewLabel__param08.setBounds(489, 499, 23, 15);
 
 		getContentPane().add(lblNewLabel__param08);
-		lblNewLabel_t01_1_1_1_1_3_1.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel_t01_1_1_1_1_3_1.setBounds(591, 523, 23, 15);
+		lblNewLabel__param10.setHorizontalAlignment(SwingConstants.CENTER);
+		lblNewLabel__param10.setBounds(544, 523, 23, 15);
 
-		getContentPane().add(lblNewLabel_t01_1_1_1_1_3_1);
+		getContentPane().add(lblNewLabel__param10);
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				setAlwaysOnTop(false);
-				int option = JOptionPane.showConfirmDialog(null, "是否完全退出传输？", "系统提示", JOptionPane.YES_NO_OPTION,
+				int option = JOptionPane.showConfirmDialog(null, "是否退出？", "系统提示", JOptionPane.YES_NO_OPTION,
 						JOptionPane.QUESTION_MESSAGE);
 				if (option == JOptionPane.YES_OPTION) {
 					if (!testRun.isInterrupted()) {
@@ -853,8 +857,7 @@ public class RandomnessDialog extends JDialog {
 						isInterrupted = true;
 						dispose();
 					}
-				} else
-					setAlwaysOnTop(true);
+				}
 			}
 		});
 	}
@@ -915,30 +918,32 @@ public class RandomnessDialog extends JDialog {
 			progressBar.setMaximum(sampleCount * 16);
 			progressBar.setString("开始检测...");
 
-			try (Scanner sc = new Scanner(new FileReader(filepath))) {
-				FileWriter writerbin = new FileWriter(binFileName);
-				int bufferLen = 1000 * 3;
-				try (FileReader fr = new FileReader(filepath)) {
-					char[] cbuf = new char[bufferLen];
-					while (!isInterrupted && fr.read(cbuf, 0, bufferLen) > 0) {
-						String tempStr = String.valueOf(cbuf);
-						strArray = tempStr.split("\\s+");
-						for (int i = 0; i < strArray.length; i++) {
-							String str = strArray[i];
-							String temp = hexToBin(str);
-							writerbin.write(temp);
+			File binFile = new File(binFileName);
+			if(!binFile.exists()) {
+				try (Scanner sc = new Scanner(new FileReader(filepath))) {
+					FileWriter writerbin = new FileWriter(binFileName);
+					int bufferLen = 1000 * 3;
+					try (FileReader fr = new FileReader(filepath)) {
+						char[] cbuf = new char[bufferLen];
+						while (!isInterrupted && fr.read(cbuf, 0, bufferLen) > 0) {
+							String tempStr = String.valueOf(cbuf);
+							strArray = tempStr.split("\\s+");
+							for (int i = 0; i < strArray.length; i++) {
+								String str = strArray[i];
+								String temp = hexToBin(str);
+								writerbin.write(temp);
+							}
 						}
+						writerbin.flush();
+						writerbin.close();
 					}
-					writerbin.flush();
-					writerbin.close();
+				} catch (IOException e) {
+					stopButton.setEnabled(false);
+					e.printStackTrace();
 				}
-			} catch (IOException e) {
-				stopButton.setEnabled(false);
-				e.printStackTrace();
 			}
 
-			File file = new File(binFileName);
-			try (FileReader fr = new FileReader(file)) {
+			try (FileReader fr = new FileReader(binFile)) {
 				for (int i = 0; i < sampleCount; i++) {
 					List<Integer> ibuf = new ArrayList<>();
 					if (!isInterrupted) {
@@ -1141,7 +1146,7 @@ public class RandomnessDialog extends JDialog {
 						textField_tt11.setText("-");
 						textField_ttt11.setText("-");
 					}
-					if (rdbtnApproximateEntropy.isSelected()) {
+					if (rdbtnMaurersUniversal.isSelected()) {
 						textField_t12.setText(String.valueOf(rs[12][0]));
 						textField_tt12.setText(String.valueOf(P_T[12]));
 						textField_ttt12.setText(String.valueOf(rs[12][1] > 0));
@@ -1178,8 +1183,8 @@ public class RandomnessDialog extends JDialog {
 						textField_ttt15.setText("-");
 					}
 				}
-			} catch (IOException e) {
-				e.printStackTrace();
+			} catch (Exception e) {
+//				e.printStackTrace();
 			}
 		}
 	}
