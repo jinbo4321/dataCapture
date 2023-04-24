@@ -11,8 +11,6 @@ import java.awt.SystemColor;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -130,7 +128,8 @@ public class RandomnessDialog extends JDialog {
 	private final JButton btnNewButton_1 = new JButton("选择文件");
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
-		setAlwaysOnTop(true);
+		super(frame, true);
+		setUndecorated(true);
 		textField_1.setText("0.01");
 		textField_1.setBounds(82, 53, 94, 21);
 		textField_1.setColumns(10);
@@ -138,8 +137,6 @@ public class RandomnessDialog extends JDialog {
 		this.fileDir = fileDir;
 		setTitle("随机性检测");
 		setForeground(new Color(0, 0, 0));
-		Image icon = getImage();
-		setIconImage(icon); // 设置程序图标
 		setFont(new Font("Georgia", Font.BOLD, 14));
 		getContentPane().setBackground(new Color(235, 237, 239));
 		setBackground(SystemColor.info);
@@ -150,27 +147,7 @@ public class RandomnessDialog extends JDialog {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		// 设置运行位置，使对话框居中
-		this.setResizable(false);
 		this.setVisible(true);
-		setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-		addWindowListener(new WindowAdapter() {
-			@Override
-			public void windowClosing(WindowEvent e) {
-				setAlwaysOnTop(false);
-				int option = JOptionPane.showConfirmDialog(null, "是否完全退出传输？", "系统提示", JOptionPane.YES_NO_OPTION,
-						JOptionPane.QUESTION_MESSAGE);
-				if (option == JOptionPane.YES_OPTION) {
-					if(!testRun.isInterrupted()) {
-						testRun.interrupt();
-						isInterrupted = true;
-						dispose();
-					}
-				}
-				else
-					setAlwaysOnTop(true);
-			}
-		});
 	}
 
 	private void jbInit() throws Exception {
@@ -462,26 +439,27 @@ public class RandomnessDialog extends JDialog {
 		btnNewButton_2.setBackground(new Color(0xAE_FF_32_00, true));
 		btnNewButton_2.setBounds(114, 535, 93, 23);
 		getContentPane().add(btnNewButton_2);
-	}
-	
-	/**
-	 * 通过给定的文件名获得图像
-	 */
-	Image getImage() {
-		URL url = getClass().getResource("/resources/icons/randomness.png");
-		Image image = Toolkit.getDefaultToolkit().getImage(url);
-		MediaTracker mediatracker = new MediaTracker(this);
-		try {
-			mediatracker.addImage(image, 0); // 向此媒体跟踪器正在跟踪的图像列表添加一个图像。
-			mediatracker.waitForID(0); // 开始加载由此媒体跟踪器跟踪且具有指定标识符的所有图像。
-		} catch (InterruptedException _ex) {
-			image = null; // 该异常是被打断异常,具体可以参照线程,一旦数据传输过程中断,则会对其进行捕捉
-		}
-		if (mediatracker.isErrorID(0)) { // 检查由此媒体跟踪器跟踪且具有指定标识符的所有图像的错误状态。若发生错误,则会造成图片消失
-			image = null;
-		}
-
-		return image;
+		
+		JButton closeButton = new JButton("关闭");
+		closeButton.setBackground(new Color(0, 0, 0, 0));
+		closeButton.setBounds(172, 654, 93, 23);
+		getContentPane().add(closeButton);
+		closeButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				setAlwaysOnTop(false);
+				int option = JOptionPane.showConfirmDialog(null, "是否完全退出传输？", "系统提示", JOptionPane.YES_NO_OPTION,
+						JOptionPane.QUESTION_MESSAGE);
+				if (option == JOptionPane.YES_OPTION) {
+					if(!testRun.isInterrupted()) {
+						testRun.interrupt();
+						isInterrupted = true;
+						dispose();
+					}
+				}
+				else
+					setAlwaysOnTop(true);
+			}
+		});
 	}
 
     /**
@@ -522,7 +500,9 @@ public class RandomnessDialog extends JDialog {
 					for(int i=0;i<strArray.length;i++) {
 						String str = strArray[i];
 						String tempStr = hexToBin(str);
+						str = null;
 						writerbin.write(tempStr);
+						tempStr = null;
 					}
 					strArray = null;
 					writerbin.flush();

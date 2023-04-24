@@ -37,45 +37,47 @@ public class FilterConfig {
 		String filePath = pathURL.getFile();
 		if (filePath.startsWith("/")) {
 			filePath = filePath.substring(1, filePath.length());
-			initializeFilterComboBox(filePath, comboBox);
+			initFilterComboBox(filePath);
 		}
 	}
 
 	/*
 	 * 初始化过滤器历史记录选择框
 	 */
-	public void initializeFilterComboBox(String path, JComboBox<String> box) throws IOException {
+	public void initFilterComboBox(String path) throws IOException {
 		Map<String, List<String>> comboBoxHistoryIni = new GetIniInfo().readIni(path);
 		List<String> boxHistory = comboBoxHistoryIni.get("filterHistory");
 		try {
 			Iterator<String> it = boxHistory.iterator();
 			while (it.hasNext()) {
-				box.addItem(it.next());
+				comboBox.addItem(it.next());
 			}
 		} catch (NullPointerException e) {
 			e.printStackTrace();
 		}
 
-		box.getEditor().setItem(String.valueOf(""));
-		box.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
+		comboBox.getEditor().setItem(String.valueOf(""));
+		comboBox.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyPressed(KeyEvent e) {
-				String editorStr = (String) box.getEditor().getItem();
-				editor = (JTextField) box.getEditor().getEditorComponent();
+				String editorStr = (String) comboBox.getEditor().getItem();
+				editor = (JTextField) comboBox.getEditor().getEditorComponent();
 
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 					captureService.checkFilter(editorStr);
 					if (captureService.validFilterExpression) {
+						
 						editor.setBackground(new Color(200, 255, 200));
 						// 判断输入数据是否已存在历史
-						if (!useArraysBinarySearch(box, editorStr)) {
-							box.addItem(editorStr);
+						if (!useArraysBinarySearch(comboBox, editorStr)) {
+							comboBox.addItem(editorStr);
 						}
-						box.getEditor().setItem(editorStr);
-						if (editorStr.equals(""))
-							captureService.setFilterExpression("");
-						else
-							captureService.setFilterExpression(editorStr);
+						comboBox.getEditor().setItem(editorStr);
+						// 如果captureService当前过滤器与新过滤器不同，则更新当前
+						if(!(captureService.filterExpression == editorStr)) {
+							captureService.filterExpression = editorStr;
+							captureService.beforeDoOfflineCap();
+						}
 					} else {
 						editor.setBackground(new Color(255, 175, 175));
 					}

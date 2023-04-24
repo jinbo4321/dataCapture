@@ -27,6 +27,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
 import java.io.Serial;
+import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.util.List;
 import java.util.Objects;
@@ -37,6 +38,7 @@ import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -57,7 +59,6 @@ import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
-import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -206,8 +207,12 @@ public class MainFrame extends JFrame implements ActionListener {
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_in.png")))
 							.getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
-	private JButton moreFIlterCancelButton;
-	private JButton moreFIlterOKButton;
+	private final MyRoundRectButton randomnessButton = new MyRoundRectButton("", 
+			new ImageIcon(
+					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/randomness.png")))
+							.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)));
+	private JButton moreFilterCancelButton;
+	private JButton moreFilterOKButton;
 
 	private JPanel homePagePanel;
 	private JPanel dataCapturePanel;
@@ -278,21 +283,6 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	// 数据存储和上传加载
 	File currentDir = FileSystemView.getFileSystemView().getHomeDirectory(); // current directory
-	FileFilter fileType = new FileFilter() {
-		@Override
-		public boolean accept(File f) {
-			String fileName = f.getName().toLowerCase();
-			if (f.isDirectory())
-				return true;
-			else
-				return (fileName.endsWith(".txt") || fileName.endsWith(".doc") || fileName.endsWith(".ppt"));
-		}
-
-		@Override
-		public String getDescription() {
-			return "file txt (*.txt)";
-		}
-	};
 
 	/**
 	 * Create the application.
@@ -581,6 +571,13 @@ public class MainFrame extends JFrame implements ActionListener {
 		exportEspListButton.setBorder(null);
 		exportEspListButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(exportEspListButton);
+		
+		randomnessButton.setToolTipText("随机性分析");
+		randomnessButton.setMaximumSize(new Dimension(25, 25));
+		randomnessButton.setEnabled(true);
+		randomnessButton.setBorder(null);
+		randomnessButton.setActionCommand("随机性分析");
+		toolPanel_1_bar.add(randomnessButton);
 
 		// panel_19 为网格划分，有几个组件则划分几个网格
 		JPanel panel_19 = new JPanel();
@@ -658,14 +655,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		moreFilterField.setBounds(120, 2, 180, 21);
 		moreFilterPanel.add(moreFilterField);
 		
-		moreFIlterOKButton = new JButton("确认");
-		moreFIlterOKButton.setBounds(316, 1, 93, 23);
-		moreFilterPanel.add(moreFIlterOKButton);
+		moreFilterOKButton = new JButton("确认");
+		moreFilterOKButton.setBounds(316, 1, 93, 23);
+		moreFilterPanel.add(moreFilterOKButton);
 		
-		moreFIlterCancelButton = new JButton("取消");
-		moreFIlterCancelButton.setActionCommand("");
-		moreFIlterCancelButton.setBounds(419, 1, 93, 23);
-		moreFilterPanel.add(moreFIlterCancelButton);
+		moreFilterCancelButton = new JButton("取消");
+		moreFilterCancelButton.setActionCommand("");
+		moreFilterCancelButton.setBounds(419, 1, 93, 23);
+		moreFilterPanel.add(moreFilterCancelButton);
 
 		contentPanelLayout = new CardLayout(0, 0);
 		contentPanel = new JPanel(contentPanelLayout);
@@ -1164,18 +1161,22 @@ public class MainFrame extends JFrame implements ActionListener {
 
 			@Override
 			public void mousePressed(MouseEvent e) {
-				preIcon = toolButtonStatusIcon.getIcon();
-				toolButtonStatusIcon.setIcon(clearIcon);
+				if(clearButton.isEnabled()) {
+					preIcon = toolButtonStatusIcon.getIcon();
+					toolButtonStatusIcon.setIcon(clearIcon);
+				}
 			}
 
 			@Override
 			public void mouseReleased(MouseEvent e) {
-				toolButtonStatusIcon.setIcon(preIcon);
-				captureService.clearHistory(); // 清空table内容和dumper缓存
-				packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
-				packetHexArea.setText(packetHexText);
-				packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
-				packetDetailArea.setText(packetDetailText);
+				if(clearButton.isEnabled()) {
+					toolButtonStatusIcon.setIcon(preIcon);
+					captureService.clearHistory(); // 清空table内容和dumper缓存
+					packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
+					packetHexArea.setText(packetHexText);
+					packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 8));
+					packetDetailArea.setText(packetDetailText);
+				}
 			}
 		});
 
@@ -1190,7 +1191,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		resetButton.addActionListener(this); // 重置按钮
 		exportEspListButton.addActionListener(this);
 		moreFilterButton.addActionListener(this);
-		moreFIlterCancelButton.addActionListener(this);
+		moreFilterCancelButton.addActionListener(this);
+		moreFilterOKButton.addActionListener(this);
+		randomnessButton.addActionListener(this);
 
 		helpItem.addActionListener(this); // 帮助菜单项事件
 		exitItem.addActionListener(this); // 退出事件菜单项
@@ -1252,7 +1255,7 @@ public class MainFrame extends JFrame implements ActionListener {
 						// update status bar
 						statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
 						// enable button
-						enable(clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
+						enable(saveButton, scrollEndButton, coloredTableButton, resetButton,
 								zoom_in_button, zoom_out_button, devicesButton);
 					}
 				}
@@ -1260,10 +1263,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		});
 	}
 
-	private void enable(MyRoundRectButton clearButton, MyRoundRectButton saveButton, JButton scrollEndButton,
+	private void enable(MyRoundRectButton saveButton, JButton scrollEndButton,
 			JButton coloredTableButton, MyRoundRectButton resetButton, MyRoundRectButton zoom_in_button,
 			MyRoundRectButton zoom_out_button, MyRoundRectButton devicesButton) {
-		clearButton.setEnabled(true);
 		saveButton.setEnabled(true);
 		scrollEndButton.setEnabled(true);
 		coloredTableButton.setEnabled(true);
@@ -1477,15 +1479,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		} else if (obj == uploadButton || obj == fileUploadItem) {
 			// 选择文件
 			JFileChooser fileChooser = new JFileChooser();
-			fileChooser.setCurrentDirectory(currentDir);
+//			fileChooser.setCurrentDirectory(currentDir);
+//			fileChooser.setFileFilter(null); // 设置首选项
 			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP"));
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG"));
-			fileChooser.addChoosableFileFilter(fileType); // setFileFilter
-//			fileChooser.setFileFilter(null); // 设置首选项
 			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
-			if (fileChooser.showOpenDialog(contentPanel) == JFileChooser.APPROVE_OPTION) {
+			if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
 				// enable button
 				clearButton.setEnabled(true);
 				saveButton.setEnabled(true);
@@ -1496,18 +1497,23 @@ public class MainFrame extends JFrame implements ActionListener {
 				resetButton.setEnabled(true);
 				zoom_in_button.setEnabled(true);
 				zoom_out_button.setEnabled(true);
-				// switch to content panel
-				contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
-				// Pcap4j 打开
+				
 				try {
-					captureService.openedFilePath = fileChooser.getSelectedFile().getPath(); // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)
-					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
-				} catch (PcapNativeException | InterruptedException | NotOpenException e1) {
+					// Pcap4j 打开
+					String path = fileChooser.getSelectedFile().getAbsolutePath();
+					captureService.openedFilePath = path;  // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)
+					captureService.loadFromFile(new String(path.getBytes("UTF-8"),"UTF-8"));
+					
+					// JNetPcap 打开
+//					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
+					
+					// switch to content panel
+					contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
+					
+					bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
+				} catch (PcapNativeException | InterruptedException | NotOpenException | UnsupportedEncodingException e1) {
 					JOptionPane.showConfirmDialog(this, e1.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
 				}
-				// JNetPcap 打开
-//				captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
-				bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
 			}
 		} else if (obj == saveButton || obj == saveItem) {
 			// 保存按钮监听
@@ -1539,8 +1545,9 @@ public class MainFrame extends JFrame implements ActionListener {
 					devicesService.clearPacketCnt(); // 停止activePcap（包含设备pcap信息），中断plotService
 
 					// 启用 button
-					enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
+					enable(devicesButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 							zoom_in_button, zoom_out_button);
+					clearButton.setEnabled(false);
 
 					// 开始抓包
 					captureService.startCapture(devicesService);
@@ -1564,6 +1571,7 @@ public class MainFrame extends JFrame implements ActionListener {
 					dataCaptureStartStopLabel.setIcon(bottomCaptureStopStatus);
 					saveButton.setEnabled(true);
 					saveItem.setEnabled(true);
+					clearButton.setEnabled(true);
 
 					// 更新状态栏
 					bottomCaptureStatusLabel.setText("捕获停止 ");
@@ -1597,13 +1605,24 @@ public class MainFrame extends JFrame implements ActionListener {
 				moreFilterPanel.setVisible(false);
 				ismoreFilterPanelVisible = false;
 			}
-		} else if (obj == moreFIlterCancelButton) {
+		} else if (obj == moreFilterCancelButton) {
 			if (ismoreFilterPanelVisible) {
 				moreFilterPanel.setVisible(false);
 				ismoreFilterPanelVisible = false;
 			}
-		} else if (obj == moreFIlterOKButton) {
-			
+		} else if (obj == moreFilterOKButton) {
+			captureService.setMoreFilterExpression(moreFilterField.getText().equals(null)?"":moreFilterField.getText());
+		} else if (obj == randomnessButton) {
+			// 选择文件
+			JFileChooser fileChooser = new JFileChooser();
+			fileChooser.setCurrentDirectory(currentDir);
+			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
+			if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+				String filePath = fileChooser.getSelectedFile().getAbsolutePath();	// 获取文件路径
+				String fileDir = fileChooser.getSelectedFile().getParent();	// 获取文件名
+				RandomnessDialog randomnessDialog = new RandomnessDialog(frame, filePath, fileDir);
+			}
 		}
 	}
 
@@ -1648,10 +1667,10 @@ public class MainFrame extends JFrame implements ActionListener {
 				fileDir = fileChooser.getSelectedFile().getParent();
 				fileName = fileChooser.getSelectedFile().getName();
 				contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
-				enable(devicesButton, clearButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
+				enable(devicesButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 						zoom_in_button, zoom_out_button); // 启用 button
 
-				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this, captureService); // 开启进度
+				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(this); // 开启进度
 
 				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress); // 开启数据加载
 				fileLoadThread.start();

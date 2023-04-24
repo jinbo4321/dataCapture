@@ -21,7 +21,7 @@ public class ESPFileLoadProgress extends JDialog {
 	String tip;
 	JProgressBar fileSplitProgress;
 
-	public ESPFileLoadProgress(JFrame frame, CaptureServicePcap4j captureService) {
+	public ESPFileLoadProgress(JFrame frame) {
 		super(frame, true);
 		setUndecorated(true);
 //		setAlwaysOnTop(true);
