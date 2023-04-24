@@ -8,7 +8,7 @@ import static java.lang.Math.max;
 /**
  * 块内最大游程检测
  * */
-public class testForTheLongestRunOfOnesInABlock {
+public class LongestRunOfOnesInABlock {
     static final double pi[] = {0.0882, 0.2092, 0.2483, 0.1933, 0.1208, 0.0675, 0.0727};
 
     public static double[] run(List<Integer> bits) {

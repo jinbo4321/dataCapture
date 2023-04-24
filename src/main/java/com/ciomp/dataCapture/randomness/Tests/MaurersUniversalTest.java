@@ -7,7 +7,7 @@ import static java.lang.Math.*;
 import static org.apache.commons.math3.special.Erf.erfc;
 
 /**
- * Maurer通用统计检测方法
+ * Maurer 通用统计检测方法
  * */
 public class MaurersUniversalTest {
     private static double Mut_factor_C(int L, int K) {

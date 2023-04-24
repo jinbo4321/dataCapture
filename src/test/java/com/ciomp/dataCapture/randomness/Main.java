@@ -13,13 +13,13 @@ import com.ciomp.dataCapture.randomness.Tests.CumulativeTest;
 import com.ciomp.dataCapture.randomness.Tests.DiscreteFourierTransformTest;
 import com.ciomp.dataCapture.randomness.Tests.FrequencyTestWithinABlock;
 import com.ciomp.dataCapture.randomness.Tests.LinearComplexityTest;
+import com.ciomp.dataCapture.randomness.Tests.LongestRunOfOnesInABlock;
 import com.ciomp.dataCapture.randomness.Tests.MaurersUniversalTest;
 import com.ciomp.dataCapture.randomness.Tests.MonobitFrequencyTest;
 import com.ciomp.dataCapture.randomness.Tests.PokerTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsDistributionTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsTest;
 import com.ciomp.dataCapture.randomness.Tests.SerialTest;
-import com.ciomp.dataCapture.randomness.Tests.testForTheLongestRunOfOnesInABlock;
 
 public class Main {
 
@@ -50,7 +50,7 @@ public class Main {
 	        System.out.println(SerialTest.run2(bits)); // 跟随性检验
 	        System.out.println(RunsTest.run(bits)); // 分布相关，概率无关, 游程检验（R-检验）
 	        System.out.println(RunsDistributionTest.run(bits)); // 运行分布测试
-	        System.out.println(testForTheLongestRunOfOnesInABlock.run(bits)); // 测试block中最长的运行时间
+	        System.out.println(LongestRunOfOnesInABlock.run(bits)); // 测试block中最长的运行时间
 	        System.out.println(BinaryDerivativeTest.run(bits)); // 分布相关，概率无关
 	        System.out.println(AutocorrelationTest.run(bits)); // 自相关检验
 	        System.out.println(BinaryMatrixRankTest.run(bits)); // 二元矩阵秩检验, 分布强相关，概率弱相关

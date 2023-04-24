@@ -46,7 +46,7 @@ import com.ciomp.dataCapture.randomness.Tests.PokerTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsDistributionTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsTest;
 import com.ciomp.dataCapture.randomness.Tests.SerialTest;
-import com.ciomp.dataCapture.randomness.Tests.testForTheLongestRunOfOnesInABlock;
+import com.ciomp.dataCapture.randomness.Tests.LongestRunOfOnesInABlock;
 import com.ciomp.dataCapture.randomness.Tests.Utils;
 import javax.swing.SwingConstants;
 
@@ -64,7 +64,6 @@ public class RandomnessDialog extends JDialog {
 	int sampleCount; // 样本量
 	int bitLen;
 	int k_even;
-	String binFileName;
 	int num = 0;
 	int j = 1000000;
 	boolean isInterrupted = false;
@@ -753,7 +752,8 @@ public class RandomnessDialog extends JDialog {
 
 			threshold = Double.valueOf(textField_1.getText()); // 显著水平 a
 			threshold_T = Double.valueOf(textField_5.getText()); // 显著水平 a_T
-			binFileName = fileDir + "\\bin.dat"; // 二进制文件路径
+			String binFileName = fileDir + "\\bin.dat"; // 二进制文件路径
+			String resultFileName = fileDir + "\\result.dat"; // 二进制文件路径
 			sampleCount = Integer.valueOf(textField_2.getText()); // 检验次数 样本数量
 			bitLen = Integer.valueOf(textField_3.getText()); // Bitlen
 			rs = new Integer[][] {{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0},{0, 0}};
@@ -796,8 +796,8 @@ public class RandomnessDialog extends JDialog {
 				stopButton.setEnabled(false);
 				e.printStackTrace();
 			}
+			
 			File file = new File(binFileName);
-
 			try (FileReader fr = new FileReader(file)) {
 				for (int i = 0; i < sampleCount; i++) {
 					List<Integer> ibuf = new ArrayList<>();
@@ -818,7 +818,7 @@ public class RandomnessDialog extends JDialog {
 						testResult[4][i] = SerialTest.run2(ibuf);
 						testResult[5][i] = RunsTest.run(ibuf);
 						testResult[6][i] = RunsDistributionTest.run(ibuf);
-						testResult[7][i] = testForTheLongestRunOfOnesInABlock.run(ibuf);
+						testResult[7][i] = LongestRunOfOnesInABlock.run(ibuf);
 						testResult[8][i] = BinaryDerivativeTest.run(ibuf);
 						testResult[9][i] = AutocorrelationTest.run(ibuf);
 						testResult[10][i] = BinaryMatrixRankTest.run(ibuf);
@@ -866,6 +866,13 @@ public class RandomnessDialog extends JDialog {
 							rs[i][1]++;
 						}
 					}
+					
+					FileWriter writerresult = new FileWriter(resultFileName);
+					for(int i=0; i<rs.length; i++) {
+						writerresult.write(rs[i][0] + "\t" + rs[i][1] + "\t" + P_T[i]);
+					}
+					writerresult.flush();
+					writerresult.close();
 					
 					
 					progressBar.setString("检测完成！");
