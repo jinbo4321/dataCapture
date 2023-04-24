@@ -168,9 +168,9 @@ public class RandomnessDialog extends JDialog {
 	private final JTextField textField_ttt13 = new JTextField();
 	private final JTextField textField_ttt14 = new JTextField();
 	private final JTextField textField_ttt15 = new JTextField();
-	private final JLabel lblNewLabel_1_1_1_1_1_1_1 = new JLabel("P值");
-	private final JLabel lblNewLabel_1_1_1_1_1_1_1_1 = new JLabel("检测结果");
-	private final JLabel lblNewLabel_1_1_1_1_1_1_1_1_1 = new JLabel("通过次数");
+	private final JLabel labelPValue = new JLabel("P值");
+	private final JLabel labelEvenResult = new JLabel("检测结果");
+	private final JLabel labelPassCount = new JLabel("通过次数");
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
@@ -698,24 +698,24 @@ public class RandomnessDialog extends JDialog {
 		textField_ttt15.setBounds(438, 544, 52, 21);
 		
 		getContentPane().add(textField_ttt15);
-		lblNewLabel_1_1_1_1_1_1_1.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel_1_1_1_1_1_1_1.setForeground(Color.BLUE);
-		lblNewLabel_1_1_1_1_1_1_1.setBorder(null);
-		lblNewLabel_1_1_1_1_1_1_1.setBounds(381, 566, 52, 25);
+		labelPValue.setHorizontalAlignment(SwingConstants.CENTER);
+		labelPValue.setForeground(Color.BLUE);
+		labelPValue.setBorder(null);
+		labelPValue.setBounds(381, 566, 52, 25);
 		
-		getContentPane().add(lblNewLabel_1_1_1_1_1_1_1);
-		lblNewLabel_1_1_1_1_1_1_1_1.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel_1_1_1_1_1_1_1_1.setForeground(Color.BLUE);
-		lblNewLabel_1_1_1_1_1_1_1_1.setBorder(null);
-		lblNewLabel_1_1_1_1_1_1_1_1.setBounds(438, 566, 52, 25);
+		getContentPane().add(labelPValue);
+		labelEvenResult.setHorizontalAlignment(SwingConstants.CENTER);
+		labelEvenResult.setForeground(Color.BLUE);
+		labelEvenResult.setBorder(null);
+		labelEvenResult.setBounds(438, 566, 52, 25);
 		
-		getContentPane().add(lblNewLabel_1_1_1_1_1_1_1_1);
-		lblNewLabel_1_1_1_1_1_1_1_1_1.setHorizontalAlignment(SwingConstants.CENTER);
-		lblNewLabel_1_1_1_1_1_1_1_1_1.setForeground(Color.BLUE);
-		lblNewLabel_1_1_1_1_1_1_1_1_1.setBorder(null);
-		lblNewLabel_1_1_1_1_1_1_1_1_1.setBounds(309, 566, 52, 25);
+		getContentPane().add(labelEvenResult);
+		labelPassCount.setHorizontalAlignment(SwingConstants.CENTER);
+		labelPassCount.setForeground(Color.BLUE);
+		labelPassCount.setBorder(null);
+		labelPassCount.setBounds(309, 566, 52, 25);
 		
-		getContentPane().add(lblNewLabel_1_1_1_1_1_1_1_1_1);
+		getContentPane().add(labelPassCount);
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				setAlwaysOnTop(false);
