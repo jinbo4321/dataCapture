@@ -170,9 +170,9 @@ public class RandomnessDialog extends JDialog {
 	private final JTextField textField_ttt13 = new JTextField();
 	private final JTextField textField_ttt14 = new JTextField();
 	private final JTextField textField_ttt15 = new JTextField();
-	private final JLabel labelPValue = new JLabel("P值");
+	private final JLabel labelPValue = new JLabel("P_T值");
 	private final JLabel labelEvenResult = new JLabel("检测结果");
-	private final JLabel labelPassCount = new JLabel("通过次数");
+	private final JLabel labelPassCount = new JLabel("P值通过次数");
 	private final JLabel testParam = new JLabel("检测参数");
 	private final JTextField textField_param00 = new JTextField();
 	private final JTextField textField_param01 = new JTextField();
@@ -739,7 +739,7 @@ public class RandomnessDialog extends JDialog {
 		labelPassCount.setHorizontalAlignment(SwingConstants.CENTER);
 		labelPassCount.setForeground(Color.BLUE);
 		labelPassCount.setBorder(null);
-		labelPassCount.setBounds(309, 566, 52, 25);
+		labelPassCount.setBounds(298, 566, 75, 25);
 
 		getContentPane().add(labelPassCount);
 		testParam.setHorizontalAlignment(SwingConstants.CENTER);
