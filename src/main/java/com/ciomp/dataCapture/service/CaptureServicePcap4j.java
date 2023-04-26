@@ -746,7 +746,8 @@ public class CaptureServicePcap4j {
 							break;
 						} catch (NotOpenException | PcapNativeException e) {
 							e.printStackTrace();
-						} catch (TimeoutException ignored) {}
+						} catch (TimeoutException ignored) {
+						}
 					}
 				}
 			});
@@ -797,13 +798,14 @@ public class CaptureServicePcap4j {
 			int num = 0;
 			try {
 				PcapHandle offlineHandle = Pcaps.openOffline(path);
-				if (moreFilterExpression.equals("")) {
-					while (true) {
+				while (true) {
+					PcapPacket packet;
+					if (moreFilterExpression.equals("")) {
 						try {
 							BpfProgram bpfProgram = offlineHandle.compileFilter(filterExpression,
 									BpfProgram.BpfCompileMode.OPTIMIZE,
 									(Inet4Address) InetAddress.getByName("255.255.255.255"));
-							PcapPacket packet = offlineHandle.getNextPacketEx();
+							packet = offlineHandle.getNextPacketEx();
 							num++;
 							if (bpfProgram.applyFilter(packet)) {
 								// 对符合过滤器的包进行处理
@@ -820,13 +822,13 @@ public class CaptureServicePcap4j {
 								e1.printStackTrace();
 							}
 							break;
-						} catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
+						} catch (NotOpenException | UnknownHostException e) {
+							e.printStackTrace();
+						} catch (TimeoutException ignored) {
 						}
-					}
-				} else
-					while (true) {
+					} else {
 						try {
-							PcapPacket packet = offlineHandle.getNextPacketEx();
+							packet = offlineHandle.getNextPacketEx();
 							num++;
 							// 对符合过滤器的包进行处理
 							PacketProperty packetProperty = PacketHandle.Pipeline(packet);
@@ -843,9 +845,12 @@ public class CaptureServicePcap4j {
 								e1.printStackTrace();
 							}
 							break;
-						} catch (TimeoutException | NotOpenException ignored) {
+						} catch (NotOpenException e) {
+							e.printStackTrace();
+						} catch (TimeoutException ignored) {
 						}
 					}
+				}
 			} catch (PcapNativeException e) {
 			}
 		}
