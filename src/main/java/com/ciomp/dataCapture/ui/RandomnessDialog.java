@@ -3,13 +3,13 @@ package com.ciomp.dataCapture.ui;
 import static java.lang.Math.pow;
 
 import java.awt.Color;
-import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.SystemColor;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -23,6 +23,7 @@ import javax.swing.BoundedRangeModel;
 import javax.swing.DefaultBoundedRangeModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -31,6 +32,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JProgressBar;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicProgressBarUI;
 
@@ -42,15 +44,14 @@ import com.ciomp.dataCapture.randomness.Tests.CumulativeTest;
 import com.ciomp.dataCapture.randomness.Tests.DiscreteFourierTransformTest;
 import com.ciomp.dataCapture.randomness.Tests.FrequencyTestWithinABlock;
 import com.ciomp.dataCapture.randomness.Tests.LinearComplexityTest;
+import com.ciomp.dataCapture.randomness.Tests.LongestRunOfOnesInABlock;
 import com.ciomp.dataCapture.randomness.Tests.MaurersUniversalTest;
 import com.ciomp.dataCapture.randomness.Tests.MonobitFrequencyTest;
 import com.ciomp.dataCapture.randomness.Tests.PokerTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsDistributionTest;
 import com.ciomp.dataCapture.randomness.Tests.RunsTest;
 import com.ciomp.dataCapture.randomness.Tests.SerialTest;
-import com.ciomp.dataCapture.randomness.Tests.LongestRunOfOnesInABlock;
 import com.ciomp.dataCapture.randomness.Tests.Utils;
-import javax.swing.SwingConstants;
 
 public class RandomnessDialog extends JDialog {
 	private static final long serialVersionUID = 1L;
@@ -81,37 +82,37 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel5 = new JLabel("通过数量阈值");
 	private final JLabel lblNewLabel_1_1_1_1_1 = new JLabel("P通过次数");
 	private final JLabel lblNewLabel_t01 = new JLabel("通过数量");
-	private final JTextField textField_t00 = new JTextField();
-	private final JLabel lblNewLabel_t02 = new JLabel("通过数量");
 	private final JTextField textField_t01 = new JTextField();
-	private final JLabel lblNewLabel_t03 = new JLabel("通过数量");
+	private final JLabel lblNewLabel_t02 = new JLabel("通过数量");
 	private final JTextField textField_t02 = new JTextField();
+	private final JLabel lblNewLabel_t03 = new JLabel("通过数量");
 	private final JTextField textField_t03 = new JTextField();
+	private final JTextField textField_t04 = new JTextField();
 	private final JLabel lblNewLabel_t04 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t05 = new JLabel("通过数量");
-	private final JTextField textField_t04 = new JTextField();
 	private final JTextField textField_t05 = new JTextField();
+	private final JTextField textField_t06 = new JTextField();
 	private final JLabel lblNewLabel_t06 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t07 = new JLabel("通过数量");
-	private final JTextField textField_t06 = new JTextField();
 	private final JTextField textField_t07 = new JTextField();
+	private final JTextField textField_t08 = new JTextField();
 	private final JLabel lblNewLabel_t08 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t13 = new JLabel("通过数量");
-	private final JTextField textField_t12 = new JTextField();
 	private final JTextField textField_t13 = new JTextField();
+	private final JTextField textField_t14 = new JTextField();
 	private final JLabel lblNewLabel_t14 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t15 = new JLabel("通过数量");
-	private final JTextField textField_t14 = new JTextField();
 	private final JTextField textField_t15 = new JTextField();
+	private final JTextField textField_t16 = new JTextField();
 	private final JLabel lblNewLabel_t16 = new JLabel("通过数量");
-	private final JTextField textField_t11 = new JTextField();
+	private final JTextField textField_t12 = new JTextField();
 	private final JLabel lblNewLabel_t12 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t11 = new JLabel("通过数量");
+	private final JTextField textField_t11 = new JTextField();
 	private final JTextField textField_t10 = new JTextField();
-	private final JTextField textField_t09 = new JTextField();
 	private final JLabel lblNewLabel_t10 = new JLabel("通过数量");
 	private final JLabel lblNewLabel_t09 = new JLabel("通过数量");
-	private final JTextField textField_t08 = new JTextField();
+	private final JTextField textField_t09 = new JTextField();
 	private final JRadioButton rdbtnMonobitFrequency = new JRadioButton("01 Monobit Frequency");
 	private final JRadioButton rdbtnBlockFrequency = new JRadioButton("02 Block Frequency");
 	private final JRadioButton rdbtnSerialTestRun1 = new JRadioButton("04 Serial Test Run1");
@@ -138,7 +139,6 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel5_1 = new JLabel("均匀子区间");
 	private final JTextField textField_6 = new JTextField();
 	private final JLabel lblNewLabel_even = new JLabel("Q样本分布均匀性");
-	private final JTextField textField_tt00 = new JTextField();
 	private final JTextField textField_tt01 = new JTextField();
 	private final JTextField textField_tt02 = new JTextField();
 	private final JTextField textField_tt03 = new JTextField();
@@ -154,7 +154,7 @@ public class RandomnessDialog extends JDialog {
 	private final JTextField textField_tt13 = new JTextField();
 	private final JTextField textField_tt14 = new JTextField();
 	private final JTextField textField_tt15 = new JTextField();
-	private final JTextField textField_ttt00 = new JTextField();
+	private final JTextField textField_tt16 = new JTextField();
 	private final JTextField textField_ttt01 = new JTextField();
 	private final JTextField textField_ttt02 = new JTextField();
 	private final JTextField textField_ttt03 = new JTextField();
@@ -170,6 +170,7 @@ public class RandomnessDialog extends JDialog {
 	private final JTextField textField_ttt13 = new JTextField();
 	private final JTextField textField_ttt14 = new JTextField();
 	private final JTextField textField_ttt15 = new JTextField();
+	private final JTextField textField_ttt16 = new JTextField();
 	private final JLabel labelPValue = new JLabel("P_T值");
 	private final JLabel labelEvenResult = new JLabel("检测结果");
 	private final JLabel labelPassCount = new JLabel("P值通过次数");
@@ -197,6 +198,8 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel__param08 = new JLabel("m");
 	private final JLabel lblNewLabel__param10 = new JLabel("Q");
 
+	private JComboBox<String> sampleLenComboBox;
+
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
 		setType(Type.POPUP);
@@ -222,7 +225,9 @@ public class RandomnessDialog extends JDialog {
 	}
 
 	private void jbInit() throws Exception {
-		this.setSize(new Dimension(678, 628));
+		this.setSize(new Dimension(620, 628));
+		
+		testRun.interrupt();
 
 		Point point;// 记录父窗体在屏幕的坐标
 		point = frame.getLocation();// 获得主窗体在屏幕的坐标
@@ -230,11 +235,10 @@ public class RandomnessDialog extends JDialog {
 				point.y + frame.getHeight() / 2 - this.getHeight() / 2);
 		;
 
-		Container contentPane = getContentPane();
 		getContentPane().setLayout(null);
 
 		JLabel lblNewLabel1 = new JLabel("检测文件");
-		lblNewLabel1.setBounds(10, 23, 75, 15);
+		lblNewLabel1.setBounds(10, 23, 65, 15);
 		getContentPane().add(lblNewLabel1);
 
 		textField = new JTextField();
@@ -244,7 +248,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(textField);
 		textField.setColumns(10);
 		textField.setText(filepath);
-		lblNewLabel2.setBounds(10, 56, 65, 15);
+		lblNewLabel2.setBounds(10, 56, 75, 15);
 
 		getContentPane().add(lblNewLabel2);
 
@@ -276,7 +280,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(lblNewLabel5);
 
 		rdbtnMonobitFrequency.setOpaque(false);
-		rdbtnMonobitFrequency.setBounds(6, 175, 150, 23);
+		rdbtnMonobitFrequency.setBounds(6, 175, 212, 23);
 		getContentPane().add(rdbtnMonobitFrequency);
 		lblNewLabel_1_1_1_1_1.setForeground(Color.RED);
 		lblNewLabel_1_1_1_1_1.setHorizontalAlignment(SwingConstants.CENTER);
@@ -287,157 +291,157 @@ public class RandomnessDialog extends JDialog {
 		lblNewLabel_t01.setBounds(244, 179, 65, 15);
 
 		getContentPane().add(lblNewLabel_t01);
-		textField_t00.setEditable(false);
-		textField_t00.setColumns(10);
-		textField_t00.setBounds(309, 175, 52, 21);
+		textField_t01.setEditable(false);
+		textField_t01.setColumns(10);
+		textField_t01.setBounds(309, 175, 52, 21);
 
-		getContentPane().add(textField_t00);
+		getContentPane().add(textField_t01);
 		lblNewLabel_t02.setBounds(244, 204, 65, 15);
 
 		getContentPane().add(lblNewLabel_t02);
-		textField_t01.setEditable(false);
-		textField_t01.setColumns(10);
-		textField_t01.setBounds(309, 201, 52, 21);
+		textField_t02.setEditable(false);
+		textField_t02.setColumns(10);
+		textField_t02.setBounds(309, 201, 52, 21);
 
-		getContentPane().add(textField_t01);
+		getContentPane().add(textField_t02);
 		lblNewLabel_t03.setBounds(244, 229, 65, 15);
 
 		getContentPane().add(lblNewLabel_t03);
-		textField_t02.setEditable(false);
-		textField_t02.setColumns(10);
-		textField_t02.setBounds(309, 226, 52, 21);
-
-		getContentPane().add(textField_t02);
 		textField_t03.setEditable(false);
 		textField_t03.setColumns(10);
-		textField_t03.setBounds(309, 251, 52, 21);
+		textField_t03.setBounds(309, 226, 52, 21);
 
 		getContentPane().add(textField_t03);
+		textField_t04.setEditable(false);
+		textField_t04.setColumns(10);
+		textField_t04.setBounds(309, 251, 52, 21);
+
+		getContentPane().add(textField_t04);
 		lblNewLabel_t04.setBounds(244, 254, 65, 15);
 
 		getContentPane().add(lblNewLabel_t04);
 		lblNewLabel_t05.setBounds(244, 278, 65, 15);
 
 		getContentPane().add(lblNewLabel_t05);
-		textField_t04.setEditable(false);
-		textField_t04.setColumns(10);
-		textField_t04.setBounds(309, 275, 52, 21);
-
-		getContentPane().add(textField_t04);
 		textField_t05.setEditable(false);
 		textField_t05.setColumns(10);
-		textField_t05.setBounds(309, 299, 52, 21);
+		textField_t05.setBounds(309, 275, 52, 21);
 
 		getContentPane().add(textField_t05);
+		textField_t06.setEditable(false);
+		textField_t06.setColumns(10);
+		textField_t06.setBounds(309, 299, 52, 21);
+
+		getContentPane().add(textField_t06);
 		lblNewLabel_t06.setBounds(244, 302, 65, 15);
 
 		getContentPane().add(lblNewLabel_t06);
 		lblNewLabel_t07.setBounds(244, 326, 65, 15);
 
 		getContentPane().add(lblNewLabel_t07);
-		textField_t06.setEditable(false);
-		textField_t06.setColumns(10);
-		textField_t06.setBounds(309, 323, 52, 21);
-
-		getContentPane().add(textField_t06);
 		textField_t07.setEditable(false);
 		textField_t07.setColumns(10);
-		textField_t07.setBounds(309, 347, 52, 21);
+		textField_t07.setBounds(309, 323, 52, 21);
 
 		getContentPane().add(textField_t07);
+		textField_t08.setEditable(false);
+		textField_t08.setColumns(10);
+		textField_t08.setBounds(309, 347, 52, 21);
+
+		getContentPane().add(textField_t08);
 		lblNewLabel_t08.setBounds(244, 350, 65, 15);
 
 		getContentPane().add(lblNewLabel_t08);
 		lblNewLabel_t13.setBounds(244, 474, 65, 15);
 
 		getContentPane().add(lblNewLabel_t13);
-		textField_t12.setEditable(false);
-		textField_t12.setColumns(10);
-		textField_t12.setBounds(309, 471, 52, 21);
-
-		getContentPane().add(textField_t12);
 		textField_t13.setEditable(false);
 		textField_t13.setColumns(10);
-		textField_t13.setBounds(309, 495, 52, 21);
+		textField_t13.setBounds(309, 471, 52, 21);
 
 		getContentPane().add(textField_t13);
+		textField_t14.setEditable(false);
+		textField_t14.setColumns(10);
+		textField_t14.setBounds(309, 495, 52, 21);
+
+		getContentPane().add(textField_t14);
 		lblNewLabel_t14.setBounds(244, 498, 65, 15);
 
 		getContentPane().add(lblNewLabel_t14);
 		lblNewLabel_t15.setBounds(244, 523, 65, 15);
 
 		getContentPane().add(lblNewLabel_t15);
-		textField_t14.setEditable(false);
-		textField_t14.setColumns(10);
-		textField_t14.setBounds(309, 520, 52, 21);
-
-		getContentPane().add(textField_t14);
 		textField_t15.setEditable(false);
 		textField_t15.setColumns(10);
-		textField_t15.setBounds(309, 544, 52, 21);
+		textField_t15.setBounds(309, 520, 52, 21);
 
 		getContentPane().add(textField_t15);
+		textField_t16.setEditable(false);
+		textField_t16.setColumns(10);
+		textField_t16.setBounds(309, 544, 52, 21);
+
+		getContentPane().add(textField_t16);
 		lblNewLabel_t16.setBounds(244, 547, 65, 15);
 
 		getContentPane().add(lblNewLabel_t16);
-		textField_t11.setEditable(false);
-		textField_t11.setColumns(10);
-		textField_t11.setBounds(309, 446, 52, 21);
+		textField_t12.setEditable(false);
+		textField_t12.setColumns(10);
+		textField_t12.setBounds(309, 446, 52, 21);
 
-		getContentPane().add(textField_t11);
+		getContentPane().add(textField_t12);
 		lblNewLabel_t12.setBounds(244, 449, 65, 15);
 
 		getContentPane().add(lblNewLabel_t12);
 		lblNewLabel_t11.setBounds(244, 425, 65, 15);
 
 		getContentPane().add(lblNewLabel_t11);
+		textField_t11.setEditable(false);
+		textField_t11.setColumns(10);
+		textField_t11.setBounds(309, 422, 52, 21);
+
+		getContentPane().add(textField_t11);
 		textField_t10.setEditable(false);
 		textField_t10.setColumns(10);
-		textField_t10.setBounds(309, 422, 52, 21);
+		textField_t10.setBounds(309, 397, 52, 21);
 
 		getContentPane().add(textField_t10);
-		textField_t09.setEditable(false);
-		textField_t09.setColumns(10);
-		textField_t09.setBounds(309, 397, 52, 21);
-
-		getContentPane().add(textField_t09);
 		lblNewLabel_t10.setBounds(244, 400, 65, 15);
 
 		getContentPane().add(lblNewLabel_t10);
 		lblNewLabel_t09.setBounds(244, 375, 65, 15);
 
 		getContentPane().add(lblNewLabel_t09);
-		textField_t08.setEditable(false);
-		textField_t08.setColumns(10);
-		textField_t08.setBounds(309, 372, 52, 21);
+		textField_t09.setEditable(false);
+		textField_t09.setColumns(10);
+		textField_t09.setBounds(309, 372, 52, 21);
 
-		getContentPane().add(textField_t08);
+		getContentPane().add(textField_t09);
 		rdbtnBlockFrequency.setOpaque(false);
-		rdbtnBlockFrequency.setBounds(6, 200, 150, 23);
+		rdbtnBlockFrequency.setBounds(6, 200, 212, 23);
 
 		getContentPane().add(rdbtnBlockFrequency);
 		rdbtnSerialTestRun1.setOpaque(false);
-		rdbtnSerialTestRun1.setBounds(6, 249, 150, 23);
+		rdbtnSerialTestRun1.setBounds(6, 249, 212, 23);
 
 		getContentPane().add(rdbtnSerialTestRun1);
 		rdbtnPokerTest.setOpaque(false);
-		rdbtnPokerTest.setBounds(6, 225, 121, 23);
+		rdbtnPokerTest.setBounds(6, 225, 212, 23);
 
 		getContentPane().add(rdbtnPokerTest);
 		rdbtnLongestRunInBlock.setOpaque(false);
-		rdbtnLongestRunInBlock.setBounds(6, 346, 163, 23);
+		rdbtnLongestRunInBlock.setBounds(6, 346, 212, 23);
 
 		getContentPane().add(rdbtnLongestRunInBlock);
 		rdbtnRunsDistribution.setOpaque(false);
-		rdbtnRunsDistribution.setBounds(6, 320, 150, 23);
+		rdbtnRunsDistribution.setBounds(6, 320, 212, 23);
 
 		getContentPane().add(rdbtnRunsDistribution);
 		rdbtnRunsTest.setOpaque(false);
-		rdbtnRunsTest.setBounds(6, 296, 97, 23);
+		rdbtnRunsTest.setBounds(6, 296, 212, 23);
 
 		getContentPane().add(rdbtnRunsTest);
 		rdbtnSerialTestRun2.setOpaque(false);
-		rdbtnSerialTestRun2.setBounds(6, 273, 139, 23);
+		rdbtnSerialTestRun2.setBounds(6, 273, 212, 23);
 
 		getContentPane().add(rdbtnSerialTestRun2);
 		rdbtnDiscreteFourierTransform.setOpaque(false);
@@ -445,35 +449,36 @@ public class RandomnessDialog extends JDialog {
 
 		getContentPane().add(rdbtnDiscreteFourierTransform);
 		rdbtnMaurersUniversal.setOpaque(false);
-		rdbtnMaurersUniversal.setBounds(6, 519, 150, 23);
+		rdbtnMaurersUniversal.setBounds(6, 519, 212, 23);
 
 		getContentPane().add(rdbtnMaurersUniversal);
 		rdbtnLinearComplexity.setOpaque(false);
-		rdbtnLinearComplexity.setBounds(6, 494, 150, 23);
+		rdbtnLinearComplexity.setBounds(6, 494, 212, 23);
 
 		getContentPane().add(rdbtnLinearComplexity);
 		rdbtnApproximateEntropy.setOpaque(false);
-		rdbtnApproximateEntropy.setBounds(6, 470, 163, 23);
+		rdbtnApproximateEntropy.setBounds(6, 470, 212, 23);
 
 		getContentPane().add(rdbtnApproximateEntropy);
 		rdbtnCumulativeTest.setOpaque(false);
-		rdbtnCumulativeTest.setBounds(6, 445, 139, 23);
+		rdbtnCumulativeTest.setBounds(6, 445, 212, 23);
 
 		getContentPane().add(rdbtnCumulativeTest);
 		rdbtnBinaryMatrixRank.setOpaque(false);
-		rdbtnBinaryMatrixRank.setBounds(6, 421, 156, 23);
+		rdbtnBinaryMatrixRank.setBounds(6, 421, 212, 23);
 
 		getContentPane().add(rdbtnBinaryMatrixRank);
 		rdbtnAutocorrelation.setOpaque(false);
-		rdbtnAutocorrelation.setBounds(6, 396, 139, 23);
+		rdbtnAutocorrelation.setBounds(6, 396, 212, 23);
 
 		getContentPane().add(rdbtnAutocorrelation);
 		rdbtnBinaryDerivative.setOpaque(false);
-		rdbtnBinaryDerivative.setBounds(6, 371, 150, 23);
+		rdbtnBinaryDerivative.setBounds(6, 371, 212, 23);
 
 		getContentPane().add(rdbtnBinaryDerivative);
 
 		BoundedRangeModel model = new DefaultBoundedRangeModel();
+		progressBar.setBorder(new LineBorder(Color.ORANGE));
 		progressBar.setModel(model);
 		progressBar.setStringPainted(true);
 		progressBar.setForeground(Color.BLUE);
@@ -521,12 +526,12 @@ public class RandomnessDialog extends JDialog {
 		});
 
 		stopButton = new JButton("停止");
-		stopButton.setBackground(new Color(0xAE_FF_32_00, true));
 		stopButton.setBounds(114, 568, 93, 23);
 		getContentPane().add(stopButton);
 		stopButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				isInterrupted = true;
+				testRun.interrupt();
 				progressBar.setString("停止！");
 				progressBar.setValue(0);
 				startButton.setEnabled(true);
@@ -534,16 +539,16 @@ public class RandomnessDialog extends JDialog {
 		});
 
 		closeButton = new MyRoundRectButton("",
-				new ImageIcon(
-						new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/randomness_close.png")))
+				new ImageIcon(new ImageIcon(
+						Objects.requireNonNull(this.getClass().getResource("/resources/icons/randomness_close.png")))
 								.getImage()));
-		closeButton.setBounds(645, 5, 30, 30);
+		closeButton.setBounds(590, 0, 30, 30);
 		closeButton.setOpaque(false);
 		closeButton.setToolTipText("关闭");
 		getContentPane().add(closeButton);
 
 		JLabel lblt = new JLabel("显著性水平_T");
-		lblt.setBounds(10, 112, 75, 15);
+		lblt.setBounds(10, 112, 93, 15);
 		getContentPane().add(lblt);
 
 		textField_5 = new JTextField();
@@ -565,166 +570,166 @@ public class RandomnessDialog extends JDialog {
 		lblNewLabel_even.setBounds(381, 144, 109, 25);
 
 		getContentPane().add(lblNewLabel_even);
-		textField_tt00.setEditable(false);
-		textField_tt00.setColumns(10);
-		textField_tt00.setBounds(381, 175, 52, 21);
-
-		getContentPane().add(textField_tt00);
 		textField_tt01.setEditable(false);
 		textField_tt01.setColumns(10);
-		textField_tt01.setBounds(381, 201, 52, 21);
+		textField_tt01.setBounds(381, 175, 52, 21);
 
 		getContentPane().add(textField_tt01);
 		textField_tt02.setEditable(false);
 		textField_tt02.setColumns(10);
-		textField_tt02.setBounds(381, 226, 52, 21);
+		textField_tt02.setBounds(381, 201, 52, 21);
 
 		getContentPane().add(textField_tt02);
 		textField_tt03.setEditable(false);
 		textField_tt03.setColumns(10);
-		textField_tt03.setBounds(381, 251, 52, 21);
+		textField_tt03.setBounds(381, 226, 52, 21);
 
 		getContentPane().add(textField_tt03);
 		textField_tt04.setEditable(false);
 		textField_tt04.setColumns(10);
-		textField_tt04.setBounds(381, 275, 52, 21);
+		textField_tt04.setBounds(381, 251, 52, 21);
 
 		getContentPane().add(textField_tt04);
 		textField_tt05.setEditable(false);
 		textField_tt05.setColumns(10);
-		textField_tt05.setBounds(381, 299, 52, 21);
+		textField_tt05.setBounds(381, 275, 52, 21);
 
 		getContentPane().add(textField_tt05);
 		textField_tt06.setEditable(false);
 		textField_tt06.setColumns(10);
-		textField_tt06.setBounds(381, 323, 52, 21);
+		textField_tt06.setBounds(381, 299, 52, 21);
 
 		getContentPane().add(textField_tt06);
 		textField_tt07.setEditable(false);
 		textField_tt07.setColumns(10);
-		textField_tt07.setBounds(381, 347, 52, 21);
+		textField_tt07.setBounds(381, 323, 52, 21);
 
 		getContentPane().add(textField_tt07);
 		textField_tt08.setEditable(false);
 		textField_tt08.setColumns(10);
-		textField_tt08.setBounds(381, 372, 52, 21);
+		textField_tt08.setBounds(381, 347, 52, 21);
 
 		getContentPane().add(textField_tt08);
 		textField_tt09.setEditable(false);
 		textField_tt09.setColumns(10);
-		textField_tt09.setBounds(381, 397, 52, 21);
+		textField_tt09.setBounds(381, 372, 52, 21);
 
 		getContentPane().add(textField_tt09);
 		textField_tt10.setEditable(false);
 		textField_tt10.setColumns(10);
-		textField_tt10.setBounds(381, 422, 52, 21);
+		textField_tt10.setBounds(381, 397, 52, 21);
 
 		getContentPane().add(textField_tt10);
 		textField_tt11.setEditable(false);
 		textField_tt11.setColumns(10);
-		textField_tt11.setBounds(381, 446, 52, 21);
+		textField_tt11.setBounds(381, 422, 52, 21);
 
 		getContentPane().add(textField_tt11);
 		textField_tt12.setEditable(false);
 		textField_tt12.setColumns(10);
-		textField_tt12.setBounds(381, 471, 52, 21);
+		textField_tt12.setBounds(381, 446, 52, 21);
 
 		getContentPane().add(textField_tt12);
 		textField_tt13.setEditable(false);
 		textField_tt13.setColumns(10);
-		textField_tt13.setBounds(381, 495, 52, 21);
+		textField_tt13.setBounds(381, 471, 52, 21);
 
 		getContentPane().add(textField_tt13);
 		textField_tt14.setEditable(false);
 		textField_tt14.setColumns(10);
-		textField_tt14.setBounds(381, 520, 52, 21);
+		textField_tt14.setBounds(381, 495, 52, 21);
 
 		getContentPane().add(textField_tt14);
 		textField_tt15.setEditable(false);
 		textField_tt15.setColumns(10);
-		textField_tt15.setBounds(381, 544, 52, 21);
+		textField_tt15.setBounds(381, 520, 52, 21);
 
 		getContentPane().add(textField_tt15);
-		textField_ttt00.setEditable(false);
-		textField_ttt00.setColumns(10);
-		textField_ttt00.setBounds(438, 175, 52, 21);
+		textField_tt16.setEditable(false);
+		textField_tt16.setColumns(10);
+		textField_tt16.setBounds(381, 544, 52, 21);
 
-		getContentPane().add(textField_ttt00);
+		getContentPane().add(textField_tt16);
 		textField_ttt01.setEditable(false);
 		textField_ttt01.setColumns(10);
-		textField_ttt01.setBounds(438, 201, 52, 21);
+		textField_ttt01.setBounds(438, 175, 52, 21);
 
 		getContentPane().add(textField_ttt01);
 		textField_ttt02.setEditable(false);
 		textField_ttt02.setColumns(10);
-		textField_ttt02.setBounds(438, 226, 52, 21);
+		textField_ttt02.setBounds(438, 201, 52, 21);
 
 		getContentPane().add(textField_ttt02);
 		textField_ttt03.setEditable(false);
 		textField_ttt03.setColumns(10);
-		textField_ttt03.setBounds(438, 251, 52, 21);
+		textField_ttt03.setBounds(438, 226, 52, 21);
 
 		getContentPane().add(textField_ttt03);
 		textField_ttt04.setEditable(false);
 		textField_ttt04.setColumns(10);
-		textField_ttt04.setBounds(438, 275, 52, 21);
+		textField_ttt04.setBounds(438, 251, 52, 21);
 
 		getContentPane().add(textField_ttt04);
 		textField_ttt05.setEditable(false);
 		textField_ttt05.setColumns(10);
-		textField_ttt05.setBounds(438, 299, 52, 21);
+		textField_ttt05.setBounds(438, 275, 52, 21);
 
 		getContentPane().add(textField_ttt05);
 		textField_ttt06.setEditable(false);
 		textField_ttt06.setColumns(10);
-		textField_ttt06.setBounds(438, 323, 52, 21);
+		textField_ttt06.setBounds(438, 299, 52, 21);
 
 		getContentPane().add(textField_ttt06);
 		textField_ttt07.setEditable(false);
 		textField_ttt07.setColumns(10);
-		textField_ttt07.setBounds(438, 347, 52, 21);
+		textField_ttt07.setBounds(438, 323, 52, 21);
 
 		getContentPane().add(textField_ttt07);
 		textField_ttt08.setEditable(false);
 		textField_ttt08.setColumns(10);
-		textField_ttt08.setBounds(438, 372, 52, 21);
+		textField_ttt08.setBounds(438, 347, 52, 21);
 
 		getContentPane().add(textField_ttt08);
 		textField_ttt09.setEditable(false);
 		textField_ttt09.setColumns(10);
-		textField_ttt09.setBounds(438, 397, 52, 21);
+		textField_ttt09.setBounds(438, 372, 52, 21);
 
 		getContentPane().add(textField_ttt09);
 		textField_ttt10.setEditable(false);
 		textField_ttt10.setColumns(10);
-		textField_ttt10.setBounds(438, 422, 52, 21);
+		textField_ttt10.setBounds(438, 397, 52, 21);
 
 		getContentPane().add(textField_ttt10);
 		textField_ttt11.setEditable(false);
 		textField_ttt11.setColumns(10);
-		textField_ttt11.setBounds(438, 446, 52, 21);
+		textField_ttt11.setBounds(438, 422, 52, 21);
 
 		getContentPane().add(textField_ttt11);
 		textField_ttt12.setEditable(false);
 		textField_ttt12.setColumns(10);
-		textField_ttt12.setBounds(438, 471, 52, 21);
+		textField_ttt12.setBounds(438, 446, 52, 21);
 
 		getContentPane().add(textField_ttt12);
 		textField_ttt13.setEditable(false);
 		textField_ttt13.setColumns(10);
-		textField_ttt13.setBounds(438, 495, 52, 21);
+		textField_ttt13.setBounds(438, 471, 52, 21);
 
 		getContentPane().add(textField_ttt13);
 		textField_ttt14.setEditable(false);
 		textField_ttt14.setColumns(10);
-		textField_ttt14.setBounds(438, 520, 52, 21);
+		textField_ttt14.setBounds(438, 495, 52, 21);
 
 		getContentPane().add(textField_ttt14);
 		textField_ttt15.setEditable(false);
 		textField_ttt15.setColumns(10);
-		textField_ttt15.setBounds(438, 544, 52, 21);
+		textField_ttt15.setBounds(438, 520, 52, 21);
 
 		getContentPane().add(textField_ttt15);
+		textField_ttt16.setEditable(false);
+		textField_ttt16.setColumns(10);
+		textField_ttt16.setBounds(438, 544, 52, 21);
+
+		getContentPane().add(textField_ttt16);
 		labelPValue.setHorizontalAlignment(SwingConstants.CENTER);
 		labelPValue.setForeground(Color.BLUE);
 		labelPValue.setBorder(null);
@@ -850,14 +855,100 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(lblNewLabel__param10);
 		closeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				int option = JOptionPane.showConfirmDialog(null, "是否退出？", "系统提示", JOptionPane.YES_NO_OPTION,
-						JOptionPane.QUESTION_MESSAGE);
-				if (option == JOptionPane.YES_OPTION) {
-					if (!testRun.isInterrupted()) {
+				if (!testRun.isInterrupted()) {
+					int option = JOptionPane.showConfirmDialog(null, "是否退出？", "系统提示", JOptionPane.YES_NO_OPTION,
+							JOptionPane.QUESTION_MESSAGE);
+					if (option == JOptionPane.YES_OPTION) {
 						testRun.interrupt();
 						isInterrupted = true;
+						dispose();
 					}
+				}else {
 					dispose();
+				}
+			}
+		});
+
+		rdbtnMonobitFrequency.setSelected(true);
+		rdbtnBlockFrequency.setSelected(true);
+		rdbtnPokerTest.setSelected(true);
+		rdbtnSerialTestRun1.setSelected(true);
+		rdbtnSerialTestRun2.setSelected(true);
+		rdbtnRunsTest.setSelected(true);
+		rdbtnRunsDistribution.setSelected(true);
+		rdbtnLongestRunInBlock.setSelected(true);
+		rdbtnBinaryDerivative.setSelected(true);
+		rdbtnAutocorrelation.setSelected(true);
+		rdbtnBinaryMatrixRank.setSelected(true);
+		rdbtnCumulativeTest.setSelected(true);
+		rdbtnApproximateEntropy.setSelected(true);
+		rdbtnLinearComplexity.setSelected(true);
+		rdbtnMaurersUniversal.setSelected(true);
+		rdbtnDiscreteFourierTransform.setSelected(true);
+
+		JLabel lblNewLabeTestSet = new JLabel("检测设置");
+		lblNewLabeTestSet.setHorizontalAlignment(SwingConstants.RIGHT);
+		lblNewLabeTestSet.setBounds(10, 149, 65, 15);
+		getContentPane().add(lblNewLabeTestSet);
+
+		sampleLenComboBox = new JComboBox<String>();
+		sampleLenComboBox.setBounds(78, 147, 140, 20);
+		sampleLenComboBox.setPreferredSize(new Dimension(34, 23));
+		sampleLenComboBox.setSelectedIndex(-1);
+		sampleLenComboBox.setBorder(null);
+		sampleLenComboBox.setEditable(true);
+		sampleLenComboBox.addItem("20 000比特");
+		sampleLenComboBox.addItem("1 000 000比特");
+		sampleLenComboBox.addItem("100 000 000比特");
+		sampleLenComboBox.setSelectedIndex(1);;
+		getContentPane().add(sampleLenComboBox);
+		sampleLenComboBox.addItemListener(e -> {
+			if (e.getStateChange() == ItemEvent.SELECTED) {
+				if (e.getItem().toString().equals("20 000比特")) {
+					textField_3.setText("20000");
+					rdbtnBinaryMatrixRank.setSelected(false);
+					rdbtnLinearComplexity.setSelected(false);
+					rdbtnMaurersUniversal.setSelected(false);
+					textField_param00.setText("1000");
+					textField_param01.setText("4");	// 4  8
+					textField_param02.setText("3");	// 3  5
+					textField_param03.setText("3");
+					textField_param04.setText("128");
+					textField_param05.setText("3");
+					textField_param06.setText("8");
+					textField_param07.setText("2");
+				} else if (e.getItem().toString().equals("1 000 000比特")) {
+					textField_3.setText("1000000");
+					rdbtnBinaryMatrixRank.setSelected(true);
+					rdbtnLinearComplexity.setSelected(true);
+					rdbtnMaurersUniversal.setSelected(true);
+					textField_param00.setText("10000");
+					textField_param01.setText("4");
+					textField_param02.setText("3");
+					textField_param03.setText("3");
+					textField_param04.setText("10000");
+					textField_param05.setText("3");
+					textField_param06.setText("1");
+					textField_param07.setText("2");
+					textField_param08.setText("500");
+					textField_param09.setText("7");
+					textField_param10.setText("1280");
+				} else if (e.getItem().toString().equals("100 000 000比特")) {
+					textField_3.setText("100000000");
+					rdbtnBinaryMatrixRank.setSelected(true);
+					rdbtnLinearComplexity.setSelected(true);
+					rdbtnMaurersUniversal.setSelected(true);
+					textField_param00.setText("100000");
+					textField_param01.setText("4");
+					textField_param02.setText("3");
+					textField_param03.setText("3");
+					textField_param04.setText("10000");
+					textField_param05.setText("3");
+					textField_param06.setText("2");
+					textField_param07.setText("5");
+					textField_param08.setText("5000");
+					textField_param09.setText("7");
+					textField_param10.setText("1280");
 				}
 			}
 		});
@@ -896,17 +987,17 @@ public class RandomnessDialog extends JDialog {
 			double[] V_value = new double[16]; // 统计值V
 			double[] P_T = new double[16]; // 统计值P_T
 
-			int param_m1 = Integer.valueOf(textField_param00.getText().equals("")?"0":textField_param00.getText());
-			int param_m2 = Integer.valueOf(textField_param01.getText().equals("")?"0":textField_param01.getText());
-			int param_m3 = Integer.valueOf(textField_param02.getText().equals("")?"0":textField_param02.getText());
-			int param_m4 = Integer.valueOf(textField_param03.getText().equals("")?"0":textField_param03.getText());
-			int param_m5 = Integer.valueOf(textField_param04.getText().equals("")?"0":textField_param04.getText());
-			int param_k = Integer.valueOf(textField_param05.getText().equals("")?"0":textField_param05.getText());
-			int param_d = Integer.valueOf(textField_param06.getText().equals("")?"0":textField_param06.getText());
-			int param_m6 = Integer.valueOf(textField_param07.getText().equals("")?"0":textField_param07.getText());
-			int param_m7 = Integer.valueOf(textField_param08.getText().equals("")?"0":textField_param08.getText());
-			int param_L = Integer.valueOf(textField_param09.getText().equals("")?"0":textField_param09.getText());
-			int param_Q = Integer.valueOf(textField_param10.getText().equals("")?"0":textField_param10.getText());
+			int param_m1 = Integer.valueOf(textField_param00.getText().equals("") ? "0" : textField_param00.getText());
+			int param_m2 = Integer.valueOf(textField_param01.getText().equals("") ? "0" : textField_param01.getText());
+			int param_m3 = Integer.valueOf(textField_param02.getText().equals("") ? "0" : textField_param02.getText());
+			int param_m4 = Integer.valueOf(textField_param03.getText().equals("") ? "0" : textField_param03.getText());
+			int param_m5 = Integer.valueOf(textField_param04.getText().equals("") ? "0" : textField_param04.getText());
+			int param_k = Integer.valueOf(textField_param05.getText().equals("") ? "0" : textField_param05.getText());
+			int param_d = Integer.valueOf(textField_param06.getText().equals("") ? "0" : textField_param06.getText());
+			int param_m6 = Integer.valueOf(textField_param07.getText().equals("") ? "0" : textField_param07.getText());
+			int param_m7 = Integer.valueOf(textField_param08.getText().equals("") ? "0" : textField_param08.getText());
+			int param_L = Integer.valueOf(textField_param09.getText().equals("") ? "0" : textField_param09.getText());
+			int param_Q = Integer.valueOf(textField_param10.getText().equals("") ? "0" : textField_param10.getText());
 
 			textField_4.setText(String.valueOf(Utils.rate_of_pass(sampleCount, threshold)));
 
@@ -920,7 +1011,7 @@ public class RandomnessDialog extends JDialog {
 			progressBar.setString("开始检测...");
 
 			File binFile = new File(binFileName);
-			if(!binFile.exists()) {
+			if (!binFile.exists()) {
 				try (Scanner sc = new Scanner(new FileReader(filepath))) {
 					FileWriter writerbin = new FileWriter(binFileName);
 					int bufferLen = 1000 * 3;
@@ -985,7 +1076,7 @@ public class RandomnessDialog extends JDialog {
 							testResult[12][i] = ApproximateEntropyTest.run(ibuf, param_m6);
 						if (rdbtnLinearComplexity.isSelected())
 							testResult[13][i] = LinearComplexityTest.run(ibuf, param_m7);
-						if (rdbtnAutocorrelation.isSelected())
+						if (rdbtnMaurersUniversal.isSelected())
 							testResult[14][i] = MaurersUniversalTest.run(ibuf, param_L, param_Q);
 						if (rdbtnDiscreteFourierTransform.isSelected())
 							testResult[15][i] = DiscreteFourierTransformTest.run(ibuf);
@@ -1040,152 +1131,152 @@ public class RandomnessDialog extends JDialog {
 					stopButton.setEnabled(false);
 					startButton.setEnabled(true);
 					if (rdbtnMonobitFrequency.isSelected()) {
-						textField_t00.setText(String.valueOf(rs[0][0]));
-						textField_tt00.setText(String.valueOf(P_T[0]));
-						textField_ttt00.setText(String.valueOf(rs[0][1] > 0));
-					} else {
-						textField_t00.setText("-");
-						textField_tt00.setText("-");
-						textField_ttt00.setText("-");
-					}
-					if (rdbtnBlockFrequency.isSelected()) {
-						textField_t01.setText(String.valueOf(rs[1][0]));
-						textField_tt01.setText(String.valueOf(P_T[1]));
-						textField_ttt01.setText(String.valueOf(rs[1][1] > 0));
+						textField_t01.setText(String.valueOf(rs[0][0]));
+						textField_tt01.setText(String.valueOf(P_T[0]));
+						textField_ttt01.setText(String.valueOf(rs[0][1] > 0));
 					} else {
 						textField_t01.setText("-");
 						textField_tt01.setText("-");
 						textField_ttt01.setText("-");
 					}
-					if (rdbtnPokerTest.isSelected()) {
-						textField_t02.setText(String.valueOf(rs[2][0]));
-						textField_tt02.setText(String.valueOf(P_T[2]));
-						textField_ttt02.setText(String.valueOf(rs[2][1] > 0));
+					if (rdbtnBlockFrequency.isSelected()) {
+						textField_t02.setText(String.valueOf(rs[1][0]));
+						textField_tt02.setText(String.valueOf(P_T[1]));
+						textField_ttt02.setText(String.valueOf(rs[1][1] > 0));
 					} else {
 						textField_t02.setText("-");
 						textField_tt02.setText("-");
 						textField_ttt02.setText("-");
 					}
-					if (rdbtnSerialTestRun1.isSelected()) {
-						textField_t03.setText(String.valueOf(rs[3][0]));
-						textField_tt03.setText(String.valueOf(P_T[3]));
-						textField_ttt03.setText(String.valueOf(rs[3][1] > 0));
+					if (rdbtnPokerTest.isSelected()) {
+						textField_t03.setText(String.valueOf(rs[2][0]));
+						textField_tt03.setText(String.valueOf(P_T[2]));
+						textField_ttt03.setText(String.valueOf(rs[2][1] > 0));
 					} else {
 						textField_t03.setText("-");
 						textField_tt03.setText("-");
 						textField_ttt03.setText("-");
 					}
-					if (rdbtnSerialTestRun2.isSelected()) {
-						textField_t04.setText(String.valueOf(rs[4][0]));
-						textField_tt04.setText(String.valueOf(P_T[4]));
-						textField_ttt04.setText(String.valueOf(rs[4][1] > 0));
+					if (rdbtnSerialTestRun1.isSelected()) {
+						textField_t04.setText(String.valueOf(rs[3][0]));
+						textField_tt04.setText(String.valueOf(P_T[3]));
+						textField_ttt04.setText(String.valueOf(rs[3][1] > 0));
 					} else {
 						textField_t04.setText("-");
 						textField_tt04.setText("-");
 						textField_ttt04.setText("-");
 					}
-					if (rdbtnRunsTest.isSelected()) {
-						textField_t05.setText(String.valueOf(rs[5][0]));
-						textField_tt05.setText(String.valueOf(P_T[5]));
-						textField_ttt05.setText(String.valueOf(rs[5][1] > 0));
+					if (rdbtnSerialTestRun2.isSelected()) {
+						textField_t05.setText(String.valueOf(rs[4][0]));
+						textField_tt05.setText(String.valueOf(P_T[4]));
+						textField_ttt05.setText(String.valueOf(rs[4][1] > 0));
 					} else {
 						textField_t05.setText("-");
 						textField_tt05.setText("-");
 						textField_ttt05.setText("-");
 					}
-					if (rdbtnRunsDistribution.isSelected()) {
-						textField_t06.setText(String.valueOf(rs[6][0]));
-						textField_tt06.setText(String.valueOf(P_T[6]));
-						textField_ttt06.setText(String.valueOf(rs[6][1] > 0));
+					if (rdbtnRunsTest.isSelected()) {
+						textField_t06.setText(String.valueOf(rs[5][0]));
+						textField_tt06.setText(String.valueOf(P_T[5]));
+						textField_ttt06.setText(String.valueOf(rs[5][1] > 0));
 					} else {
 						textField_t06.setText("-");
 						textField_tt06.setText("-");
 						textField_ttt06.setText("-");
 					}
-					if (rdbtnLongestRunInBlock.isSelected()) {
-						textField_t07.setText(String.valueOf(rs[7][0]));
-						textField_tt07.setText(String.valueOf(P_T[7]));
-						textField_ttt07.setText(String.valueOf(rs[7][1] > 0));
+					if (rdbtnRunsDistribution.isSelected()) {
+						textField_t07.setText(String.valueOf(rs[6][0]));
+						textField_tt07.setText(String.valueOf(P_T[6]));
+						textField_ttt07.setText(String.valueOf(rs[6][1] > 0));
 					} else {
 						textField_t07.setText("-");
 						textField_tt07.setText("-");
 						textField_ttt07.setText("-");
 					}
-					if (rdbtnBinaryDerivative.isSelected()) {
-						textField_t08.setText(String.valueOf(rs[8][0]));
-						textField_tt08.setText(String.valueOf(P_T[8]));
-						textField_ttt08.setText(String.valueOf(rs[8][1] > 0));
+					if (rdbtnLongestRunInBlock.isSelected()) {
+						textField_t08.setText(String.valueOf(rs[7][0]));
+						textField_tt08.setText(String.valueOf(P_T[7]));
+						textField_ttt08.setText(String.valueOf(rs[7][1] > 0));
 					} else {
 						textField_t08.setText("-");
 						textField_tt08.setText("-");
 						textField_ttt08.setText("-");
 					}
-					if (rdbtnAutocorrelation.isSelected()) {
-						textField_t09.setText(String.valueOf(rs[9][0]));
-						textField_tt09.setText(String.valueOf(P_T[9]));
-						textField_ttt09.setText(String.valueOf(rs[9][1] > 0));
+					if (rdbtnBinaryDerivative.isSelected()) {
+						textField_t09.setText(String.valueOf(rs[8][0]));
+						textField_tt09.setText(String.valueOf(P_T[8]));
+						textField_ttt09.setText(String.valueOf(rs[8][1] > 0));
 					} else {
 						textField_t09.setText("-");
 						textField_tt09.setText("-");
 						textField_ttt09.setText("-");
 					}
-					if (rdbtnBinaryMatrixRank.isSelected()) {
-						textField_t10.setText(String.valueOf(rs[10][0]));
-						textField_tt10.setText(String.valueOf(P_T[10]));
-						textField_ttt10.setText(String.valueOf(rs[10][1] > 0));
+					if (rdbtnAutocorrelation.isSelected()) {
+						textField_t10.setText(String.valueOf(rs[9][0]));
+						textField_tt10.setText(String.valueOf(P_T[9]));
+						textField_ttt10.setText(String.valueOf(rs[9][1] > 0));
 					} else {
 						textField_t10.setText("-");
 						textField_tt10.setText("-");
 						textField_ttt10.setText("-");
 					}
-					if (rdbtnCumulativeTest.isSelected()) {
-						textField_t11.setText(String.valueOf(rs[11][0]));
-						textField_tt11.setText(String.valueOf(P_T[11]));
-						textField_ttt11.setText(String.valueOf(rs[11][1] > 0));
+					if (rdbtnBinaryMatrixRank.isSelected()) {
+						textField_t11.setText(String.valueOf(rs[10][0]));
+						textField_tt11.setText(String.valueOf(P_T[10]));
+						textField_ttt11.setText(String.valueOf(rs[10][1] > 0));
 					} else {
 						textField_t11.setText("-");
 						textField_tt11.setText("-");
 						textField_ttt11.setText("-");
 					}
-					if (rdbtnMaurersUniversal.isSelected()) {
-						textField_t12.setText(String.valueOf(rs[12][0]));
-						textField_tt12.setText(String.valueOf(P_T[12]));
-						textField_ttt12.setText(String.valueOf(rs[12][1] > 0));
+					if (rdbtnCumulativeTest.isSelected()) {
+						textField_t12.setText(String.valueOf(rs[11][0]));
+						textField_tt12.setText(String.valueOf(P_T[11]));
+						textField_ttt12.setText(String.valueOf(rs[11][1] > 0));
 					} else {
 						textField_t12.setText("-");
 						textField_tt12.setText("-");
 						textField_ttt12.setText("-");
 					}
-					if (rdbtnLinearComplexity.isSelected()) {
-						textField_t13.setText(String.valueOf(rs[13][0]));
-						textField_tt13.setText(String.valueOf(P_T[13]));
-						textField_ttt13.setText(String.valueOf(rs[13][1] > 0));
+					if (rdbtnApproximateEntropy.isSelected()) {
+						textField_t13.setText(String.valueOf(rs[12][0]));
+						textField_tt13.setText(String.valueOf(P_T[12]));
+						textField_ttt13.setText(String.valueOf(rs[12][1] > 0));
 					} else {
 						textField_t13.setText("-");
 						textField_tt13.setText("-");
 						textField_ttt13.setText("-");
 					}
-					if (rdbtnAutocorrelation.isSelected()) {
-						textField_t14.setText(String.valueOf(rs[14][0]));
-						textField_tt14.setText(String.valueOf(P_T[14]));
-						textField_ttt14.setText(String.valueOf(rs[14][1] > 0));
+					if (rdbtnLinearComplexity.isSelected()) {
+						textField_t14.setText(String.valueOf(rs[13][0]));
+						textField_tt14.setText(String.valueOf(P_T[13]));
+						textField_ttt14.setText(String.valueOf(rs[13][1] > 0));
 					} else {
 						textField_t14.setText("-");
 						textField_tt14.setText("-");
 						textField_ttt14.setText("-");
 					}
-					if (rdbtnDiscreteFourierTransform.isSelected()) {
-						textField_t15.setText(String.valueOf(rs[15][0]));
-						textField_tt15.setText(String.valueOf(P_T[15]));
-						textField_ttt15.setText(String.valueOf(rs[15][1] > 0));
+					if (rdbtnMaurersUniversal.isSelected()) {
+						textField_t15.setText(String.valueOf(rs[14][0]));
+						textField_tt15.setText(String.valueOf(P_T[14]));
+						textField_ttt15.setText(String.valueOf(rs[14][1] > 0));
 					} else {
 						textField_t15.setText("-");
 						textField_tt15.setText("-");
 						textField_ttt15.setText("-");
 					}
+					if (rdbtnDiscreteFourierTransform.isSelected()) {
+						textField_t16.setText(String.valueOf(rs[15][0]));
+						textField_tt16.setText(String.valueOf(P_T[15]));
+						textField_ttt16.setText(String.valueOf(rs[15][1] > 0));
+					} else {
+						textField_t16.setText("-");
+						textField_tt16.setText("-");
+						textField_ttt16.setText("-");
+					}
 				}
 			} catch (Exception e) {
-//				e.printStackTrace();
+				e.printStackTrace();
 			}
 		}
 	}
