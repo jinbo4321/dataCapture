@@ -231,7 +231,7 @@ public class CaptureServicePcap4j {
 	 * @param fileDir  文件路径
 	 * @param fileName 保存目录
 	 */
-	public void saveEspAsDat(String fileDir, String fileName, ESPFileLoadProgress espFileLoadProgress){
+	public void saveEspAsDat(String fileDir, String fileName, ESPFileLoadProgress espFileLoadProgress) {
 		String fileNameWithoutSuffix = fileName.substring(0, fileName.lastIndexOf("."));
 		try {
 			PcapHandle staticPcap = Pcaps.openOffline(fileDir + "\\" + fileName); // 打开离线ESP包文件，容易出现文件名不识别异常PcapNativeException
@@ -698,28 +698,55 @@ public class CaptureServicePcap4j {
 			executorService = Executors.newCachedThreadPool();
 			executorService.submit(() -> {
 				int num = 0;
+				PcapPacket packet;
 				while (true) {
-					try {
-						BpfProgram bpfProgram = onlineHandle.compileFilter(filterExpression,
-								BpfProgram.BpfCompileMode.OPTIMIZE,
-								(Inet4Address) InetAddress.getByName("255.255.255.255"));
-						PcapPacket packet = onlineHandle.getNextPacketEx();
-						// 数据载入缓存文件
-						dumper.dump(packet);
-						num++;
-						if (bpfProgram.applyFilter(packet)) {
+					if (moreFilterExpression.equals("")) {
+						try {
+							BpfProgram bpfProgram = onlineHandle.compileFilter(filterExpression,
+									BpfProgram.BpfCompileMode.OPTIMIZE,
+									(Inet4Address) InetAddress.getByName("255.255.255.255"));
+							packet = onlineHandle.getNextPacketEx();
+							// 数据载入缓存文件
+							dumper.dump(packet);
+							num++;
+							if (bpfProgram.applyFilter(packet)) {
+								// 对符合过滤器的包进行处理
+								PacketProperty packetProperty = PacketHandle.Pipeline(packet); // 处理 packet 数据
+								PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+								packetInfoProperty.setNo(num);
+								updateValue(packetProperty);
+							}
+						} catch (PcapNativeException | UnknownHostException | TimeoutException | EOFException ignored) { // EOF:
+																															// END
+																															// OF
+																															// FILE的缩写，表示流的末尾
+						} catch (NotOpenException e) {
+							break;
+						}
+					} else {
+						try {
+							packet = onlineHandle.getNextPacketEx();
+							// 数据载入缓存文件
+							dumper.dump(packet);
+							num++;
 							// 对符合过滤器的包进行处理
-							PacketProperty packetProperty = PacketHandle.Pipeline(packet); // 处理 packet 数据
+							PacketProperty packetProperty = PacketHandle.Pipeline(packet);
 							PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
 							packetInfoProperty.setNo(num);
-							updateValue(packetProperty);
-						}
-					} catch (PcapNativeException | UnknownHostException | TimeoutException | EOFException ignored) { // EOF:
-																														// END
-																														// OF
-																														// FILE的缩写，表示流的末尾
-					} catch (NotOpenException e) {
-						break;
+							if (packetInfoProperty.getProtocol().equalsIgnoreCase(moreFilterExpression)) { // equalsIgnoreCase对比忽略大小写
+								updateValue(packetProperty);
+							}
+						} catch (EOFException e) {
+							try {
+								onlineHandle.breakLoop();
+								onlineHandle.close();
+							} catch (NotOpenException e1) {
+								e1.printStackTrace();
+							}
+							break;
+						} catch (NotOpenException | PcapNativeException e) {
+							e.printStackTrace();
+						} catch (TimeoutException ignored) {}
 					}
 				}
 			});

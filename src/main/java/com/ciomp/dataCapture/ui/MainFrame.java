@@ -75,9 +75,10 @@ import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 
 public class MainFrame extends JFrame implements ActionListener {
+	@Serial
 	private static final long serialVersionUID = 1L;
 
-	public JFrame frame = new JFrame();;
+	public JFrame frame = new JFrame();
 
 	private final JMenuBar headerMenuBar = new JMenuBar(); // 建立菜单栏
 	private final MyJMenu fileMenu = new MyJMenu("文件(F)");
@@ -206,7 +207,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/zoom_in.png")))
 							.getImage().getScaledInstance(14, 14, Image.SCALE_SMOOTH)));
-	private final MyRoundRectButton randomnessButton = new MyRoundRectButton("", 
+	private final MyRoundRectButton randomnessButton = new MyRoundRectButton("",
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/randomness.png")))
 							.getImage().getScaledInstance(18, 18, Image.SCALE_SMOOTH)));
@@ -520,7 +521,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		filterPlaceholderLabel.setOpaque(false);
 		filterLayeredPane.add(filterPlaceholderLabel, BorderLayout.SOUTH);
 
-		filterComboBox = new JComboBox<String>();
+		filterComboBox = new JComboBox<>();
 		filterComboBox.setPreferredSize(new Dimension(34, 23));
 		filterComboBox.setSelectedIndex(-1);
 		filterComboBox.setBorder(null);
@@ -543,7 +544,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		});
 		filterLayeredPane.add(filterComboBox, BorderLayout.NORTH);
-		FilterConfig filterConfig = new FilterConfig(filterComboBox, captureService);
+		new FilterConfig(filterComboBox, captureService);
 		filterPlaceholderLabel.setVisible(true);
 
 		toolPanel_1.add(toolPanel_1_bar);
@@ -570,7 +571,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		exportEspListButton.setBorder(null);
 		exportEspListButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(exportEspListButton);
-		
+
 		randomnessButton.setToolTipText("随机性分析");
 		randomnessButton.setMaximumSize(new Dimension(25, 25));
 		randomnessButton.setEnabled(true);
@@ -653,11 +654,11 @@ public class MainFrame extends JFrame implements ActionListener {
 		moreFilterField.setBackground(Color.WHITE);
 		moreFilterField.setBounds(120, 2, 180, 21);
 		moreFilterPanel.add(moreFilterField);
-		
+
 		moreFilterOKButton = new JButton("确认");
 		moreFilterOKButton.setBounds(316, 1, 93, 23);
 		moreFilterPanel.add(moreFilterOKButton);
-		
+
 		moreFilterCancelButton = new JButton("取消");
 		moreFilterCancelButton.setActionCommand("");
 		moreFilterCancelButton.setBounds(419, 1, 93, 23);
@@ -814,8 +815,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		devicesTable.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		devicesTableScrollPane.setViewportView(devicesTable);
 
-		glue(panel_5);
-
 		Component verticalGlue = Box.createVerticalGlue();
 		verticalGlue.setPreferredSize(new Dimension(0, 40));
 		panel_5.add(verticalGlue, BorderLayout.SOUTH);
@@ -890,8 +889,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		Component verticalGlue_6 = Box.createVerticalGlue();
 		verticalGlue_6.setPreferredSize(new Dimension(0, 20));
 		panel_10.add(verticalGlue_6, BorderLayout.SOUTH);
-
-		glue(panel_9);
 
 		dataCapturePanel = new JPanel();
 		dataCapturePanel.setName("dataCapturePanel");
@@ -1060,6 +1057,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		splitPane_1.setLeftComponent(packetTableScrollPane);
 
 		packetTable = new JTable() {
+			@Serial
 			private static final long serialVersionUID = 1L;
 			private transient TableTouchScreenHandler handler;
 
@@ -1140,9 +1138,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		}).start();
 
 		frame.setJMenuBar(headerMenuBar);
-	}
-
-	private void glue(JPanel panel_5) {
 	}
 
 	/**
@@ -1496,19 +1491,19 @@ public class MainFrame extends JFrame implements ActionListener {
 				resetButton.setEnabled(true);
 				zoom_in_button.setEnabled(true);
 				zoom_out_button.setEnabled(true);
-				
+
 				try {
 					// Pcap4j 打开
 					String path = fileChooser.getSelectedFile().getAbsolutePath();
 					captureService.openedFilePath = path;  // openedFilePath初始化为null，默认缓存文件为dumper(即dumperFilePath)
 					captureService.loadFromFile(new String(path.getBytes("UTF-8"),"UTF-8"));
-					
+
 					// JNetPcap 打开
 //					captureService.loadFromFile(fileChooser.getSelectedFile().getPath());
-					
+
 					// switch to content panel
 					contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
-					
+
 					bottomCaptureStatusLabel.setText("从 " + fileChooser.getSelectedFile().getName() + "加载文件！");
 				} catch (PcapNativeException | InterruptedException | NotOpenException | UnsupportedEncodingException e1) {
 					JOptionPane.showConfirmDialog(this, e1.getMessage(), "警告", JOptionPane.YES_NO_OPTION);
