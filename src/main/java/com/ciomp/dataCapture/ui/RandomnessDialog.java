@@ -1274,6 +1274,7 @@ public class RandomnessDialog extends JDialog {
 						textField_tt16.setText("-");
 						textField_ttt16.setText("-");
 					}
+					testRun.interrupt();
 				}
 			} catch (Exception e) {
 				e.printStackTrace();
