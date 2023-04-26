@@ -155,150 +155,135 @@ public class PacketHandle {
 						);
 					
 					packetHeaderProperty.getHeader().add(udpPPacket);
-					if(hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01") && hex[37].equals("f4")) {
-						packetInfoProperty.setProtocol("ISAKMP");
-						packetProperty.displayColors = new DisplayColors(
-				                new Color(0x70A4FF),	// selected color
-				                new Color(0x70E0FF),	// unselected color
-				                new Color(0x70C1FF)		// hovered color
+					try {	// 忽略并抛出异常ArrayIndexOutOfBoundsException
+						if (hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01")
+								&& hex[37].equals("f4")) {
+							packetInfoProperty.setProtocol("ISAKMP");
+							packetProperty.displayColors = new DisplayColors(new Color(0x70A4FF), // selected color
+									new Color(0x70E0FF), // unselected color
+									new Color(0x70C1FF) // hovered color
 							);
-						List<String[]> infoList = new ArrayList<>();
-						infoList.add(new String[]{"Initiator Cookie", getSubArr2Str(hex, 42, 8)});
-						infoList.add(new String[]{"Responder Cookie", getSubArr2Str(hex, 50, 8)});
-						if(getSubArr2Str(hex, 58, 1).equals("01")) {
-							infoList.add(new String[]{"Next payload ID", "1"});
-							infoList.add(new String[]{"Next payload Info", "Security Association(1)"});
-						}
-						else if(getSubArr2Str(hex, 58, 1).equals("08")) {
-							infoList.add(new String[]{"Next payload01 ID", "8"});
-							infoList.add(new String[]{"Next payload01 Info", "Hash(1)"});
-						}
-						infoList.add(new String[]{"Major Version", hex[59].substring(0, 1)});	// 主要版本
-						infoList.add(new String[]{"Minor Version", hex[59].substring(1, 2)});	// 次要版本
-						infoList.add(new String[]{"Exchange Type", getSubArr2Str(hex, 60, 1)});	// 次要版本
-						/**
-						 *  Exchange Type ―
-							表示所用的交换类型。这表示消息和载荷遵循所用的交换顺序。
-		                         交换类型                   值
-		                         NONE                    0
-		                         Base                    1
-		                         Identity Protection     2
-		                         Authentication Only     3
-		                         Aggressive              4
-		                         Informational           5
-		                         ISAKMP Future Use     6 - 31
-		                         DOI Specific Use     32 - 239
-		                         Private Use         240 - 255
-						 * */
-						infoList.add(new String[]{"Flags", getSubArr2Str(hex, 61, 1)});	// Flags ― 为 ISAKMP 交换设置的各种选项。 
-						infoList.add(new String[]{"Message ID", getSubArr2Str(hex, 62, 4)});	// Flags ― 为 ISAKMP 交换设置的各种选项。  
-						infoList.add(new String[]{"Length", getSubArr2Str(hex, 66, 4)}); // 十六进制
-						if(getSubArr2Str(hex, 58, 1).equals("01")) {
-							infoList.add(new String[]{"Payload01", "Security Association(1)"});
-							infoList.add(new String[]{"Next payload02 ID", getSubArr2Str(hex, 70, 1)});
-							infoList.add(new String[]{"payload01 length", getSubArr2Str(hex, 72, 2)});
-							infoList.add(new String[]{"payload01 domain of interpretation", getSubArr2Str(hex, 74, 4)});
-							infoList.add(new String[]{"payload01 situation", getSubArr2Str(hex, 78, 4)});
-							infoList.add(new String[]{"payload01", " Proposal"});
-							infoList.add(new String[]{"payload01 - Next Payload", getSubArr2Str(hex, 82, 1)});
-							infoList.add(new String[]{"payload01 - payload reserved", getSubArr2Str(hex, 83, 1)});
-							infoList.add(new String[]{"payload01 - payload length", getSubArr2Str(hex, 84, 2)});
-							infoList.add(new String[]{"payload01 - payload Proposal number", getSubArr2Str(hex, 86, 1)});
-							infoList.add(new String[]{"payload01 - payload Protical ID", getSubArr2Str(hex, 87, 1)});
-							infoList.add(new String[]{"payload01 - payload SPI Size", getSubArr2Str(hex, 88, 1)});
-							infoList.add(new String[]{"payload01 - payload Proposal transforms", getSubArr2Str(hex, 89, 1)});
-							infoList.add(new String[]{"payload01 - payload - payload", "Transforms"});
-							infoList.add(new String[]{"payload01 - payload - Next Payload", getSubArr2Str(hex, 90, 1)});
-							infoList.add(new String[]{"payload01 - payload - payload reserved01", getSubArr2Str(hex, 91, 1)});
-							infoList.add(new String[]{"payload01 - payload - payload length", getSubArr2Str(hex, 92, 2)});	// 十六进制
-							infoList.add(new String[]{"payload01 - payload - payload Transform Num", getSubArr2Str(hex, 94, 1)});
-							infoList.add(new String[]{"payload01 - payload - payload Transform ID", getSubArr2Str(hex, 95, 1)});
-							infoList.add(new String[]{"payload01 - payload - payload reserved02", getSubArr2Str(hex, 96, 2)});
-							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-type", getSubArr2Str(hex, 98, 4)});	// life type
-							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute life-duration", getSubArr2Str(hex, 106, 4)});	// life duration
-							// 加密算法
+							List<String[]> infoList = new ArrayList<>();
+							infoList.add(new String[] { "Initiator Cookie", getSubArr2Str(hex, 42, 8) });
+							infoList.add(new String[] { "Responder Cookie", getSubArr2Str(hex, 50, 8) });
+							if (getSubArr2Str(hex, 58, 1).equals("01")) {
+								infoList.add(new String[] { "Next payload ID", "1" });
+								infoList.add(new String[] { "Next payload Info", "Security Association(1)" });
+							} else if (getSubArr2Str(hex, 58, 1).equals("08")) {
+								infoList.add(new String[] { "Next payload01 ID", "8" });
+								infoList.add(new String[] { "Next payload01 Info", "Hash(1)" });
+							}
+							infoList.add(new String[] { "Major Version", hex[59].substring(0, 1) }); // 主要版本
+							infoList.add(new String[] { "Minor Version", hex[59].substring(1, 2) }); // 次要版本
+							infoList.add(new String[] { "Exchange Type", getSubArr2Str(hex, 60, 1) }); // 次要版本
 							/**
-								// 加密算法 定义编号
-							 	#define ENC_DES_CBC             1
-								#define ENC_IDEA_CBC            2
-								#define ENC_BLOWFISH_CBC        3
-								#define ENC_RC5_R16_B64_CBC     4
-								#define ENC_3DES_CBC            5
-								#define ENC_CAST_CBC            6
-								#define ENC_AES_CBC             7
-								#define ENC_CAMELLIA_CBC        8
-								#define ENC_SM4_CBC_DEPRECATED  127
-								#define ENC_SM1_CBC             128
-								#define ENC_SM4_CBC             129
-								#define SANGFOR_DES             111
-							 * */
-							String encrypType = getSubArr2Str(hex,110, 4);
-							String encrypName = "";
-							if(encrypType.equals("80010005")) {
-								encrypName = "3DES-CBC";
+							 * Exchange Type ― 表示所用的交换类型。这表示消息和载荷遵循所用的交换顺序。 交换类型 值 NONE 0 Base 1 Identity
+							 * Protection 2 Authentication Only 3 Aggressive 4 Informational 5 ISAKMP Future
+							 * Use 6 - 31 DOI Specific Use 32 - 239 Private Use 240 - 255
+							 */
+							infoList.add(new String[] { "Flags", getSubArr2Str(hex, 61, 1) }); // Flags ― 为 ISAKMP
+																								// 交换设置的各种选项。
+							infoList.add(new String[] { "Message ID", getSubArr2Str(hex, 62, 4) }); // Flags ― 为 ISAKMP
+																									// 交换设置的各种选项。
+							infoList.add(new String[] { "Length", getSubArr2Str(hex, 66, 4) }); // 十六进制
+							if (getSubArr2Str(hex, 58, 1).equals("01")) {
+								infoList.add(new String[] { "Payload01", "Security Association(1)" });
+								infoList.add(new String[] { "Next payload02 ID", getSubArr2Str(hex, 70, 1) });
+								infoList.add(new String[] { "payload01 length", getSubArr2Str(hex, 72, 2) });
+								infoList.add(new String[] { "payload01 domain of interpretation",
+										getSubArr2Str(hex, 74, 4) });
+								infoList.add(new String[] { "payload01 situation", getSubArr2Str(hex, 78, 4) });
+								infoList.add(new String[] { "payload01", " Proposal" });
+								infoList.add(new String[] { "payload01 - Next Payload", getSubArr2Str(hex, 82, 1) });
+								infoList.add(
+										new String[] { "payload01 - payload reserved", getSubArr2Str(hex, 83, 1) });
+								infoList.add(new String[] { "payload01 - payload length", getSubArr2Str(hex, 84, 2) });
+								infoList.add(new String[] { "payload01 - payload Proposal number",
+										getSubArr2Str(hex, 86, 1) });
+								infoList.add(
+										new String[] { "payload01 - payload Protical ID", getSubArr2Str(hex, 87, 1) });
+								infoList.add(
+										new String[] { "payload01 - payload SPI Size", getSubArr2Str(hex, 88, 1) });
+								infoList.add(new String[] { "payload01 - payload Proposal transforms",
+										getSubArr2Str(hex, 89, 1) });
+								infoList.add(new String[] { "payload01 - payload - payload", "Transforms" });
+								infoList.add(new String[] { "payload01 - payload - Next Payload",
+										getSubArr2Str(hex, 90, 1) });
+								infoList.add(new String[] { "payload01 - payload - payload reserved01",
+										getSubArr2Str(hex, 91, 1) });
+								infoList.add(new String[] { "payload01 - payload - payload length",
+										getSubArr2Str(hex, 92, 2) }); // 十六进制
+								infoList.add(new String[] { "payload01 - payload - payload Transform Num",
+										getSubArr2Str(hex, 94, 1) });
+								infoList.add(new String[] { "payload01 - payload - payload Transform ID",
+										getSubArr2Str(hex, 95, 1) });
+								infoList.add(new String[] { "payload01 - payload - payload reserved02",
+										getSubArr2Str(hex, 96, 2) });
+								infoList.add(new String[] { "payload01 - payload - payload IKE Attribute life-type",
+										getSubArr2Str(hex, 98, 4) }); // life type
+								infoList.add(new String[] { "payload01 - payload - payload IKE Attribute life-duration",
+										getSubArr2Str(hex, 106, 4) }); // life duration
+								// 加密算法
+								/**
+								 * // 加密算法 定义编号 #define ENC_DES_CBC 1 #define ENC_IDEA_CBC 2 #define
+								 * ENC_BLOWFISH_CBC 3 #define ENC_RC5_R16_B64_CBC 4 #define ENC_3DES_CBC 5
+								 * #define ENC_CAST_CBC 6 #define ENC_AES_CBC 7 #define ENC_CAMELLIA_CBC 8
+								 * #define ENC_SM4_CBC_DEPRECATED 127 #define ENC_SM1_CBC 128 #define
+								 * ENC_SM4_CBC 129 #define SANGFOR_DES 111
+								 */
+								String encrypType = getSubArr2Str(hex, 110, 4);
+								String encrypName = "";
+								if (encrypType.equals("80010005")) {
+									encrypName = "3DES-CBC";
+								} else if (encrypType.equals("80010001")) {
+									encrypName = "IDEA-CBC";
+								} else if (encrypType.equals("80010002")) {
+									encrypName = "DES-CBC";
+								} else if (encrypType.equals("80010007")) {
+									encrypName = "AES-CBC";
+								} else if (encrypType.equals("8001007f")) {
+									encrypName = "SM4-CBC (DEPRECATED)";
+								} else if (encrypType.equals("80010080")) {
+									encrypName = "SM1-CBC";
+								} else if (encrypType.equals("80010081")) {
+									encrypName = "SM4-CBC";
+								} else if (encrypType.equals("8001006f")) {
+									encrypName = "SANGFOR_DES";
+								}
+								infoList.add(new String[] {
+										"payload01 - payload - payload IKE Attribute Encryption-Algorithm",
+										encrypName });
+								// 哈希算法
+								/**
+								 * // hash 定义编号 #define HMAC_MD5 1 #define HMAC_SHA 2 #define HMAC_TIGER 3
+								 * #define HMAC_SHA2_256 4 #define HMAC_SHA2_384 5 #define HMAC_SHA2_512 6
+								 * #define HMAC_SM3 20
+								 * 
+								 */
+								String hashType = getSubArr2Str(hex, 114, 4);
+								String hashName = "";
+								if (hashType.equals("80020001")) {
+									hashName = "MD5";
+								} else if (hashType.equals("80020002")) {
+									hashName = "SHA";
+								} else if (hashType.equals("80020003")) {
+									hashName = "TIGER";
+								} else if (hashType.equals("80020004")) {
+									hashName = "SHA2_256";
+								} else if (hashType.equals("80020005")) {
+									hashName = "SHA2_384";
+								} else if (hashType.equals("80020006")) {
+									hashName = "SHA2_512";
+								} else if (hashType.equals("80020014")) {
+									hashName = "SM3";
+								}
+								infoList.add(new String[] {
+										"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName });
+
 							}
-							else if(encrypType.equals("80010001")) {
-								encrypName = "IDEA-CBC";
-							}
-							else if(encrypType.equals("80010002")) {
-								encrypName = "DES-CBC";
-							}
-							else if(encrypType.equals("80010007")) {
-								encrypName = "AES-CBC";
-							}
-							else if(encrypType.equals("8001007f")) {
-								encrypName = "SM4-CBC (DEPRECATED)";
-							}
-							else if(encrypType.equals("80010080")) {
-								encrypName = "SM1-CBC";
-							}
-							else if(encrypType.equals("80010081")) {
-								encrypName = "SM4-CBC";
-							}
-							else if(encrypType.equals("8001006f")) {
-								encrypName = "SANGFOR_DES";
-							}
-							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Encryption-Algorithm", encrypName});
-							// 哈希算法
-							/**
-							 	// hash 定义编号
-								#define HMAC_MD5        1
-								#define HMAC_SHA        2
-								#define HMAC_TIGER      3
-								#define HMAC_SHA2_256   4
-								#define HMAC_SHA2_384   5
-								#define HMAC_SHA2_512   6
-								#define HMAC_SM3        20
-							 * 
-							 * */
-							String hashType = getSubArr2Str(hex,114, 4);
-							String hashName = "";
-							if(hashType.equals("80020001")) {
-								hashName = "MD5";
-							}
-							else if(hashType.equals("80020002")) {
-								hashName = "SHA";
-							}
-							else if(hashType.equals("80020003")) {
-								hashName = "TIGER";
-							}
-							else if(hashType.equals("80020004")) {
-								hashName = "SHA2_256";
-							}
-							else if(hashType.equals("80020005")) {
-								hashName = "SHA2_384";
-							}
-							else if(hashType.equals("80020006")) {
-								hashName = "SHA2_512";
-							}
-							else if(hashType.equals("80020014")) {
-								hashName = "SM3";
-							}
-							infoList.add(new String[]{"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName});
-							
+							packetInfoProperty.setInfoList(infoList);
 						}
-						packetInfoProperty.setInfoList(infoList);
-					}
+					} catch (ArrayIndexOutOfBoundsException ignore) {}
 				} else if (packet.contains(TcpPacket.class)) {
 					TcpPPacket tcpPPacket = new TcpPPacket();
 					tcpPPacket.Parse(packet);

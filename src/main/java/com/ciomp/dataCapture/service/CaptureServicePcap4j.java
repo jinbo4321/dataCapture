@@ -699,10 +699,13 @@ public class CaptureServicePcap4j {
 			executorService.submit(() -> {
 				int num = 0;
 				PcapPacket packet;
+				BpfProgram bpfProgram;
+				PacketProperty packetProperty;
+				PacketInfoProperty packetInfoProperty;
 				while (true) {
 					if (moreFilterExpression.equals("")) {
 						try {
-							BpfProgram bpfProgram = onlineHandle.compileFilter(filterExpression,
+							bpfProgram = onlineHandle.compileFilter(filterExpression,
 									BpfProgram.BpfCompileMode.OPTIMIZE,
 									(Inet4Address) InetAddress.getByName("255.255.255.255"));
 							packet = onlineHandle.getNextPacketEx();
@@ -711,8 +714,8 @@ public class CaptureServicePcap4j {
 							num++;
 							if (bpfProgram.applyFilter(packet)) {
 								// 对符合过滤器的包进行处理
-								PacketProperty packetProperty = PacketHandle.Pipeline(packet); // 处理 packet 数据
-								PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+								packetProperty = PacketHandle.Pipeline(packet); // 处理 packet 数据
+								packetInfoProperty = packetProperty.getInfo();
 								packetInfoProperty.setNo(num);
 								updateValue(packetProperty);
 							}
@@ -730,8 +733,8 @@ public class CaptureServicePcap4j {
 							dumper.dump(packet);
 							num++;
 							// 对符合过滤器的包进行处理
-							PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-							PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+							packetProperty = PacketHandle.Pipeline(packet);
+							packetInfoProperty = packetProperty.getInfo();
 							packetInfoProperty.setNo(num);
 							if (packetInfoProperty.getProtocol().equalsIgnoreCase(moreFilterExpression)) { // equalsIgnoreCase对比忽略大小写
 								updateValue(packetProperty);
@@ -784,11 +787,9 @@ public class CaptureServicePcap4j {
 
 	public class DoOfflineCap extends Thread {
 		String path;
-
 		public DoOfflineCap() {
 			path = Objects.requireNonNullElse(openedFilePath, dumperFilePath);
 		}
-
 		@Override
 		public void run() {
 			// 清空列表
@@ -798,19 +799,22 @@ public class CaptureServicePcap4j {
 			int num = 0;
 			try {
 				PcapHandle offlineHandle = Pcaps.openOffline(path);
+				PcapPacket packet;
+				BpfProgram bpfProgram;
+				PacketProperty packetProperty;
+				PacketInfoProperty packetInfoProperty;
 				while (true) {
-					PcapPacket packet;
 					if (moreFilterExpression.equals("")) {
 						try {
-							BpfProgram bpfProgram = offlineHandle.compileFilter(filterExpression,
+							bpfProgram = offlineHandle.compileFilter(filterExpression,
 									BpfProgram.BpfCompileMode.OPTIMIZE,
 									(Inet4Address) InetAddress.getByName("255.255.255.255"));
 							packet = offlineHandle.getNextPacketEx();
 							num++;
 							if (bpfProgram.applyFilter(packet)) {
 								// 对符合过滤器的包进行处理
-								PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-								PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+								packetProperty = PacketHandle.Pipeline(packet);
+								packetInfoProperty = packetProperty.getInfo();
 								packetInfoProperty.setNo(num);
 								updateValue(packetProperty);
 							}
@@ -831,8 +835,8 @@ public class CaptureServicePcap4j {
 							packet = offlineHandle.getNextPacketEx();
 							num++;
 							// 对符合过滤器的包进行处理
-							PacketProperty packetProperty = PacketHandle.Pipeline(packet);
-							PacketInfoProperty packetInfoProperty = packetProperty.getInfo();
+							packetProperty = PacketHandle.Pipeline(packet);
+							packetInfoProperty = packetProperty.getInfo();
 							packetInfoProperty.setNo(num);
 							if (packetInfoProperty.getProtocol().equalsIgnoreCase(moreFilterExpression)) { // equalsIgnoreCase对比忽略大小写
 								updateValue(packetProperty);
