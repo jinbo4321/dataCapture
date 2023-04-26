@@ -1122,7 +1122,7 @@ public class RandomnessDialog extends JDialog {
 
 					FileWriter writerresult = new FileWriter(resultFileName);
 					for (int i = 0; i < rs.length; i++) {
-						writerresult.write(rs[i][0] + "\t" + rs[i][1] + "\t" + P_T[i]);
+						writerresult.write(rs[i][0] + "\t" + rs[i][1] + "\t" + P_T[i] + "\r");
 					}
 					writerresult.flush();
 					writerresult.close();
