@@ -771,6 +771,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		panel_3.setLayout(new BorderLayout(0, 0));
 
 		deviceTypeComboBox = new JComboBox<>();
+		deviceTypeComboBox.setPreferredSize(new Dimension(140, 23));
 		deviceTypeComboBox.addItem("--请选择--");
 		deviceTypeComboBox.addItem("wired");
 		deviceTypeComboBox.addItem("wireless");

@@ -515,6 +515,7 @@ public class RandomnessDialog extends JDialog {
 				if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
 					filepath = fileChooser.getSelectedFile().getAbsolutePath(); // 获取文件路径
 					fileDir = fileChooser.getSelectedFile().getParent(); // 获取文件名
+					textField.setText(filepath);
 				}
 			}
 		});
@@ -855,8 +856,8 @@ public class RandomnessDialog extends JDialog {
 					if (!testRun.isInterrupted()) {
 						testRun.interrupt();
 						isInterrupted = true;
-						dispose();
 					}
+					dispose();
 				}
 			}
 		});
