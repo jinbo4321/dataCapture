@@ -73,6 +73,7 @@ import com.ciomp.dataCapture.service.CaptureServicePcap4j;
 import com.ciomp.dataCapture.service.DevicesServicePcap4j;
 import com.ciomp.dataCapture.ui.renderer.DevicesTableRenderer;
 import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
+import com.ciomp.dataCapture.utils.LookAndFeelUtil;
 
 public class MainFrame extends JFrame implements ActionListener {
 	@Serial
@@ -399,10 +400,10 @@ public class MainFrame extends JFrame implements ActionListener {
 		fileMenu.add(saveItem);
 
 		fileUploadItem.setBorder(null);
-		fileUploadItem.setActionCommand("上传(L)");
+		fileUploadItem.setActionCommand("上传(O)");
 		fileMenu.add(fileUploadItem);
 		fileUploadItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
-		fileUploadItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK));
+		fileUploadItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
 
 		JSeparator separator = new JSeparator();
 		separator.setForeground(Color.GRAY);
@@ -425,7 +426,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		clearItem.setFont(new Font("微软雅黑", Font.PLAIN, 12));
 		clearItem.setActionCommand("清空(R)");
 		settingsMenu.add(clearItem);
-
+		
+		settingsMenu.add(new LookAndFeelUtil().createLookAndFeelMenu());
+		
 		analysisMenu.setActionCommand("分析(A)");
 		analysisMenu.setBorder(null);
 		analysisMenu.setBackground(new Color(250, 250, 250, 0));
@@ -1610,9 +1613,9 @@ public class MainFrame extends JFrame implements ActionListener {
 		} else if (obj == randomnessButton) {
 			// 选择文件
 			JFileChooser fileChooser = new JFileChooser();
+			fileChooser.setDialogTitle("打开十六进制数据.dat文件");
 			fileChooser.setCurrentDirectory(currentDir);
 			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
-			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
 			if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
 				String filePath = fileChooser.getSelectedFile().getAbsolutePath();	// 获取文件路径
 				String fileDir = fileChooser.getSelectedFile().getParent();	// 获取文件名
@@ -1649,6 +1652,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		try {
 			JFileChooser fileChooser = new JFileChooser();
 			fileChooser.setCurrentDirectory(currentDir);
+			fileChooser.setDialogTitle("打开文件并导出ESP数据");
 			fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG")); // win + ; 是表情❤❤❤❤㎎㏄₤₨㎡₯⇱◐◉▱∰∰√

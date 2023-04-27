@@ -119,10 +119,7 @@ public class Main extends JWindow{
 	
 	public static void main(String[]  args) {
 		try {
-//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsLookAndFeel";	// Windows风格
-//			String lookAndFeel = "com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel";	// Windows Classic风格
-//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
-			String lookAndFeel = UIManager.getSystemLookAndFeelClassName();	// 当前系统的风格
+			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
 			UIManager.setLookAndFeel(lookAndFeel);
 
 		} catch (ClassNotFoundException e) {
@@ -136,16 +133,6 @@ public class Main extends JWindow{
 		} catch (UnsupportedLookAndFeelException e) {
 			e.printStackTrace();	// TODO Auto-generated catch block
 		}
-		
-		/**
-		// Nimbus 使用 Java 2D 矢量图形来绘制用户界面 (UI)，而不是静态位图，因此可以在任何分辨率下清晰地呈现 UI。
-		try {
-			UIManager.setLookAndFeel( new NimbusLookAndFeel() );
-		} catch (UnsupportedLookAndFeelException e) {
-			e.printStackTrace();	// TODO Auto-generated catch block
-		}
-		*/
-		
 		new Main();
 	}
 }
