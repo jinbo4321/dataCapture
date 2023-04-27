@@ -1,6 +1,5 @@
 package com.ciomp.dataCapture.pcap4jExtractor;
 
-import java.util.HashMap;
 import java.util.List;
 
 public interface ModelAccessor {
