@@ -1311,8 +1311,8 @@ public class MainFrame extends JFrame implements ActionListener {
 				int selectedRow = packetTable.getSelectedRow();
 				if (selectedRow != -1) {
 					packetDetailArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));
-					packetDetailArea
-							.setText(captureService.getPacketDetail(selectedRow, packetDisplayStyle).toString());
+					Integer rowNum = Integer.valueOf(packetTable.getModel().getValueAt(selectedRow, 0).toString());
+					packetDetailArea.setText(captureService.getPacketDetail(rowNum, packetDisplayStyle).toString());
 					packetDetailArea.repaint();
 
 					packetHexArea.setFont(new java.awt.Font("Courier New", Font.BOLD, 14));

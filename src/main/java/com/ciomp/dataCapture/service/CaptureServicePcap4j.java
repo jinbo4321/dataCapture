@@ -357,7 +357,6 @@ public class CaptureServicePcap4j {
 						readDetailHandle.close();
 						return packetDetailStr;
 					}
-					num++;
 				} catch (EOFException e) {
 					try {
 						readDetailHandle.breakLoop();
@@ -369,6 +368,7 @@ public class CaptureServicePcap4j {
 				} catch (TimeoutException | NotOpenException | UnknownHostException ignored) {
 					return new StringBuilder("");
 				}
+				num++;
 			}
 		} catch (PcapNativeException e) {
 			return new StringBuilder("");
@@ -432,7 +432,6 @@ public class CaptureServicePcap4j {
 				String[] array = iterator.next();
 				packetDetailStr.append(" \t").append(array[0]).append(" : ");
 				packetDetailStr.append(" \t").append(array[1]).append("\n");
-				System.out.println(array[0] + "----" + array[1]);
 			}
 		} catch (JsonProcessingException e) {
 			e.printStackTrace();
