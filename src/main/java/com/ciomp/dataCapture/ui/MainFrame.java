@@ -1483,7 +1483,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP"));
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CAP files (*.CAP)", "CAP"));
 			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("PCAPNG files (*.PCAPNG)", "PCAPNG"));
-			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细
+//			fileChooser.getActionMap().get("viewTypeDetails").actionPerformed(null); // viewTypeDetails 展示列表详细，  CDE/Motif界面风格不可用
 			if (fileChooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
 				// enable button
 				clearButton.setEnabled(true);
