@@ -17,7 +17,7 @@ public class LongestRunOfOnesInABlock {
             return new double[]{-1, -1};
         }
         int m = param_m;
-        int K = 6;
+        int K = 6;	// 初始化为6
         if(m == 8) {
         	K = 3;
         	pi = new double[]{0.2148, 0.3672, 0.2305, 0.1875};
@@ -82,9 +82,9 @@ public class LongestRunOfOnesInABlock {
         }
 
         for (int i = 0; i < K+1; i++) {
-            V += (v[i] - N * pi[i]) * (v[i] - N * pi[i]) / (N * pi[i]);
+            V += Math.pow((v[i] - N * pi[i]), 2) / (N * pi[i]);
         }
-        P = Utils.igamc(3, V / 2.0);
+        P = Utils.igamc(K / 2.0, V / 2.0);
         Q = P;
         return new double[]{P, Q};
     }
