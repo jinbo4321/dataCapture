@@ -31,7 +31,6 @@ import com.ciomp.dataCapture.pcap4jExtractor.protocols.TcpPPacket;
 import com.ciomp.dataCapture.pcap4jExtractor.protocols.UdpPPacket;
 
 public class PacketHandle {
-	
 	/**
 		// 加密算法 定义编号
 	 	#define ENC_DES_CBC             1
@@ -42,10 +41,10 @@ public class PacketHandle {
 		#define ENC_CAST_CBC            6
 		#define ENC_AES_CBC             7
 		#define ENC_CAMELLIA_CBC        8
+		#define SANGFOR_DES             111
 		#define ENC_SM4_CBC_DEPRECATED  127
 		#define ENC_SM1_CBC             128
 		#define ENC_SM4_CBC             129
-		#define SANGFOR_DES             111
 		static const value_string ike_attr_enc_algo[] = {
 		  { 0,                          "RESERVED" },
 		  { ENC_DES_CBC,                "DES-CBC" },
@@ -105,8 +104,7 @@ public class PacketHandle {
 			packetProperty.displayColors = new DisplayColors(
 		            new Color(0xFC5D41),
 		            new Color(0xFF8570),
-		            new Color(0xFD6E55)
-				);
+		            new Color(0xFD6E55));
 
 			packetHeaderProperty.getHeader().add(ethernetPPacket);
 			
@@ -133,7 +131,6 @@ public class PacketHandle {
 				packetInfoProperty.setDst(ipv4PPacket.getDstAddr());
 				packetInfoProperty.setProtocol("IPv4");
 				packetInfoProperty.setInfo(ipv4PPacket.description());
-
 				packetHeaderProperty.getHeader().add(ipv4PPacket);
 				
 				if(getSubArr2Str(hex, 23, 1).equals("32")) {
@@ -159,7 +156,8 @@ public class PacketHandle {
 						if (hex[59].equals("10") && hex[34].equals("01") && hex[35].equals("f4") && hex[36].equals("01")
 								&& hex[37].equals("f4")) {
 							packetInfoProperty.setProtocol("ISAKMP");
-							packetProperty.displayColors = new DisplayColors(new Color(0x70A4FF), // selected color
+							packetProperty.displayColors = new DisplayColors(
+									new Color(0x70A4FF), // selected color
 									new Color(0x70E0FF), // unselected color
 									new Color(0x70C1FF) // hovered color
 							);
@@ -223,6 +221,7 @@ public class PacketHandle {
 										getSubArr2Str(hex, 98, 4) }); // life type
 								infoList.add(new String[] { "payload01 - payload - payload IKE Attribute life-duration",
 										getSubArr2Str(hex, 106, 4) }); // life duration
+								
 								// 加密算法
 								/**
 								 * // 加密算法 定义编号 
@@ -231,34 +230,45 @@ public class PacketHandle {
 								 * #define ENC_BLOWFISH_CBC 3 
 								 * #define ENC_RC5_R16_B64_CBC 4 
 								 * #define ENC_3DES_CBC 5
-								 * #define ENC_CAST_CBC 6 #define ENC_AES_CBC 7 
+								 * #define ENC_CAST_CBC 6 
+								 * #define ENC_AES_CBC 7 
 								 * #define ENC_CAMELLIA_CBC 8
+								 * #define SANGFOR_DES 111
 								 * #define ENC_SM4_CBC_DEPRECATED 127 
 								 * #define ENC_SM1_CBC 128 
-								 * #define ENC_SM4_CBC 129 #define SANGFOR_DES 111
+								 * #define ENC_SM4_CBC 129 
 								 */
 								String encrypType = getSubArr2Str(hex, 110, 4);
 								String encrypName = "";
-								if (encrypType.equals("80010005")) {
-									encrypName = "3DES-CBC";
-								} else if (encrypType.equals("80010001")) {
-									encrypName = "IDEA-CBC";
-								} else if (encrypType.equals("80010002")) {
+								if (encrypType.equals("80010001")) {
 									encrypName = "DES-CBC";
+								} else if (encrypType.equals("80010002")) {
+									encrypName = "IDEA-CBC";
+								} else if (encrypType.equals("80010003")) {
+									encrypName = "BLOWFISH-CBC";
+								} else if (encrypType.equals("80010004")) {
+									encrypName = "RC5-R16-B64-CBC";
+								} else if (encrypType.equals("80010005")) {
+									encrypName = "3DES-CBC";
+								} else if (encrypType.equals("80010006")) {
+									encrypName = "CAST-CBC";
 								} else if (encrypType.equals("80010007")) {
 									encrypName = "AES-CBC";
+								} else if (encrypType.equals("80010008")) {
+									encrypName = "CAMELLIA-CBC";
+								} else if (encrypType.equals("8001006f")) {
+									encrypName = "SANGFOR_DES";
 								} else if (encrypType.equals("8001007f")) {
 									encrypName = "SM4-CBC (DEPRECATED)";
 								} else if (encrypType.equals("80010080")) {
 									encrypName = "SM1-CBC";
 								} else if (encrypType.equals("80010081")) {
 									encrypName = "SM4-CBC";
-								} else if (encrypType.equals("8001006f")) {
-									encrypName = "SANGFOR_DES";
-								}
+								} 
 								infoList.add(new String[] {
 										"payload01 - payload - payload IKE Attribute Encryption-Algorithm",
 										encrypName });
+								
 								// 哈希算法
 								/**
 								 * // hash 定义编号 

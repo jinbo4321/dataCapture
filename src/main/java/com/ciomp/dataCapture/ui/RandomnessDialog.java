@@ -6,10 +6,17 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
+import java.awt.Shape;
 import java.awt.SystemColor;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextLayout;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -33,6 +40,7 @@ import javax.swing.JProgressBar;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
 import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicProgressBarUI;
 
@@ -199,6 +207,13 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel__param10 = new JLabel("Q");
 
 	private JComboBox<String> sampleLenComboBox;
+	private final JLabel lblNewLabel_mean_pass = new JLabel("（密文强度）平均通过率X");
+	private JTextField textField_p_pass;
+	private final JTextField textField_q_pass = new JTextField();
+	private final JTextField textField_mean_pass = new JTextField();
+	private final JLabel lblNewLabel_p_pass_1 = new JLabel("P值通过项数 / P值检测项数");
+	private final JLabel lblNewLabel_q_pass_1 = new JLabel("Q值通过项数 / Q值检测项数");
+	private final JLabel lblNewLabel_mean_pass_1 = new JLabel("(P值通过率 + Q值通过率)/2");
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
@@ -225,7 +240,7 @@ public class RandomnessDialog extends JDialog {
 	}
 
 	private void jbInit() throws Exception {
-		this.setSize(new Dimension(620, 628));
+		this.setSize(new Dimension(620, 672));
 		
 		testRun.interrupt();
 
@@ -482,7 +497,7 @@ public class RandomnessDialog extends JDialog {
 		progressBar.setModel(model);
 		progressBar.setStringPainted(true);
 		progressBar.setForeground(Color.BLUE);
-		progressBar.setBounds(10, 601, 480, 20);
+		progressBar.setBounds(10, 620, 208, 20);
 		progressBar.setBackground(Color.CYAN.brighter());
 		progressBar.setUI(new BasicProgressBarUI() {
 			@Override
@@ -498,7 +513,7 @@ public class RandomnessDialog extends JDialog {
 		getContentPane().add(progressBar);
 
 		startButton = new JButton("开始检测");
-		startButton.setBounds(10, 568, 93, 23);
+		startButton.setBounds(10, 593, 93, 23);
 		getContentPane().add(startButton);
 		startButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -526,7 +541,7 @@ public class RandomnessDialog extends JDialog {
 		});
 
 		stopButton = new JButton("停止");
-		stopButton.setBounds(114, 568, 93, 23);
+		stopButton.setBounds(125, 593, 93, 23);
 		getContentPane().add(stopButton);
 		stopButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -902,6 +917,147 @@ public class RandomnessDialog extends JDialog {
 		sampleLenComboBox.addItem("100 000 000比特");
 		sampleLenComboBox.setSelectedIndex(1);;
 		getContentPane().add(sampleLenComboBox);
+		
+		JLabel lblNewLabel_p_pass = new JLabel("P 值通过率");
+		lblNewLabel_p_pass.setFont(new Font("黑体", Font.BOLD, 12));
+		lblNewLabel_p_pass.setHorizontalAlignment(SwingConstants.RIGHT);
+		lblNewLabel_p_pass.setForeground(new Color(0, 139, 139));
+		lblNewLabel_p_pass.setBorder(null);
+		lblNewLabel_p_pass.setBounds(220, 594, 109, 20);
+		getContentPane().add(lblNewLabel_p_pass);
+		lblNewLabel_p_pass.addMouseListener(new MouseAdapter() {
+	    	private JFrame frame;
+	    	private FontRenderContext FRC = new FontRenderContext(null, true, true);
+	    	private Font FONT = new Font(Font.SERIF, Font.BOLD, 50);
+			@Override
+			public void mousePressed(MouseEvent e) {
+		          frame = new JFrame();
+		          frame.setUndecorated(true);
+		          frame.setAlwaysOnTop(true);
+		          frame.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
+		          frame.getContentPane().setBackground(Color.BLACK);
+		          frame.pack();
+		          String str = "P值通过率 = P值通过项数 / P值检测数";
+		          TextLayout tl = new TextLayout(str, FONT, FRC);
+		          Rectangle2D b = tl.getBounds();
+		          Shape shape = tl.getOutline(AffineTransform.getTranslateInstance(-b.getX(), -b.getY()));
+		          frame.setBounds(shape.getBounds());
+		          frame.setShape(shape); // JDK 1.7.0
+		          frame.setLocationRelativeTo(lblNewLabel_p_pass.getRootPane());
+		          frame.setVisible(true);
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				frame.dispose();
+			}
+		});
+		
+		JLabel lblNewLabel_q_pass = new JLabel("Q 值通过率");
+		lblNewLabel_q_pass.setFont(new Font("黑体", Font.BOLD, 12));
+		lblNewLabel_q_pass.setHorizontalAlignment(SwingConstants.RIGHT);
+		lblNewLabel_q_pass.setForeground(new Color(0, 139, 139));
+		lblNewLabel_q_pass.setBorder(null);
+		lblNewLabel_q_pass.setBounds(220, 620, 109, 20);
+		getContentPane().add(lblNewLabel_q_pass);
+		lblNewLabel_q_pass.addMouseListener(new MouseAdapter() {
+	    	private JFrame frame;
+	    	private FontRenderContext FRC = new FontRenderContext(null, true, true);
+	    	private Font FONT = new Font(Font.SERIF, Font.BOLD, 50);
+			@Override
+			public void mousePressed(MouseEvent e) {
+		          frame = new JFrame();
+		          frame.setUndecorated(true);
+		          frame.setAlwaysOnTop(true);
+		          frame.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
+		          frame.getContentPane().setBackground(Color.BLACK);
+		          frame.pack();
+		          String str = "Q分布均匀性通过率 = Q值通过项数 / 值检测项数";
+		          TextLayout tl = new TextLayout(str, FONT, FRC);
+		          Rectangle2D b = tl.getBounds();
+		          Shape shape = tl.getOutline(AffineTransform.getTranslateInstance(-b.getX(), -b.getY()));
+		          frame.setBounds(shape.getBounds());
+		          frame.setShape(shape); // JDK 1.7.0
+		          frame.setLocationRelativeTo(lblNewLabel_p_pass.getRootPane());
+		          frame.setVisible(true);
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				frame.dispose();
+			}
+		});
+		
+		lblNewLabel_mean_pass.setFont(new Font("黑体", Font.BOLD, 12));
+		lblNewLabel_mean_pass.setHorizontalAlignment(SwingConstants.RIGHT);
+		lblNewLabel_mean_pass.setForeground(new Color(0, 139, 139));
+		lblNewLabel_mean_pass.setBorder(null);
+		lblNewLabel_mean_pass.setBounds(180, 645, 150, 20);
+		getContentPane().add(lblNewLabel_mean_pass);
+		lblNewLabel_mean_pass.addMouseListener(new MouseAdapter() {
+	    	private JFrame frame;
+	    	private FontRenderContext FRC = new FontRenderContext(null, true, true);
+	    	private Font FONT = new Font(Font.SERIF, Font.BOLD, 50);
+			@Override
+			public void mousePressed(MouseEvent e) {
+		          frame = new JFrame();
+		          frame.setUndecorated(true);
+		          frame.setAlwaysOnTop(true);
+		          frame.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
+		          frame.getContentPane().setBackground(Color.BLACK);
+		          frame.pack();
+		          String str = "平均通过率X = (P值通过率 + Q分布均性通过率)/2";
+		          TextLayout tl = new TextLayout(str, FONT, FRC);
+		          Rectangle2D b = tl.getBounds();
+		          Shape shape = tl.getOutline(AffineTransform.getTranslateInstance(-b.getX(), -b.getY()));
+		          frame.setBounds(shape.getBounds());
+		          frame.setShape(shape); // JDK 1.7.0
+		          frame.setLocationRelativeTo(lblNewLabel_p_pass.getRootPane());
+		          frame.setVisible(true);
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				frame.dispose();
+			}
+		});
+		
+		textField_p_pass = new JTextField();
+		textField_p_pass.setEditable(false);
+		textField_p_pass.setColumns(10);
+		textField_p_pass.setBounds(331, 593, 85, 21);
+		getContentPane().add(textField_p_pass);
+		textField_q_pass.setEditable(false);
+		textField_q_pass.setColumns(10);
+		textField_q_pass.setBounds(331, 619, 85, 21);
+		
+		getContentPane().add(textField_q_pass);
+		textField_mean_pass.setEditable(false);
+		textField_mean_pass.setColumns(10);
+		textField_mean_pass.setBounds(332, 644, 84, 21);
+		getContentPane().add(textField_mean_pass);
+		
+		lblNewLabel_p_pass_1.setHorizontalAlignment(SwingConstants.LEFT);
+		lblNewLabel_p_pass_1.setForeground(new Color(0, 0, 0));
+		lblNewLabel_p_pass_1.setFont(new Font("黑体", Font.PLAIN, 10));
+		lblNewLabel_p_pass_1.setBorder(null);
+		lblNewLabel_p_pass_1.setBounds(425, 593, 140, 20);
+		
+		getContentPane().add(lblNewLabel_p_pass_1);
+		lblNewLabel_q_pass_1.setHorizontalAlignment(SwingConstants.LEFT);
+		lblNewLabel_q_pass_1.setForeground(new Color(0, 0, 0));
+		lblNewLabel_q_pass_1.setFont(new Font("黑体", Font.PLAIN, 10));
+		lblNewLabel_q_pass_1.setBorder(null);
+		lblNewLabel_q_pass_1.setBounds(425, 619, 140, 20);
+		
+		getContentPane().add(lblNewLabel_q_pass_1);
+		lblNewLabel_mean_pass_1.setHorizontalAlignment(SwingConstants.LEFT);
+		lblNewLabel_mean_pass_1.setForeground(new Color(0, 0, 0));
+		lblNewLabel_mean_pass_1.setFont(new Font("黑体", Font.PLAIN, 10));
+		lblNewLabel_mean_pass_1.setBorder(null);
+		lblNewLabel_mean_pass_1.setBounds(420, 645, 178, 20);
+		
+		getContentPane().add(lblNewLabel_mean_pass_1);
 		sampleLenComboBox.addItemListener(e -> {
 			if (e.getStateChange() == ItemEvent.SELECTED) {
 				if (e.getItem().toString().equals("20 000比特")) {
@@ -999,12 +1155,8 @@ public class RandomnessDialog extends JDialog {
 			int param_L = Integer.valueOf(textField_param09.getText().equals("") ? "0" : textField_param09.getText());
 			int param_Q = Integer.valueOf(textField_param10.getText().equals("") ? "0" : textField_param10.getText());
 
-			textField_4.setText(String.valueOf(Utils.rate_of_pass(sampleCount, threshold)));
-
-			System.out.println(threshold);
-			System.out.println(binFileName);
-			System.out.println(sampleCount);
-			System.out.println(bitLen);
+			Double pass_count_threshold = Utils.rate_of_pass(sampleCount, threshold);
+			textField_4.setText(String.valueOf(pass_count_threshold));
 
 			progressBar.setMinimum(0);
 			progressBar.setMaximum(sampleCount * 16);
@@ -1082,20 +1234,28 @@ public class RandomnessDialog extends JDialog {
 							testResult[15][i] = DiscreteFourierTransformTest.run(ibuf);
 						ibuf.clear();
 						for (int k = 0; k < 16; k++) {
-							System.out.println(testResult[k][i][0] + "\t" + testResult[k][i][1]);
+//							System.out.println(testResult[k][i][0] + "\t" + testResult[k][i][1]);
 							if (testResult[k][i][0] >= threshold) {
 								rs[k][0]++;
 							}
 							progressBar.setString(String.valueOf((i * 16 + k + 1) * 100 / (sampleCount * 16)) + "%");
 							progressBar.setValue(i * 16 + k + 1);
 						}
-						System.out.println("----------------------------------------");
+//						System.out.println("----------------------------------------");
 					} else
 						break;
 				}
 				if (!isInterrupted) {
 
 					progressBar.setString("正在进行分析...");
+					double p_pass_rate;
+					double q_pass_rate;
+					double mean_pass_rate;
+					
+					int sum_p = 0;
+					int sum_q = 0;
+					int p_count = 0;
+					int q_count = 0;
 
 					// 计算F值
 					for (int i = 0; i < 16; i++) {
@@ -1134,6 +1294,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t01.setText(String.valueOf(rs[0][0]));
 						textField_tt01.setText(String.valueOf(P_T[0]));
 						textField_ttt01.setText(String.valueOf(rs[0][1] > 0));
+						if(rs[0][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[0][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t01.setText("-");
 						textField_tt01.setText("-");
@@ -1143,6 +1309,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t02.setText(String.valueOf(rs[1][0]));
 						textField_tt02.setText(String.valueOf(P_T[1]));
 						textField_ttt02.setText(String.valueOf(rs[1][1] > 0));
+						if(rs[1][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[2][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t02.setText("-");
 						textField_tt02.setText("-");
@@ -1152,6 +1324,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t03.setText(String.valueOf(rs[2][0]));
 						textField_tt03.setText(String.valueOf(P_T[2]));
 						textField_ttt03.setText(String.valueOf(rs[2][1] > 0));
+						if(rs[2][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[2][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t03.setText("-");
 						textField_tt03.setText("-");
@@ -1161,6 +1339,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t04.setText(String.valueOf(rs[3][0]));
 						textField_tt04.setText(String.valueOf(P_T[3]));
 						textField_ttt04.setText(String.valueOf(rs[3][1] > 0));
+						if(rs[3][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[3][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t04.setText("-");
 						textField_tt04.setText("-");
@@ -1170,6 +1354,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t05.setText(String.valueOf(rs[4][0]));
 						textField_tt05.setText(String.valueOf(P_T[4]));
 						textField_ttt05.setText(String.valueOf(rs[4][1] > 0));
+						if(rs[4][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[4][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t05.setText("-");
 						textField_tt05.setText("-");
@@ -1179,6 +1369,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t06.setText(String.valueOf(rs[5][0]));
 						textField_tt06.setText(String.valueOf(P_T[5]));
 						textField_ttt06.setText(String.valueOf(rs[5][1] > 0));
+						if(rs[5][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[5][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t06.setText("-");
 						textField_tt06.setText("-");
@@ -1188,6 +1384,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t07.setText(String.valueOf(rs[6][0]));
 						textField_tt07.setText(String.valueOf(P_T[6]));
 						textField_ttt07.setText(String.valueOf(rs[6][1] > 0));
+						if(rs[6][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[6][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t07.setText("-");
 						textField_tt07.setText("-");
@@ -1197,6 +1399,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t08.setText(String.valueOf(rs[7][0]));
 						textField_tt08.setText(String.valueOf(P_T[7]));
 						textField_ttt08.setText(String.valueOf(rs[7][1] > 0));
+						if(rs[7][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[7][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t08.setText("-");
 						textField_tt08.setText("-");
@@ -1206,6 +1414,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t09.setText(String.valueOf(rs[8][0]));
 						textField_tt09.setText(String.valueOf(P_T[8]));
 						textField_ttt09.setText(String.valueOf(rs[8][1] > 0));
+						if(rs[8][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[8][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t09.setText("-");
 						textField_tt09.setText("-");
@@ -1215,6 +1429,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t10.setText(String.valueOf(rs[9][0]));
 						textField_tt10.setText(String.valueOf(P_T[9]));
 						textField_ttt10.setText(String.valueOf(rs[9][1] > 0));
+						if(rs[9][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[9][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t10.setText("-");
 						textField_tt10.setText("-");
@@ -1224,6 +1444,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t11.setText(String.valueOf(rs[10][0]));
 						textField_tt11.setText(String.valueOf(P_T[10]));
 						textField_ttt11.setText(String.valueOf(rs[10][1] > 0));
+						if(rs[10][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[10][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t11.setText("-");
 						textField_tt11.setText("-");
@@ -1233,6 +1459,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t12.setText(String.valueOf(rs[11][0]));
 						textField_tt12.setText(String.valueOf(P_T[11]));
 						textField_ttt12.setText(String.valueOf(rs[11][1] > 0));
+						if(rs[11][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[11][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t12.setText("-");
 						textField_tt12.setText("-");
@@ -1242,6 +1474,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t13.setText(String.valueOf(rs[12][0]));
 						textField_tt13.setText(String.valueOf(P_T[12]));
 						textField_ttt13.setText(String.valueOf(rs[12][1] > 0));
+						if(rs[12][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[12][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t13.setText("-");
 						textField_tt13.setText("-");
@@ -1251,6 +1489,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t14.setText(String.valueOf(rs[13][0]));
 						textField_tt14.setText(String.valueOf(P_T[13]));
 						textField_ttt14.setText(String.valueOf(rs[13][1] > 0));
+						if(rs[13][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[13][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t14.setText("-");
 						textField_tt14.setText("-");
@@ -1260,6 +1504,12 @@ public class RandomnessDialog extends JDialog {
 						textField_t15.setText(String.valueOf(rs[14][0]));
 						textField_tt15.setText(String.valueOf(P_T[14]));
 						textField_ttt15.setText(String.valueOf(rs[14][1] > 0));
+						if(rs[14][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[14][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t15.setText("-");
 						textField_tt15.setText("-");
@@ -1269,11 +1519,26 @@ public class RandomnessDialog extends JDialog {
 						textField_t16.setText(String.valueOf(rs[15][0]));
 						textField_tt16.setText(String.valueOf(P_T[15]));
 						textField_ttt16.setText(String.valueOf(rs[15][1] > 0));
+						if(rs[15][0] >= pass_count_threshold)
+							sum_p ++;
+						if(rs[15][1] > 0)
+							sum_q ++;
+						p_count++;
+						q_count++;
 					} else {
 						textField_t16.setText("-");
 						textField_tt16.setText("-");
 						textField_ttt16.setText("-");
 					}
+
+					p_pass_rate = sum_p / p_count;
+					q_pass_rate = sum_q / q_count;
+					mean_pass_rate = (p_pass_rate + q_pass_rate) / 2;
+
+					textField_p_pass.setText(String.valueOf(p_pass_rate * 100) + "%");
+					textField_q_pass.setText(String.valueOf(q_pass_rate * 100) + "%");
+					textField_mean_pass.setText(String.valueOf(mean_pass_rate * 100) + "%");
+					
 					testRun.interrupt();
 				}
 			} catch (Exception e) {
@@ -1282,3 +1547,4 @@ public class RandomnessDialog extends JDialog {
 		}
 	}
 }
+
