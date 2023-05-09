@@ -283,6 +283,10 @@ public class PacketHandle {
 								 */
 								String hashType = getSubArr2Str(hex, 114, 4);
 								String hashName = "";
+
+								if(hashType.contains("800e")) {	// ipsec中AES包在 Encryption-Algorithm 和 DES-CBCHash-Algorithm 之间多出 Key-Length
+									hashType = getSubArr2Str(hex, 118, 4);
+								}
 								if (hashType.equals("80020001")) {
 									hashName = "MD5";
 								} else if (hashType.equals("80020002")) {
@@ -298,9 +302,7 @@ public class PacketHandle {
 								} else if (hashType.equals("80020014")) {
 									hashName = "SM3";
 								}
-								infoList.add(new String[] {
-										"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName });
-
+								infoList.add(new String[] {"payload01 - payload - payload IKE Attribute Hash-Algorithm", hashName });
 							}
 							packetInfoProperty.setInfoList(infoList);
 						}
