@@ -8,6 +8,7 @@ import java.awt.Font;
 import java.awt.Point;
 import java.awt.Shape;
 import java.awt.SystemColor;
+import java.awt.Window.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -214,6 +215,7 @@ public class RandomnessDialog extends JDialog {
 	private final JLabel lblNewLabel_p_pass_1 = new JLabel("P值通过项数 / P值检测项数");
 	private final JLabel lblNewLabel_q_pass_1 = new JLabel("Q值通过项数 / Q值检测项数");
 	private final JLabel lblNewLabel_mean_pass_1 = new JLabel("(P值通过率 + Q值通过率)/2");
+	private final JLabel lblNewLabel_result = new JLabel("");
 
 	public RandomnessDialog(JFrame frame, String filepath, String fileDir) {
 		super(frame, true);
@@ -987,7 +989,7 @@ public class RandomnessDialog extends JDialog {
 				frame.dispose();
 			}
 		});
-		
+		lblNewLabel_mean_pass.setToolTipText("<html><body>高强度： 平均通过率 ≥ 85%<br>中等强度： 85 ≥ 平均通过率 ≥ 70%<br>低强度： 70% ≥ 平均通过率</body></html>");
 		lblNewLabel_mean_pass.setFont(new Font("黑体", Font.BOLD, 12));
 		lblNewLabel_mean_pass.setHorizontalAlignment(SwingConstants.RIGHT);
 		lblNewLabel_mean_pass.setForeground(new Color(0, 139, 139));
@@ -1032,6 +1034,7 @@ public class RandomnessDialog extends JDialog {
 		textField_q_pass.setBounds(331, 619, 85, 21);
 		
 		getContentPane().add(textField_q_pass);
+		textField_mean_pass.setToolTipText("<html><body>高强度： 平均通过率 ≥ 85%<br>中等强度： 85 ≥ 平均通过率 ≥ 70%<br>低强度： 70% ≥ 平均通过率</body></html>");
 		textField_mean_pass.setEditable(false);
 		textField_mean_pass.setColumns(10);
 		textField_mean_pass.setBounds(332, 644, 84, 21);
@@ -1051,13 +1054,20 @@ public class RandomnessDialog extends JDialog {
 		lblNewLabel_q_pass_1.setBounds(425, 619, 140, 20);
 		
 		getContentPane().add(lblNewLabel_q_pass_1);
+		lblNewLabel_mean_pass_1.setToolTipText("<html><body>高强度： 平均通过率 ≥ 85%<br>中等强度： 85 ≥ 平均通过率 ≥ 70%<br>低强度： 70% ≥ 平均通过率</body></html>");
 		lblNewLabel_mean_pass_1.setHorizontalAlignment(SwingConstants.LEFT);
 		lblNewLabel_mean_pass_1.setForeground(new Color(0, 0, 0));
 		lblNewLabel_mean_pass_1.setFont(new Font("黑体", Font.PLAIN, 10));
 		lblNewLabel_mean_pass_1.setBorder(null);
-		lblNewLabel_mean_pass_1.setBounds(420, 645, 178, 20);
+		lblNewLabel_mean_pass_1.setBounds(420, 645, 140, 20);
 		
 		getContentPane().add(lblNewLabel_mean_pass_1);
+		lblNewLabel_result.setForeground(Color.RED);
+		lblNewLabel_result.setFont(new Font("宋体", Font.BOLD, 16));
+		lblNewLabel_result.setToolTipText("结果");
+		lblNewLabel_result.setBounds(551, 639, 55, 30);
+		
+		getContentPane().add(lblNewLabel_result);
 		sampleLenComboBox.addItemListener(e -> {
 			if (e.getStateChange() == ItemEvent.SELECTED) {
 				if (e.getItem().toString().equals("20 000比特")) {
@@ -1127,6 +1137,10 @@ public class RandomnessDialog extends JDialog {
 		public void run() {
 			startButton.setEnabled(false);
 			stopButton.setEnabled(true);
+
+			textField_p_pass.setText("");
+			textField_q_pass.setText("");
+			textField_mean_pass.setText("");
 
 			threshold = Double.valueOf(textField_1.getText()); // 显著水平 a
 			threshold_T = Double.valueOf(textField_5.getText()); // 显著水平 a_T
@@ -1248,14 +1262,14 @@ public class RandomnessDialog extends JDialog {
 				if (!isInterrupted) {
 
 					progressBar.setString("正在进行分析...");
-					double p_pass_rate;
-					double q_pass_rate;
-					double mean_pass_rate;
+					double p_pass_rate = 0.0;
+					double q_pass_rate = 0.0;
+					double mean_pass_rate = 0.0;
 					
-					int sum_p = 0;
-					int sum_q = 0;
-					int p_count = 0;
-					int q_count = 0;
+					double sum_p = 0.0;
+					double sum_q = 0.0;
+					double p_count = 0.0;
+					double q_count = 0.0;
 
 					// 计算F值
 					for (int i = 0; i < 16; i++) {
@@ -1539,6 +1553,15 @@ public class RandomnessDialog extends JDialog {
 					textField_q_pass.setText(String.valueOf(q_pass_rate * 100) + "%");
 					textField_mean_pass.setText(String.valueOf(mean_pass_rate * 100) + "%");
 					
+//					lblNewLabel_result
+					if(mean_pass_rate <= 0.7) 
+						lblNewLabel_result.setText("低强度");
+					else if(mean_pass_rate > 0.7 && mean_pass_rate <= 0.85)
+						lblNewLabel_result.setText("中强度");
+					else if(mean_pass_rate > 0.85)
+						lblNewLabel_result.setText("高强度");
+						
+					
 					testRun.interrupt();
 				}
 			} catch (Exception e) {
@@ -1547,4 +1570,3 @@ public class RandomnessDialog extends JDialog {
 		}
 	}
 }
-
