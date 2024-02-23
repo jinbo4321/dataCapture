@@ -322,7 +322,8 @@ public class CaptureServicePcap4j {
 		ColorProperty colorProperty;
 		if (packetProperty != null) {
 			showList.add(packetProperty.displayColors); // PacketTable赋值，PacketInfoProperty为列表字段
-			model.addRow(new Object[] { packetProperty.getInfo().getNo(), packetProperty.getInfo().getTime(),
+			model.addRow(new Object[] { 
+					packetProperty.getInfo().getNo(), packetProperty.getInfo().getTime(),
 					packetProperty.getInfo().getSrc(), packetProperty.getInfo().getDst(),
 					packetProperty.getInfo().getProtocol(), packetProperty.getInfo().getLength(),
 					packetProperty.getInfo().getInfo() });
@@ -547,11 +548,17 @@ public class CaptureServicePcap4j {
 		fileChooser.setFileFilter(new FileNameExtensionFilter("PCAP files (*.PCAP)", "PCAP")); // setFileFilter 设置首选项
 		int option = fileChooser.showSaveDialog(this.mainFrame.contentPanel);
 		if (option == JFileChooser.APPROVE_OPTION) {
+			String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
+			String absolutePath = fileChooser.getSelectedFile().getAbsolutePath();
+	        int lastDotIndex = absolutePath.lastIndexOf("." + ext);
+	        if (lastDotIndex == -1 || lastDotIndex <= absolutePath.lastIndexOf(File.separator)) {
+	            // 文件路径中存在句点，并且句点在最后一个文件分隔符之后
+	        	absolutePath = absolutePath + "." + ext;
+	        }
 			if (FLAG == FRAME_EXITING) {
 				// 终止抓包
 				stopCapture();
-				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
-				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+				dumpToFile(absolutePath); // 转储到文件
 				clearDumper(); // 清空dumper缓存，对加载的文件不做处理
 
 //				Semaphore semaphore1 = new Semaphore(0);
@@ -587,8 +594,7 @@ public class CaptureServicePcap4j {
 				// 退出程序
 				mainFrame.frame.dispose();
 			} else {
-				String ext = ((FileNameExtensionFilter) fileChooser.getFileFilter()).getExtensions()[0]; // 文件扩展名
-				dumpToFile(fileChooser.getSelectedFile().getAbsolutePath() + "." + ext); // 转储到文件
+				dumpToFile(absolutePath); // 转储到文件
 				// 如果触发的是开始按钮，在确定保存后开始执行抓包线程
 				if (isStartButtonTriggered) {
 					doOnlineCap = new DoOnlineCap();
@@ -709,6 +715,7 @@ public class CaptureServicePcap4j {
 									(Inet4Address) InetAddress.getByName("255.255.255.255"));
 							packet = onlineHandle.getNextPacketEx();
 							// 数据载入缓存文件
+							// PcapDumper -> NativeMappings 中的native: 表明这个方法的实现是由本地代码（通常是用 C 或 C++ 编写的）提供的，而不是由 Java 代码实现。在 JNI 中，native 关键字通常用于声明与本地库交互的方法。
 							dumper.dump(packet);
 							num++;
 							if (bpfProgram.applyFilter(packet)) {
@@ -719,9 +726,9 @@ public class CaptureServicePcap4j {
 								updateValue(packetProperty);
 							}
 						} catch (PcapNativeException | UnknownHostException | TimeoutException | EOFException ignored) { // EOF:
-																															// END
-																															// OF
-																															// FILE的缩写，表示流的末尾
+																														 // END
+																														 // OF
+																														 // FILE的缩写，表示流的末尾
 						} catch (NotOpenException e) {
 							break;
 						}

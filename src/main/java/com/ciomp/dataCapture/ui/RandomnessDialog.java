@@ -249,7 +249,6 @@ public class RandomnessDialog extends JDialog {
 		point = frame.getLocation();// 获得主窗体在屏幕的坐标
 		this.setLocation(point.x + frame.getWidth() / 2 - this.getWidth() / 2,
 				point.y + frame.getHeight() / 2 - this.getHeight() / 2);
-		;
 
 		getContentPane().setLayout(null);
 
@@ -1140,6 +1139,7 @@ public class RandomnessDialog extends JDialog {
 			textField_p_pass.setText("");
 			textField_q_pass.setText("");
 			textField_mean_pass.setText("");
+			lblNewLabel_result.setText("");
 
 			threshold = Double.valueOf(textField_1.getText()); // 显著水平 a
 			threshold_T = Double.valueOf(textField_5.getText()); // 显著水平 a_T

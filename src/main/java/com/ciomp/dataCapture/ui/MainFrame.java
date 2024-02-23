@@ -26,7 +26,6 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.File;
-import java.io.Serial;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.util.List;
@@ -76,7 +75,6 @@ import com.ciomp.dataCapture.ui.renderer.PacketTableRenderer;
 import com.ciomp.dataCapture.utils.LookAndFeelUtil;
 
 public class MainFrame extends JFrame implements ActionListener {
-	@Serial
 	private static final long serialVersionUID = 1L;
 
 	public JFrame frame = new JFrame();
@@ -178,7 +176,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/open.png")))
 							.getImage()));
-	private final MyRoundRectButton devicesButton = new MyRoundRectButton("",
+	private final MyRoundRectButton homeButton = new MyRoundRectButton("",
 			new ImageIcon(
 					new ImageIcon(Objects.requireNonNull(this.getClass().getResource("/resources/icons/devs.png")))
 							.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
@@ -290,7 +288,6 @@ public class MainFrame extends JFrame implements ActionListener {
 	 */
 	public MainFrame() {
 		packetTableModel = new DefaultTableModel(columnNames, 0) {
-			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
@@ -483,13 +480,13 @@ public class MainFrame extends JFrame implements ActionListener {
 		uploadButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(uploadButton);
 
-		devicesButton.setToolTipText("设备列表");
-		devicesButton.setMaximumSize(new Dimension(25, 25)); // max控制组件大小
-		devicesButton.setActionCommand("设备列表按钮");
-		devicesButton.setBorder(null);
-		devicesButton.setOpaque(false);
-		devicesButton.setEnabled(false);
-		toolPanel_1_bar.add(devicesButton);
+		homeButton.setToolTipText("设备列表");
+		homeButton.setMaximumSize(new Dimension(25, 25)); // max控制组件大小
+		homeButton.setActionCommand("设备列表按钮");
+		homeButton.setBorder(null);
+		homeButton.setOpaque(false);
+		homeButton.setEnabled(false);
+		toolPanel_1_bar.add(homeButton);
 
 		JSeparator separator_2 = new JSeparator();
 		separator_2.setMaximumSize(new Dimension(6, 0));
@@ -1061,7 +1058,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		splitPane_1.setLeftComponent(packetTableScrollPane);
 
 		packetTable = new JTable() {
-			@Serial
 			private static final long serialVersionUID = 1L;
 			private transient TableTouchScreenHandler handler;
 
@@ -1178,7 +1174,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			}
 		});
 
-		devicesButton.addActionListener(this); // 设备列表按钮devicesButton监听
+		homeButton.addActionListener(this); // 设备列表按钮homeButton监听
 		start_stop_button.addActionListener(this); // 启停按钮start_stop_button监听
 		saveButton.addActionListener(this); // 保存按钮监听，转储到文件
 		uploadButton.addActionListener(this); // 上传按钮监听
@@ -1211,7 +1207,6 @@ public class MainFrame extends JFrame implements ActionListener {
 		// 构造一个 DefaultTableModel，并通过将 data 和 columnNames 传递到 setDataVector 方法来初始化该表。
 		DefaultTableModel devicesTableModel = new DefaultTableModel(getDevicesData(),
 				new Object[] { "网络设备", "设备名称", "数据流" }) {
-			@Serial
 			private static final long serialVersionUID = 1L;
 
 			@Override
@@ -1254,7 +1249,7 @@ public class MainFrame extends JFrame implements ActionListener {
 						statusBarDevName.setText("Dev: " + devicesService.getSelectDevName());
 						// enable button
 						enable(saveButton, scrollEndButton, coloredTableButton, resetButton,
-								zoom_in_button, zoom_out_button, devicesButton);
+								zoom_in_button, zoom_out_button, homeButton);
 					}
 				}
 			}
@@ -1263,14 +1258,14 @@ public class MainFrame extends JFrame implements ActionListener {
 
 	private void enable(MyRoundRectButton saveButton, JButton scrollEndButton,
 			JButton coloredTableButton, MyRoundRectButton resetButton, MyRoundRectButton zoom_in_button,
-			MyRoundRectButton zoom_out_button, MyRoundRectButton devicesButton) {
+			MyRoundRectButton zoom_out_button, MyRoundRectButton homeButton) {
 		saveButton.setEnabled(true);
 		scrollEndButton.setEnabled(true);
 		coloredTableButton.setEnabled(true);
 		resetButton.setEnabled(true);
 		zoom_in_button.setEnabled(true);
 		zoom_out_button.setEnabled(true);
-		devicesButton.setEnabled(true);
+		homeButton.setEnabled(true);
 	}
 
 	/**
@@ -1400,7 +1395,7 @@ public class MainFrame extends JFrame implements ActionListener {
 	// ActionListener类的侦听器
 	public void actionPerformed(ActionEvent e) {
 		Object obj = e.getSource();
-		if (obj == devicesButton) {
+		if (obj == homeButton) {
 			if (captureService.isCapturing) {
 				// 停止抓包
 				captureService.stopCapture();
@@ -1425,7 +1420,7 @@ public class MainFrame extends JFrame implements ActionListener {
 			resetButton.setEnabled(false);
 			zoom_in_button.setEnabled(false);
 			zoom_out_button.setEnabled(false);
-			devicesButton.setEnabled(false);
+			homeButton.setEnabled(false);
 			if (devicesTable.getSelectedRow() == -1) {
 				start_stop_button.setEnabled(false);
 			}
@@ -1489,7 +1484,7 @@ public class MainFrame extends JFrame implements ActionListener {
 				clearButton.setEnabled(true);
 				saveButton.setEnabled(true);
 				start_stop_button.setEnabled(false);
-				devicesButton.setEnabled(true);
+				homeButton.setEnabled(true);
 				scrollEndButton.setEnabled(true);
 				coloredTableButton.setEnabled(true);
 				resetButton.setEnabled(true);
@@ -1543,7 +1538,7 @@ public class MainFrame extends JFrame implements ActionListener {
 					devicesService.clearPacketCnt(); // 停止activePcap（包含设备pcap信息），中断plotService
 
 					// 启用 button
-					enable(devicesButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
+					enable(homeButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 							zoom_in_button, zoom_out_button);
 					clearButton.setEnabled(false);
 
@@ -1661,7 +1656,7 @@ public class MainFrame extends JFrame implements ActionListener {
 				fileDir = fileChooser.getSelectedFile().getParent();
 				fileName = fileChooser.getSelectedFile().getName();
 				contentPanelLayout.show(contentPanel, dataCapturePanel.getName()); // 切换卡片至capture
-				enable(devicesButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
+				enable(homeButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 						zoom_in_button, zoom_out_button); // 启用 button
 
 				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(frame); // 开启进度

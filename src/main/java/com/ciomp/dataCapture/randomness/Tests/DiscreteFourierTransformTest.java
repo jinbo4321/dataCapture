@@ -50,5 +50,4 @@ public class DiscreteFourierTransformTest {
 
         return new double[]{P, Q};
     }
-
 }
