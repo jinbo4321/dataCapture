@@ -119,8 +119,10 @@ public class Main extends JWindow{
 	
 	public static void main(String[]  args) {
 		try {
-			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
-			UIManager.setLookAndFeel(lookAndFeel);
+//			String lookAndFeel = UIManager.getCrossPlatformLookAndFeelClassName();	// 可跨平台的默认风格
+//			UIManager.setLookAndFeel(lookAndFeel);
+			UIManager.setLookAndFeel(
+			"com.sun.java.swing.plaf.windows.WindowsLookAndFeel");	// Windows风格
 
 		} catch (ClassNotFoundException e) {
 			e.printStackTrace();	// TODO Auto-generated catch block

@@ -565,14 +565,14 @@ public class MainFrame extends JFrame implements ActionListener {
 		toolPanel_1_bar.add(separator_5);
 		toolPanel_1.add(toolPanel_1_panel);
 
-		exportEspListButton.setToolTipText("存储ESP包");
+		exportEspListButton.setToolTipText("存储ESP包导出十六进制数据");
 		exportEspListButton.setMaximumSize(new Dimension(25, 25));
 		exportEspListButton.setEnabled(true);
 		exportEspListButton.setBorder(null);
 		exportEspListButton.setActionCommand("清空按钮");
 		toolPanel_1_bar.add(exportEspListButton);
 
-		randomnessButton.setToolTipText("随机性分析");
+		randomnessButton.setToolTipText("随机性分析并生成二进制数据和结果");
 		randomnessButton.setMaximumSize(new Dimension(25, 25));
 		randomnessButton.setEnabled(true);
 		randomnessButton.setBorder(null);
@@ -1644,6 +1644,7 @@ public class MainFrame extends JFrame implements ActionListener {
 		String fileName;
 //		setType(Type.UTILITY);
 		/* ------------------Java窗体-------------------- */
+		ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(frame); // 开启进度
 		try {
 			JFileChooser fileChooser = new JFileChooser();
 			fileChooser.setCurrentDirectory(currentDir);
@@ -1659,12 +1660,12 @@ public class MainFrame extends JFrame implements ActionListener {
 				enable(homeButton, saveButton, scrollEndButton, coloredTableButton, resetButton,
 						zoom_in_button, zoom_out_button); // 启用 button
 
-				ESPFileLoadProgress espFileLoadProgress = new ESPFileLoadProgress(frame); // 开启进度
 				FileLoadThread fileLoadThread = new FileLoadThread(fileDir, fileName, espFileLoadProgress); // 开启数据加载
 				fileLoadThread.start();
 				espFileLoadProgress.setVisible(true); // 显示窗口
 			}
 		} catch (Exception e) {
+			espFileLoadProgress.dispose();
 			e.printStackTrace();
 		}
 	}
